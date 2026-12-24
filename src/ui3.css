@@ -233,3 +233,5 @@ footer,.foot{color:var(--muted)}
 .thcap h3{color:#fff}.thcap .chip,.scenectl .chip{background:#fff;color:#1b2130;border-color:#fff}
 .ed-when{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:768px) and (max-width:1099px){.jr-txt{width:43%}.jr h2{font-size:34px}.jr-st div:nth-child(-n+2) dd{font-size:18px}}
+/* 100vw はスクロールバーの幅を含むので、帯がはみ出した分は切る（clip は固定の時代バーに影響しない） */
+.main{overflow-x:clip}
