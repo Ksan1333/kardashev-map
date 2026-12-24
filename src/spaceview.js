@@ -57,7 +57,7 @@
   document.getElementById("sp-in").onclick=()=>SPZ.inward();
   document.getElementById("sp-home").onclick=()=>SPZ.home();
   let curObj=null;
-  function sync2(){const id=SPZ&&SPZ.LEVELS[SPZ.level]?.id;bar.querySelectorAll(".spp").forEach(p=>{const q=P[+p.dataset.i];const lq=SPZ.SUBMAP[q[2]]||q[2];p.classList.toggle("lv",lq===id);p.classList.toggle("sel",q[3]===curObj&&lq===id);});}
+  function sync2(){if(!SPZ)return;const id=SPZ&&SPZ.LEVELS[SPZ.level]?.id;bar.querySelectorAll(".spp").forEach(p=>{const q=P[+p.dataset.i];const lq=SPZ.SUBMAP[q[2]]||q[2];p.classList.toggle("lv",lq===id);p.classList.toggle("sel",q[3]===curObj&&lq===id);});}
   window.addEventListener("spz-level",e=>{drawNav();curObj=null;sync2();});drawNav();
   window.addEventListener("spz-obj",e=>{curObj=e.detail;sync2();});
   // 地球へ降りる／宇宙へ上がる

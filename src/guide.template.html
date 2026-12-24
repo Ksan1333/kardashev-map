@@ -1527,6 +1527,8 @@ __UI3CSS__
 <nav class="tabbar" id="tabbar" aria-label="ページ"></nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/* WebGL が使えない端末では three.js を使わないことにする（3D以外のページは動かす） */
+(()=>{let ok=false;try{const c=document.createElement("canvas"),g=c.getContext("webgl2")||c.getContext("webgl");ok=!!g;const x=g&&g.getExtension("WEBGL_lose_context");if(x)x.loseContext();}catch(e){}if(!ok)window.THREE=undefined;})();</script>
 <script>
 window.KMODE="all";
 const EARTHPATH = __EARTHPATH__;
