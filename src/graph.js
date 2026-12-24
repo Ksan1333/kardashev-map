@@ -10,6 +10,7 @@
   let SCALE=(()=>{try{return localStorage.getItem("treeScale")}catch(e){return null}})()||"era", SEG=[], W0=1;
   function mkSeg(){SEG=[];let u=0;ERA.forEach(([nm,a,b],i)=>{const w=SCALE==="era"?ERAW[i]*1000:(b-a);SEG.push([a,b,u,u+w]);u+=w;});W0=u;}
   mkSeg();
+  const YE=()=>showFut?END:2026;
   const X0=y=>{y=Math.max(Y0,Math.min(END,y));for(const [a,b,u0,u1] of SEG){if(y<=b)return u0+(y-a)/(b-a)*(u1-u0);}return W0;};
   const Yof=u=>{u=Math.max(0,Math.min(W0,u));for(const [a,b,u0,u1] of SEG){if(u<=u1)return a+(u-u0)/(u1-u0)*(b-a);}return END;};
   const man=n=>n>=1e8?(n%1e8?(n/1e8).toFixed(1)+"億":`${n/1e8}億`):n>=10000?(n%10000?`${Math.floor(n/10000)}万${n%10000}`:`${n/10000}万`):`${n}`;
@@ -34,14 +35,14 @@
   function ancestors(f,id){const a=[];let n=f.map[id];while(n){a.unshift(n);n=n.p?f.map[n.p]:null;}return a;}
 
   // レーンの構築
-  let showDead=true, lanes=[], laneOf={}, H0=0, only=new Set([(()=>{try{return localStorage.getItem("treeField")}catch(e){return null}})()||"academia"]), FV=F;
+  let showDead=true, showFut=false, futAuto=false, lanes=[], laneOf={}, H0=0, only=new Set([(()=>{try{return localStorage.getItem("treeField")}catch(e){return null}})()||"academia"]), FV=F;
   function build(){
     if(!only.size||![...only].every(k=>byKey[k]))only=new Set([F[0].key]);lanes=[]; laneOf={}; FV=F.filter(f=>only.has(f.key));
     F.forEach(f=>{f.lane=-1;f.last=-1;});
     FV=FV.filter(f=>f.nodes.some(n=>n.b<=EY));
     FV.forEach(f=>{
       f.lane=lanes.length; lanes.push({t:"field",f});
-      order(f).forEach(n=>{ if(n.b>EY)return; if(!showDead&&typeof n.d==="number")return; laneOf[f.key+":"+n.id]=lanes.length; lanes.push({t:"node",f,n}); });
+      order(f).forEach(n=>{ if(n.b>EY||(!showFut&&n.b>2026.5))return; if(!showDead&&typeof n.d==="number")return; laneOf[f.key+":"+n.id]=lanes.length; lanes.push({t:"node",f,n}); });
       f.last=lanes.length-1;
     });
     H0=lanes.length*RH;
@@ -53,14 +54,17 @@
   // ビュー状態
   const cv=document.getElementById("gcanvas"), svg=document.getElementById("gsvg"), panel=document.getElementById("gpanel");
   let vw=0,vh=0,kx=1,ky=1,tx=0,ty=0,fit={kx:1,ky:1}, sel=null, raf=0;
-  const sx=y=>X0(y)*kx+tx, syL=i=>(i*RH+RH/2)*ky+ty+AX;
+  const sx=y=>X0(Math.min(y,YE()))*kx+tx, syL=i=>(i*RH+RH/2)*ky+ty+AX;
   function measure(){const r=cv.getBoundingClientRect();if(r.width<50)return false;vw=r.width;vh=r.height;fit.kx=(vw-150)/W0;fit.ky=(vh-AX-10)/H0;}
-  function viewRange(a,b){kx=(vw-150)/(b-a);tx=120-X0(a)*kx;}
+  function fitRange(a,b){const l=vw<600?18:40,r=vw<600?16:60;kx=(vw-l-r)/(X0(b)-X0(a));tx=l-X0(a)*kx;}
+  function viewRange(a,b){a=X0(a);b=X0(b);const l=vw<600?18:60,r=vw<600?16:60;kx=(vw-l-r)/(b-a);tx=l-a*kx;}
   function clamp(){kx=Math.min(Math.max(kx,fit.kx*.9),vw/3);ky=Math.min(Math.max(ky,fit.ky*.8),70/RH);
-    const minTx=vw-(W0*kx)-140, maxTx=130; tx=Math.min(Math.max(tx,Math.min(minTx,maxTx)),Math.max(minTx,maxTx));
+    const minTx=vw-(X0(YE())*kx)-140, maxTx=130; tx=Math.min(Math.max(tx,Math.min(minTx,maxTx)),Math.max(minTx,maxTx));
     const minTy=vh-AX-H0*ky-40, maxTy=40; ty=Math.min(Math.max(ty,Math.min(minTy,maxTy)),Math.max(minTy,maxTy));}
-  function fitAll(){if(measure()===false)return;ky=fit.ky;ty=0;const f=FV[0];if(!f){viewRange(-3500,6000);clamp();draw();return;}const bs=f.nodes.map(n=>n.b).sort((a,b)=>a-b);const lo=Math.max(Y0,bs[0]),hi=bs[Math.floor(bs.length*.97)];const span=Math.max(200,hi-lo);viewRange(lo-span*.03,hi+span*.08);clamp();draw();}
-  function fitFull(){if(measure()===false)return;ky=fit.ky;ty=0;viewRange(Y0,EY);clamp();draw();}
+  // 最初の表示：上から順に、名前が読める高さで並べる
+  const READ=()=>(vw<600?30:27)/RH;
+  function fitAll(){if(measure()===false)return;ky=Math.max(fit.ky,READ());ty=0;const f=FV[0];if(!f){viewRange(-3500,6000);clamp();draw();return;}const bs=f.nodes.filter(n=>showFut||n.b<=2026.5).map(n=>n.b).sort((a,b)=>a-b);const lo=Math.max(Y0,bs[Math.min(bs.length-1,showFut?0:Math.floor(bs.length*.02))]);fitRange(Math.min(lo,-500),YE());clamp();ty=6;draw();}
+  function fitFull(){if(measure()===false)return;ky=fit.ky;ty=0;fitRange(Y0,YE());clamp();draw();}
   const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render();});};
 
   function curve(x0,y0,x1,y1,col,w,dash,op){
@@ -75,14 +79,14 @@
     const path=new Set(); if(sel){ancestors(byKey[sel.f],sel.id).forEach(n=>path.add(sel.f+":"+n.id));}
     let g=[], con=[];
     // 時代の帯
-    ERA.forEach(([nm,a,b],i)=>{const x1=sx(a),x2=sx(b);if(x2<0||x1>vw)return;if(i%2===0)g.push(`<rect x="${x1}" y="${AX}" width="${x2-x1}" height="${vh}" fill="#ffffff07"/>`);});
+    ERA.forEach(([nm,a,b],i)=>{const x1=sx(a),x2=sx(b);if(x2<0||x1>vw||x2-x1<1)return;if(i%2===0)g.push(`<rect x="${x1}" y="${AX}" width="${x2-x1}" height="${vh}" fill="#1b213006"/>`);});
     // 分野の帯
     FV.forEach((f,i)=>{const y1=syL(f.lane)-lp/2,y2=syL(f.last)+lp/2;if(y2<AX||y1>vh)return;
       g.push(`<rect x="0" y="${y1}" width="${vw}" height="${y2-y1}" fill="${f.color}" opacity="${i%2?.035:.06}"/>`);});
     const W=mode===0?1:mode===1?1.6:2.4, dim=sel?0.45:1;
     // 幹
     const yT=syL(0),hasT=lanes[0]&&lanes[0].t==="trunk";
-    if(hasT&&vis(yT)) g.push(`<line x1="${sx(-300000)}" x2="${sx(EY)}" y1="${yT}" y2="${yT}" stroke="#dfe5f5" stroke-width="${W+1.5}"/>`);
+    if(hasT&&vis(yT)) g.push(`<line x1="${sx(-300000)}" x2="${sx(EY)}" y1="${yT}" y2="${yT}" stroke="#2e333f" stroke-width="${W+1.5}"/>`);
     // レーン
     const lab=[];
     lanes.forEach((L,i)=>{
@@ -90,7 +94,7 @@
         const f=L.f,y=syL(i),x1=sx(f.start);
         if(hasT&&Math.min(y,yT)<vh&&Math.max(y,yT)>AX-10) con.push(curve(x1-18,yT,x1,y,f.color,W+.6));
         if(vis(y)){g.push(`<line x1="${x1}" x2="${sx(EY)}" y1="${y}" y2="${y}" stroke="${f.color}" stroke-width="${W+1}"/>`,
-          `<circle cx="${x1}" cy="${y}" r="${mode?5:3}" fill="${f.color}" stroke="#0a0f1f" stroke-width="1.5"/>`);
+          `<circle cx="${x1}" cy="${y}" r="${mode?5:3}" fill="${f.color}" stroke="#ffffff" stroke-width="1.5"/>`);
           g.push(`<rect class="g-hit" data-field="${f.key}" x="${x1-6}" y="${y-Math.max(lp/2,5)}" width="${sx(EY)-x1+6}" height="${Math.max(lp,10)}" fill="transparent"/>`);}
         return;
       }
@@ -100,14 +104,14 @@
         if(!(typeof n.d==="number"&&n.to))return;
       }
       const key=f.key+":"+n.id, on=path.has(key), st=status(n);
-      const col=st==="dead"?"#6a7090":f.color, op=sel?(on?1:dim):1, ww=on?W+1.4:W;
+      const col=st==="dead"?"#8c90a4":f.color, op=sel?(on?1:dim):1, cop=sel?(on?1:dim*.6):.42, ww=on?W+1.4:W;
       const x1=sx(n.b), x2=sx(endOf(n));
       // 分岐
       const p=n.p?f.map[n.p]:null;
       if(p&&typeof p.d==="number"&&p.d<n.b&&pi!==undefined){
-        const xe=sx(p.d); con.push(`<line x1="${xe}" x2="${x1-18}" y1="${py}" y2="${py}" stroke="${col}" stroke-width="${ww*.7}" stroke-dasharray="3 3" opacity="${op}"/>`);
-        con.push(curve(x1-18,py,x1,y,on?"var(--accent)":col,ww*.8,"3 3",op));
-      } else con.push(curve(Math.max(x1-18,sx(p?p.b:f.start)),py,x1,y,on?"var(--accent)":col,ww*.85,n.b>2026.5?"5 4":null,op));
+        const xe=sx(p.d); con.push(`<line x1="${xe}" x2="${x1-18}" y1="${py}" y2="${py}" stroke="${col}" stroke-width="${ww*.7}" stroke-dasharray="3 3" opacity="${cop}"/>`);
+        con.push(curve(x1-18,py,x1,y,on?"var(--accent)":col,ww*.8,"3 3",cop));
+      } else con.push(curve(Math.max(x1-18,sx(p?p.b:f.start)),py,x1,y,on?"var(--accent)":col,ww*.85,n.b>2026.5?"5 4":null,cop));
       if(!vis(y)&&!(typeof n.d==="number"&&n.to))return;
       // ブランチ本体
       if(st==="fade") g.push(`<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" stroke="url(#gf-${f.key})" stroke-width="${ww}" opacity="${op}"/>`);
@@ -115,24 +119,24 @@
       // 合流（置き換え先へ）
       if(st==="dead"&&n.to&&laneOf[f.key+":"+n.to]!==undefined){
         const ty2=syL(laneOf[f.key+":"+n.to]), xt=Math.max(sx(f.map[n.to].b),x2+14);
-        if(Math.min(y,ty2)<vh&&Math.max(y,ty2)>AX) con.push(curve(x2,y,xt,ty2,"#8e98b5",Math.max(1,ww*.6),"4 3",sel?(on?1:.35):.8));
+        if(Math.min(y,ty2)<vh&&Math.max(y,ty2)>AX) con.push(curve(x2,y,xt,ty2,"#616779",Math.max(1,ww*.6),"4 3",sel?(on?1:.25):.4));
       }
       if(!vis(y))return;
       // コミット点
       const r=mode===0?1.6:mode===1?3:mode===2?4.2:5.5;
-      if(INVD[key]&&mode>=1){const rr=r+2.5;g.push(`<rect x="${x1-rr/1.414}" y="${y-rr/1.414}" width="${rr*1.414}" height="${rr*1.414}" transform="rotate(45 ${x1} ${y})" fill="#f4b942" stroke="${sel&&sel.f===f.key&&sel.id===n.id?"#fff":"#0a0f1f"}" stroke-width="1.5" opacity="${op}"/>`);}
-      else g.push(`<circle cx="${x1}" cy="${y}" r="${sel&&sel.f===f.key&&sel.id===n.id?r+2:r}" fill="${col}" stroke="${sel&&sel.f===f.key&&sel.id===n.id?"#fff":"#0a0f1f"}" stroke-width="1.5" opacity="${op}"/>`);
-      if(st==="dead"&&mode>=1) g.push(`<text x="${x2+3}" y="${y+4}" font-size="${mode>=2?11:9}" fill="#9aa0b8" opacity="${op}">✕</text>`);
+      if(INVD[key]&&mode>=1){const rr=r+2.5;g.push(`<rect x="${x1-rr/1.414}" y="${y-rr/1.414}" width="${rr*1.414}" height="${rr*1.414}" transform="rotate(45 ${x1} ${y})" fill="#9b7112" stroke="${sel&&sel.f===f.key&&sel.id===n.id?"#222222":"#ffffff"}" stroke-width="1.5" opacity="${op}"/>`);}
+      else g.push(`<circle cx="${x1}" cy="${y}" r="${sel&&sel.f===f.key&&sel.id===n.id?r+2:r}" fill="${col}" stroke="${sel&&sel.f===f.key&&sel.id===n.id?"#222222":"#ffffff"}" stroke-width="1.5" opacity="${op}"/>`);
+      if(st==="dead"&&mode>=1) g.push(`<text x="${x2+3}" y="${y+4}" font-size="${mode>=2?11:9}" fill="#5c6073" opacity="${op}">✕</text>`);
       // 当たり判定
       g.push(`<rect class="g-hit" data-f="${f.key}" data-id="${n.id}" x="${x1-8}" y="${y-Math.max(lp/2,4)}" width="${Math.max(x2-x1+16,mode>=2?140:20)}" height="${Math.max(lp,8)}" fill="transparent"/>`);
       // ラベル
       if(mode>=1){
-        const fs=mode===1?9.5:mode===2?12:13.5, tcol=st==="dead"?"#9aa0b8":"#e9edf7";
+        const fs=mode===1?10.5:mode===2?13.5:15, tcol=st==="dead"?"#5c6073":"#2b2e35";
         const rightSide=x1>vw-170, lx=rightSide?x1-7:Math.max(x1+7,4);
         let t=`<text x="${lx}" y="${y-(mode===1?3:5)}" font-size="${fs}" fill="${tcol}" opacity="${op}" font-weight="${on?700:500}" class="g-lab"${rightSide?' text-anchor="end"':""}>${esc(n.name)}`;
-        if(mode>=2) t+=`<tspan fill="#8e98b5" font-size="${fs-2}" font-family="IBM Plex Mono,monospace">　${fyShort(n.b)}${typeof n.d==="number"?"–"+fyShort(n.d):""}</tspan>`;
+        if(mode>=2) t+=`<tspan fill="#616779" font-size="${fs-1.5}" font-family="Noto Sans JP,sans-serif">　${fyShort(n.b)}${typeof n.d==="number"?"–"+fyShort(n.d):""}</tspan>`;
         t+=`</text>`;
-        if(mode===3) t+=`<text x="${lx}" y="${y+16}"${rightSide?' text-anchor="end"':""} font-size="12" fill="#b9c2da" opacity="${op}" class="g-lab">${esc(n.desc)}</text>`;
+        if(mode===3) t+=`<text x="${lx}" y="${y+16}"${rightSide?' text-anchor="end"':""} font-size="12" fill="#444a5b" opacity="${op}" class="g-lab">${esc(n.desc)}</text>`;
         lab.push(t);
       }
     });
@@ -140,21 +144,21 @@
     FV.forEach(f=>{
       const y1=syL(f.lane),y2=syL(f.last); if(y2<AX||y1-20>vh)return;
       if(mode===0){const cy=Math.min(Math.max((y1+y2)/2,AX+14),vh-8);
-        lab.push(`<text x="10" y="${cy+5}" font-size="14" font-weight="900" font-family="Murecho,sans-serif" fill="${f.color}" class="g-lab">${f.name}</text>`);}
-      else{const yy=Math.min(Math.max(y1,AX+16),y2), bw=f.name.length*13+20, bx=mode>=2?vw-bw-8:4;
-        lab.push(`<rect x="${bx}" y="${yy-13}" width="${bw}" height="20" rx="5" fill="#0a0f1fdd" stroke="${f.color}" stroke-opacity=".6"/><text x="${bx+8}" y="${yy+2}" font-size="12.5" font-weight="700" fill="${f.color}">${f.name}</text>`);}
+        lab.push(`<text x="10" y="${cy+5}" font-size="14" font-weight="900" font-family="Zen Kaku Gothic New,Noto Sans JP,sans-serif" fill="${f.color}" class="g-lab">${f.name}</text>`);}
+      else if(FV.length>1){const yy=Math.min(Math.max(y1,AX+16),y2), bw=f.name.length*13+20, bx=mode>=2?vw-bw-8:4;
+        lab.push(`<rect x="${bx}" y="${yy-13}" width="${bw}" height="20" rx="5" fill="#ffffffdd" stroke="${f.color}" stroke-opacity=".6"/><text x="${bx+8}" y="${yy+2}" font-size="12.5" font-weight="700" fill="${f.color}">${f.name}</text>`);}
     });
     // 時間軸（上に固定）
-    let grid="", ax=`<rect x="0" y="0" width="${vw}" height="${AX}" fill="#0a0f1f"/><line x1="0" x2="${vw}" y1="${AX}" y2="${AX}" stroke="var(--line)"/>`;
-    ERA.forEach(([nm,a,b])=>{const x1=Math.max(sx(a),0),x2=Math.min(sx(b),vw);const tw=t=>[...t].reduce((n,c)=>n+(c.charCodeAt(0)>255?12:7.4),0)+8;let t=nm;if(x2-x1<tw(t)){t=nm.replace(/^Type (I{1,3}|IV)へ$/,"$1");if(t===nm||x2-x1<tw(t))return;}ax+=`<text x="${(x1+x2)/2}" y="15" text-anchor="middle" font-size="12" font-weight="700" fill="#e9edf7" font-family="Murecho,sans-serif">${t}</text>`;});
+    let grid="", ax=`<rect x="0" y="0" width="${vw}" height="${AX}" fill="#ffffff"/><line x1="0" x2="${vw}" y1="${AX}" y2="${AX}" stroke="var(--line)"/>`;
+    ERA.forEach(([nm,a,b])=>{if(a>=YE())return;const x1=Math.max(sx(a),0),x2=Math.min(sx(b),vw);const tw=t=>[...t].reduce((n,c)=>n+(c.charCodeAt(0)>255?12:7.4),0)+8;let t=nm;if(x2-x1<tw(t)){t=nm.replace(/^Type (I{1,3}|IV)へ$/,"$1");if(t===nm||x2-x1<tw(t))return;}ax+=`<text x="${(x1+x2)/2}" y="15" text-anchor="middle" font-size="13" font-weight="900" fill="#2b2e35" font-family="Zen Kaku Gothic New,Noto Sans JP,sans-serif">${t}</text>`;});
     const ua=(0-tx)/kx, ub=(vw-tx)/kx, steps=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1e6,2e6,5e6,1e7,2e7,5e7], cand=[];
-    SEG.forEach(([a,b,u0,u1])=>{if(u1<ua||u0>ub)return;const ppy=kx*(u1-u0)/(b-a);const step=steps.find(s=>s*ppy>=72)||1e6;const ya=Math.max(a,Yof(ua)),yb=Math.min(b,Yof(ub),EY);for(let y=Math.ceil(ya/step)*step;y<=yb;y+=step)if(!cand.includes(y))cand.push(y);});
+    SEG.forEach(([a,b,u0,u1])=>{if(u1<ua||u0>ub)return;const ppy=kx*(u1-u0)/(b-a);const step=steps.find(s=>s*ppy>=72)||1e6;const ya=Math.max(a,Yof(ua)),yb=Math.min(b,Yof(ub),EY);for(let y=Math.ceil(ya/step)*step;y<=Math.min(yb,YE());y+=step)if(!cand.includes(y))cand.push(y);});
     cand.sort((p,q)=>p-q);
     let last=-1e9; cand.forEach(y=>{const x=sx(y);if(x<-5||x>vw+5||x-last<50)return;last=x;
-      ax+=`<line x1="${x}" x2="${x}" y1="${AX-8}" y2="${AX}" stroke="#8e98b5"/><text x="${x}" y="${AX-12}" text-anchor="middle" font-size="10" fill="#8e98b5" font-family="IBM Plex Mono,monospace">${fyShort(y)}</text>`;grid+=`<line x1="${x}" x2="${x}" y1="${AX}" y2="${vh}" stroke="#ffffff0b"/>`;});
+      ax+=`<line x1="${x}" x2="${x}" y1="${AX-8}" y2="${AX}" stroke="#616779"/><text x="${x}" y="${AX-12}" text-anchor="middle" font-size="12" fill="#616779" font-family="Noto Sans JP,sans-serif">${fyShort(y)}</text>`;grid+=`<line x1="${x}" x2="${x}" y1="${AX}" y2="${vh}" stroke="#1b21300a"/>`;});
     const defs=`<defs>${F.map(f=>`<linearGradient id="gf-${f.key}" x1="0" x2="1"><stop offset="0" stop-color="${f.color}"/><stop offset=".6" stop-color="${f.color}" stop-opacity=".7"/><stop offset="1" stop-color="${f.color}" stop-opacity="0"/></linearGradient>`).join("")}</defs>`;
     svg.setAttribute("viewBox",`0 0 ${vw} ${vh}`);
-    svg.innerHTML=defs+grid+g.join("")+lab.join("")+con.join("")+ax+(FV.length?"":`<text x="${vw/2}" y="${vh/2}" text-anchor="middle" fill="#9aa6c2" font-size="15" font-family="Murecho,sans-serif">この時代にはまだ人類がいないため、系統樹は空です。年表の「地球史」で生命の系統樹を見られます。</text>`);
+    svg.innerHTML=defs+grid+con.join("")+g.join("")+lab.join("")+ax+(FV.length?"":`<text x="${vw/2}" y="${vh/2}" text-anchor="middle" fill="#565d6f" font-size="15" font-family="Zen Kaku Gothic New,Noto Sans JP,sans-serif">この時代にはまだ人類がいないため、系統樹は空です。年表の「地球史」で生命の系統樹を見られます。</text>`);
     document.getElementById("gzoom").textContent=`×${(ky/fit.ky).toFixed(1)}　${["全体","分野","名前","説明"][mode]}表示`;
   }
 
@@ -207,15 +211,18 @@
   document.getElementById("gz-in").onclick=()=>zoomAt(vw/2,vh/2,1.6,1.6);
   document.getElementById("gz-out").onclick=()=>zoomAt(vw/2,vh/2,1/1.6,1/1.6);
   document.getElementById("gz-fit").onclick=()=>fitFull();
-  document.getElementById("gz-civ").onclick=()=>{viewRange(-3500,EY);clamp();draw();};
+  document.getElementById("gz-civ").onclick=()=>{viewRange(-3500,YE());clamp();draw();};
   {const bt=document.getElementById("gz-scale");const lab=()=>{if(bt)bt.textContent=SCALE==="era"?"目盛り：時代ごと":"目盛り：実際の年数";};lab();
     if(bt)bt.onclick=()=>{const ya=Yof((120-tx)/kx),yb=Yof((vw-30-tx)/kx);SCALE=SCALE==="era"?"real":"era";try{localStorage.setItem("treeScale",SCALE)}catch(e){}mkSeg();measure();viewRange(ya,yb);clamp();lab();draw();};}
-  document.getElementById("gz-mod").onclick=()=>{viewRange(1750,EY);clamp();draw();};
+  document.getElementById("gz-mod").onclick=()=>{viewRange(1750,YE());clamp();draw();};
   document.getElementById("gz-read").onclick=()=>{const f=(24/RH)/ky;zoomAt(vw/2,vh/2,Math.max(f,1),f);};
   document.getElementById("gdead").addEventListener("change",e=>{showDead=e.target.checked;
     if(sel&&!showDead&&typeof byKey[sel.f].map[sel.id].d==="number"){sel=null;closePanel();}
     build();measure();clamp();draw();});
 
+  const futBox=document.getElementById("gfut");
+  function setFut(v){showFut=v;futBox.checked=v;build();measure();}
+  futBox.addEventListener("change",()=>{futAuto=false;setFut(futBox.checked);if(sel&&!laneOf[sel.f+":"+sel.id]){sel=null;closePanel();}fitAll();});
   function focusLane(i,year){
     const want=26/RH; if(ky<want){const f=want/ky;ky*=f;kx*=f;}
     clamp(); ty=(vh-AX)/2-(i*RH+RH/2)*ky; tx=vw*.3-X0(year)*kx; clamp(); draw();
@@ -224,7 +231,8 @@
   const chips=document.getElementById("gchips");
   function renderChips(){chips.innerHTML=F.map(f=>`<button class="chip" data-k="${f.key}" aria-pressed="${only.has(f.key)}"><span class="dot" style="background:${f.color}"></span>${f.name}</button>`).join("");}
   renderChips();
-  function setOnly(s){if(!s.size)return;only=s;try{localStorage.setItem("treeField",[...s][0]);}catch(e){}renderChips();if(sel&&only.size&&!only.has(sel.f)){sel=null;closePanel();}build();fitAll();if(only.size===1)fieldInfo([...only][0]);}
+  function setOnly(s){if(!s.size)return;only=s;try{localStorage.setItem("treeField",[...s][0]);}catch(e){}renderChips();if(sel&&only.size&&!only.has(sel.f)){sel=null;closePanel();}build();fitAll();// 図に重なる幅では、分野を選んだだけでは詳細を出さない（幹の線を押すと出る）
+    if(matchMedia("(min-width: 1280px)").matches)fieldInfo([...only][0]);else{sel=null;closePanel();draw();}}
   function zoomField(key){const f=byKey[key];if(!f)return;measure();
     const n=f.last-f.lane+1; ky=Math.max((vh-AX-30)/(n*RH),14/RH); kx=Math.max(fit.kx,kx); clamp();
     ty=-(f.lane*RH)*ky+10; tx=110-X0(-300000)*kx; clamp(); fieldInfo(f.key); draw();}
@@ -237,16 +245,16 @@
   function plate(f,n){
     const seed=[...n.id].reduce((a,c)=>a+c.charCodeAt(0),0);let rings="";
     for(let i=0;i<6;i++){rings+=`<circle cx="${30+((seed*(i+7))%260)}" cy="${20+((seed*(i+11))%110)}" r="${20+((seed*(i+3))%70)}" fill="${f.color}" opacity="${.05+i*.025}"/>`;}
-    return `<div class="plate" style="background:linear-gradient(135deg,#0e1830,#1c2748)"><svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">${rings}
-      <text x="16" y="62" fill="${f.color}" font-family="Murecho,sans-serif" font-weight="900" font-size="30">${esc(n.name.replace(/（.*?）/,"").slice(0,10))}</text>
-      <text x="16" y="88" fill="#ffffffaa" font-family="IBM Plex Mono,monospace" font-size="13">${fy(n.b)}〜${typeof n.d==="number"?fy(n.d):n.b>2026.5?"":"現在"}</text></svg>
+    return `<div class="plate" style="background:linear-gradient(135deg,#fdfeff,#f2f4f9)"><svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">${rings}
+      <text x="16" y="62" fill="${f.color}" font-family="Zen Kaku Gothic New,Noto Sans JP,sans-serif" font-weight="900" font-size="30">${esc(n.name.replace(/（.*?）/,"").slice(0,10))}</text>
+      <text x="16" y="88" fill="#1b213099" font-family="Noto Sans JP,sans-serif" font-size="13">${fy(n.b)}〜${typeof n.d==="number"?fy(n.d):n.b>2026.5?"":"現在"}</text></svg>
       <span class="cap">${n.b>2026.5?((n.desc||"").startsWith("【SF】")?"SFノート（創作）":"想像（"+TYP(n.b)+"の想定）"):"図版（写真は下のリンクから）"}</span></div>`;
   }
   function openPanel(){panel.hidden=false;document.querySelector('.gwrap').classList.add('open');}
   function closePanel(){panel.hidden=true;document.querySelector('.gwrap').classList.remove('open');}
   const closeBtn=`<button class="gclose" data-close="1" aria-label="閉じる">×</button>`;
   function select(fk,id,center){
-    sel={f:fk,id}; const f=byKey[fk], n=f.map[id], st=status(n), [sl,sc]=STAT[st];
+    if(byKey[fk].map[id].b>2026.5&&!showFut)setFut(true);sel={f:fk,id}; const f=byKey[fk], n=f.map[id], st=status(n), [sl,sc]=STAT[st];
     const anc=ancestors(f,id), kids=f.nodes.filter(x=>x.p===id).sort((a,b)=>a.b-b.b), to=n.to?f.map[n.to]:null;
     const from=f.nodes.filter(x=>x.to===id);
     const y=Math.max(n.b,-300000);
@@ -289,6 +297,6 @@
     const b=e.target.closest("button[data-id]"); if(b) select(b.dataset.f,b.dataset.id,true);
   });
 
-  new ResizeObserver(()=>{const first=!vw, wasFitY=ky<=fit.ky*1.02, ya=Yof((120-tx)/kx), yb=Yof((vw-30-tx)/kx);if(measure()===false)return;if(first)fitAll();else{viewRange(ya,yb);if(wasFitY){ky=fit.ky;}clamp();draw();}}).observe(cv);
-  window.addEventListener("k-year",()=>{applyEra();build();if(measure()!==false){ky=fit.ky;ty=0;if(EY>-3000)viewRange(-3500,Math.min(EY,6000));else viewRange(-300000,Math.max(EY,-200000));clamp();draw();}});
+  new ResizeObserver(()=>{const first=!vw, wasFitY=ky<=fit.ky*1.02, kk=kx/Math.max(1,vw), tt=tx/Math.max(1,vw);if(measure()===false)return;if(first)fitAll();else{kx=kk*vw;tx=tt*vw;if(wasFitY){ky=fit.ky;}clamp();draw();}}).observe(cv);
+  window.addEventListener("k-year",()=>{applyEra();const fut=typeof window.KYEAR==="number"&&window.KYEAR>2026;if(fut&&!showFut){futAuto=true;showFut=futBox.checked=true;}else if(!fut&&futAuto){futAuto=false;showFut=futBox.checked=false;}build();fitAll();});
 })();

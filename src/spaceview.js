@@ -14,17 +14,17 @@
    ["ケンタウルス座A",1.1e20,"lania","cena","none"],["子持ち銀河",2.2e20,"lania","m51","none"],["M87*",5.2e20,"lania","m87","none"],["グレート・アトラクター",2.4e21,"lania","ga","none"],["かみのけ座銀河団",3.0e21,"lania","coma","none"],
    ["シャプレー超銀河団",6.1e21,"web","shapley","none"],["うしかい座ボイド",6.6e21,"web","bootes","none"],["スローン・グレートウォール",9.5e21,"web","sloan","none"],["TON 618",1.0e23,"web","ton618","none"],["最も遠い銀河",3.2e23,"web","jades","none"],["観測可能な宇宙の果て",4.4e23,"web","edge","none"],["宇宙の形（説）",3e24,"shape","uni_shape","none"]];
   P.sort((a,b)=>a[1]-b[1]);
-  const col={crew:"var(--accent)",robot:"var(--cool)",none:"#8e98b5"};
+  const col={crew:"var(--accent)",robot:"var(--cool)",none:"#616779"};
   const MIN=1.5,MAX=24; let lo=MIN,hi=MAX, W=1200; const L=30;
   function render(){W=Math.max(900,barbox.clientWidth-20);const Rr=W-30,X=km=>L+(Math.log10(km)-lo)/(hi-lo)*(Rr-L);
     let g=`<rect x="0" y="0" width="${W}" height="110" fill="transparent"/>`;
     const seg=(a,b,c)=>{const x1=Math.max(L,X(a)),x2=Math.min(Rr,X(b));if(x2>x1)g+=`<rect x="${x1}" y="40" width="${x2-x1}" height="8" rx="4" fill="${c}"/>`;};
-    seg(10**MIN,406771,"#f4b94255");seg(406771,2.59e10,"#7fb2ff33");seg(2.59e10,10**MAX,"#ffffff12");
+    seg(10**MIN,406771,"#9b711255");seg(406771,2.59e10,"#4178ca33");seg(2.59e10,10**MAX,"#1b213010");
     const span=hi-lo, st=span>12?2:span>6?1:span>3?.5:.25;
-    for(let e=Math.ceil(lo/st)*st;e<=hi;e+=st){const x=X(10**e);const lab=Number.isInteger(e)?`10${String(e).split("").map(d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join("")}km`:"";g+=`<line x1="${x}" x2="${x}" y1="50" y2="${lab?56:53}" stroke="#8e98b5"/>${lab?`<text x="${x}" y="68" text-anchor="middle" class="sp-axis">${lab}</text>`:""}`;}
+    for(let e=Math.ceil(lo/st)*st;e<=hi;e+=st){const x=X(10**e);const lab=Number.isInteger(e)?`10${String(e).split("").map(d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join("")}km`:"";g+=`<line x1="${x}" x2="${x}" y1="50" y2="${lab?56:53}" stroke="#616779"/>${lab?`<text x="${x}" y="68" text-anchor="middle" class="sp-axis">${lab}</text>`:""}`;}
     const rows=[14,28,90,104];let lastX=[-1e9,-1e9,-1e9,-1e9];
     P.forEach(([n,km,l,o,k],i)=>{const x=X(km);if(x<L-5||x>Rr+5)return;let r=0,best=-1;for(let j=0;j<4;j++){if(x-lastX[j]>n.length*12+10){r=j;best=j;break;}}const show=best>=0;if(show)lastX[r]=x;const ty=rows[r],up=r<2;
-      g+=`<g class="spp" data-i="${i}" tabindex="0" role="button"><title>${n}</title>${show?`<line x1="${x}" x2="${x}" y1="44" y2="${up?ty+3:ty-10}" stroke="${col[k]}" stroke-opacity=".5"/>`:""}<circle cx="${x}" cy="44" r="5.5" fill="${col[k]}" stroke="#02030a" stroke-width="1.5"/>${show?`<text x="${x}" y="${ty}" text-anchor="middle" class="sp-name">${n}</text>`:""}</g>`;});
+      g+=`<g class="spp" data-i="${i}" tabindex="0" role="button"><title>${n}</title>${show?`<line x1="${x}" x2="${x}" y1="44" y2="${up?ty+3:ty-10}" stroke="${col[k]}" stroke-opacity=".5"/>`:""}<circle cx="${x}" cy="44" r="5.5" fill="${col[k]}" stroke="#ffffff" stroke-width="1.5"/>${show?`<text x="${x}" y="${ty}" text-anchor="middle" class="sp-name">${n}</text>`:""}</g>`;});
     bar.setAttribute("viewBox",`0 0 ${W} 110`);bar.style.width=W+"px";bar.innerHTML=g;sync2();}
   // 目盛りのズーム・パン
   barbox.addEventListener("wheel",e=>{e.preventDefault();const r=bar.getBoundingClientRect();const fx=Math.min(1,Math.max(0,(e.clientX-r.left-L)/(r.width-L-30)));const c=lo+fx*(hi-lo);
@@ -39,10 +39,10 @@
   bar.addEventListener("keydown",e=>{if(e.key==="Enter"){const p=e.target.closest(".spp");if(p)pick(+p.dataset.i);}});
   if(typeof SPZ==="undefined"||!SPZ){document.getElementById("spscene").innerHTML=`<div class="noscene">3D表示を読み込めませんでした。</div>`;render();return;}
   const SHORT={leo:"地球周回",moon:"地球と月",inner:"内太陽系",outer:"外太陽系",helio:"太陽圏",stars:"近くの恒星",nebula:"星雲",galaxy:"天の川銀河",local:"局部銀河群",lania:"ラニアケア",web:"大規模構造",shape:"宇宙の形"};
-  function navSpec(){const lanes=[{id:"main",name:"本線（実在の宇宙）",color:"#f4b942"}];const nodes=SPZ.LEVELS.map((L2,i)=>({id:L2.id,lane:"main",label:L2.short||SHORT[L2.id]||L2.name,num:i+1,col:i}));const colOf={};nodes.forEach(n=>colOf[n.id]=n.col);
+  function navSpec(){const lanes=[{id:"main",name:"本線（実在の宇宙）",color:"#9b7112"}];const nodes=SPZ.LEVELS.map((L2,i)=>({id:L2.id,lane:"main",label:L2.short||SHORT[L2.id]||L2.name,num:i+1,col:i}));const colOf={};nodes.forEach(n=>colOf[n.id]=n.col);
     // 空想の上位層（マルチバース→法則の海→オムニバース）は本線の延長として点線で描く
     const up=["mv","meta","omni","imposs","void"].map(id=>SPZ.ALL.find(x=>x.id===id)).filter(Boolean);const last=SPZ.LEVELS[SPZ.LEVELS.length-1].id;
-    lanes.push({id:"upx",name:"ここから先は空想（さらに外側）",color:"#c99cf2",from:last,dash:1,inline:1});up.forEach((L2,j)=>{const n={id:L2.id,lane:"upx",label:L2.short||L2.name,num:SPZ.LEVELS.length+1+j,col:SPZ.LEVELS.length+j,fic:1};nodes.push(n);colOf[L2.id]=n.col;});
+    lanes.push({id:"upx",name:"ここから先は空想（さらに外側）",color:"#905eba",from:last,dash:1,inline:1});up.forEach((L2,j)=>{const n={id:L2.id,lane:"upx",label:L2.short||L2.name,num:SPZ.LEVELS.length+1+j,col:SPZ.LEVELS.length+j,fic:1};nodes.push(n);colOf[L2.id]=n.col;});
     const GRP={ga:"gx",gc:"gx"},seen={};
     SPZ.LANES.forEach(l=>{if(l.id==="mv")return;const gid=GRP[l.id]||l.id;const br=SPZ.ALL.filter(L2=>L2.br&&L2.lane===l.id);
       if(!seen[gid]){seen[gid]=1;lanes.push({id:gid,name:gid==="gx"?"銀河の中（近く・遠く）":l.name,color:l.color,from:l.from,dash:["uv","mt","om"].includes(l.id)});}

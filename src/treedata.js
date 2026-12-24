@@ -1,7 +1,7 @@
 // [id, 名前, 親id, 誕生年, 終わり(null=現役 / "f"=衰退中 / 年=消滅), 置き換え先id, 説明]
 // 年は西暦。負の数は紀元前。-300000は「現生人類の登場と同じかそれ以前から」の意味。
 const TREE = [
-{key:"academia",name:"学問",color:"#7fb2ff",nodes:[
+{key:"academia",name:"学問",color:"#4178ca",nodes:[
  ["oral","口承の知恵",null,-300000,null,null,"神話・言い伝え・経験則で世界を説明し、口で次の世代に伝えた。"],
  ["record","書記術","oral",-3200,null,null,"メソポタミアで文字が生まれ、知識を記録して積み重ねられるようになった。"],
  ["math","数学","record",-3000,null,null,"土地の測量や税の計算から始まった。バビロニアは60進法を使い、いまの時計に残る。"],
@@ -31,7 +31,7 @@ const TREE = [
  ["ai","人工知能","cs",1956,null,null,"ダートマス会議で命名。2020年代に大規模言語モデルが一般に広がった。"],
  ["climate","気候科学","geology",1958,null,null,"大気中のCO₂の継続観測（キーリング曲線）が始まり、温暖化を実証した。"],
 ]},
-{key:"medicine",name:"医療",color:"#ff8f8f",nodes:[
+{key:"medicine",name:"医療",color:"#c24c51",nodes:[
  ["magic","呪術医療",null,-50000,"f",null,"病気を霊や呪いのせいと考え、儀式や祈りで治そうとした。民間療法として今も残る。"],
  ["herbal","薬草療法","magic",-50000,null,null,"効く植物を経験で見分けた。ネアンデルタール人にも薬草を使った痕跡がある。"],
  ["surgery","外科","magic",-7000,null,null,"頭蓋骨に穴を開ける穿頭術が最古の外科。治った跡のある頭骨が各地で見つかる。"],
@@ -61,7 +61,7 @@ const TREE = [
  ["mrna","mRNAワクチン","vaccine",2020,null,null,"設計図となるRNAを体に届けるワクチン。新型コロナで初めて実用化された。"],
  ["geneedit","ゲノム編集治療","genome",2023,null,null,"CRISPRで遺伝子を書き換える治療が初めて承認された（鎌状赤血球症）。"],
 ]},
-{key:"tools",name:"技術（道具・素材）",color:"#f4b942",nodes:[
+{key:"tools",name:"技術（道具・素材）",color:"#9b7112",nodes:[
  ["stone","打製石器",null,-300000,-3000,"bronze","石を打ち割って刃を作る（実際は約330万年前から）。人類史の大半を支え、金属に主役を譲った。"],
  ["fire","火の利用",null,-300000,null,null,"調理・暖房・明かり・獣よけ。あらゆる技術の出発点（実際はさらに古い）。"],
  ["pottery","土器","fire",-16000,null,null,"粘土を焼いた器で、煮炊きと貯蔵ができるようになった。縄文土器は世界最古級。"],
@@ -87,7 +87,7 @@ const TREE = [
  ["print3d","3Dプリンタ","computer",1986,null,null,"データから立体物を直接作る。"],
  ["genai","生成AI","computer",2022,null,null,"文章・画像・プログラムを作るAI。道具が言葉を理解し始めた。"],
 ]},
-{key:"info",name:"情報・通信",color:"#6fd3c7",nodes:[
+{key:"info",name:"情報・通信",color:"#008c81",nodes:[
  ["speech","話し言葉",null,-300000,null,null,"始まりははっきりしないが、人類最古の情報技術。"],
  ["symbol","壁画・記号","speech",-45000,-3200,"writing","洞窟に動物や手形を描いた。記録の手段としては文字に役目を譲った。"],
  ["writing","文字","symbol",-3200,null,null,"楔形文字とヒエログリフ。記録・法律・物語が残せるようになった。"],
@@ -114,7 +114,7 @@ const TREE = [
  ["smartphone","スマートフォン","mobile",2007,null,null,"電話・カメラ・地図・財布を1台に。人類共通の情報端末。"],
  ["chatai","対話型AI","web",2022,null,null,"質問に自然な言葉で答えるAI。調べ物の形を変えつつある。"],
 ]},
-{key:"agri",name:"農業",color:"#8fd16a",nodes:[
+{key:"agri",name:"農業",color:"#468d00",nodes:[
  ["forage","狩猟採集",null,-300000,"f",null,"野生の動植物をとって暮らす。人類史の9割以上はこの生活だった。"],
  ["farm","農耕","forage",-10000,null,null,"西アジアで小麦・大麦の栽培が始まる。中国の稲、アメリカ大陸のトウモロコシも別々に生まれた。"],
  ["herd","牧畜","forage",-9000,null,null,"ヤギ・羊・牛を飼い慣らし、乳・毛・労働力を得た。"],
@@ -137,7 +137,7 @@ const TREE = [
  ["vfarm","植物工場","precision",2010,null,null,"LED照明と水耕栽培で、天候に左右されず室内で育てる。"],
  ["editcrop","ゲノム編集作物","gmo",2021,null,null,"日本で高GABAトマトが世界初のゲノム編集食品として販売された。"],
 ]},
-{key:"food",name:"食料・食文化",color:"#e8a46a",nodes:[
+{key:"food",name:"食料・食文化",color:"#ac651c",nodes:[
  ["cook","火で調理する",null,-300000,null,null,"加熱で消化しやすくなり、脳の発達を支えたという説がある。"],
  ["dry","乾燥・燻製","cook",-12000,null,null,"干したり煙でいぶしたりして保存した。"],
  ["bread","パン","cook",-12000,null,null,"ヨルダンで約1万4000年前のパンの跡が見つかっている。"],
@@ -157,7 +157,7 @@ const TREE = [
  ["delivery","フードデリバリー","fastfood",2014,null,null,"アプリで注文し、配達員が届ける。"],
  ["altmeat","代替肉・培養肉","frozen",2016,null,null,"植物から作る肉や、細胞を育てた肉。2020年にシンガポールが培養肉を初めて承認。"],
 ]},
-{key:"politics",name:"政治",color:"#c99cf2",nodes:[
+{key:"politics",name:"政治",color:"#905eba",nodes:[
  ["band","バンド社会",null,-300000,"f",null,"数十人の血縁集団。まとめ役はいても身分の差は小さい。"],
  ["tribe","部族・首長制","band",-8000,"f",null,"農耕で人口が増え、首長が複数の村をまとめた。"],
  ["city","都市国家","tribe",-3500,"f",null,"ウルクなどメソポタミアの都市。城壁・神殿・王を持つ。"],
@@ -178,7 +178,7 @@ const TREE = [
  ["un","国際連合","league",1945,null,null,"193か国が加盟。安全保障理事会の拒否権が課題。"],
  ["region","地域統合（EUなど）","nation",1958,null,null,"国家の主権の一部を共同で使う。EUは通貨まで統一した。"],
 ]},
-{key:"nations",name:"国家",color:"#d9b38c",nodes:[
+{key:"nations",name:"国家",color:"#a06c31",nodes:[
  ["sumer","シュメールの都市国家",null,-3500,-2334,"akkad","ウルクやウルなど、人類最初の都市国家群。"],
  ["egypt","古代エジプト王国",null,-3100,-30,"rome","ナイル川沿いに約3000年続いた王朝。クレオパトラの死でローマの属州になった。"],
  ["akkad","アッカド帝国","sumer",-2334,-2154,"babylon","サルゴン王による最初の帝国とされる。"],
@@ -243,7 +243,7 @@ const TREE = [
  ["russia","ロシア連邦","ussr",1991,null,null,"ソ連の後継国家。"],
  ["ukraine","ウクライナ","ussr",1991,null,null,"1991年に独立。2022年からロシアの全面侵攻を受けている。"],
 ]},
-{key:"economy",name:"経済・お金",color:"#f2d36b",nodes:[
+{key:"economy",name:"経済・お金",color:"#907613",nodes:[
  ["gift","贈与・物々交換",null,-300000,"f",null,"物を贈り合い、交換する。お金のない社会の経済。"],
  ["commod","商品貨幣","gift",-5000,"f",null,"貝・穀物・布などをお金の代わりに使った。"],
  ["debt","貸し借りの記録","commod",-3000,null,null,"メソポタミアの粘土板に貸し借りを記録した。お金より先に借金があったという説もある。"],
@@ -259,7 +259,7 @@ const TREE = [
  ["emoney","電子マネー・QR決済","card",2001,null,null,"日本ではSuicaが2001年に始まった。現金を使わない支払いへ。"],
  ["crypto","暗号資産","emoney",2009,null,null,"ビットコイン。中央の管理者なしで価値をやりとりする試み。"],
 ]},
-{key:"war",name:"戦争",color:"#d97373",nodes:[
+{key:"war",name:"戦争",color:"#bf5053",nodes:[
  ["spear","槍・棍棒",null,-300000,"f",null,"狩りの道具がそのまま武器になった。"],
  ["bow","弓矢","spear",-64000,1650,"musket","離れた敵を倒せる。銃に主役を譲った。"],
  ["fort","城壁・城塞","spear",-8000,"f",null,"エリコの城壁が最古級。大砲の登場で意味が薄れた。"],
@@ -285,7 +285,7 @@ const TREE = [
  ["drone","軍用ドローン","warplane",1995,null,null,"無人で偵察・攻撃する。安い小型ドローンが戦場を変えた。"],
  ["cyber","サイバー攻撃",null,2007,null,null,"エストニアへの大規模攻撃以降、国家間の争いの一部になった。"],
 ]},
-{key:"transport",name:"交通",color:"#9fb7ff",nodes:[
+{key:"transport",name:"交通",color:"#5d74bf",nodes:[
  ["walk","徒歩",null,-300000,null,null,"人類はアフリカから歩いて世界へ広がった。"],
  ["boat","舟","walk",-50000,null,null,"約5万年前にはオーストラリアへ海を渡っていた。"],
  ["horse","乗馬","walk",-3500,null,null,"中央アジアで馬が家畜になり、移動の速さが数倍になった。"],
@@ -309,7 +309,7 @@ const TREE = [
  ["ev","電気自動車","car",2008,null,null,"リチウムイオン電池で実用的に。実は19世紀末にも電気自動車は走っていた。"],
  ["autonomous","自動運転","ev",2018,null,null,"一部の都市で無人のロボタクシーが営業を始めた。"],
 ]},
-{key:"energy",name:"エネルギー",color:"#ffb36b",nodes:[
+{key:"energy",name:"エネルギー",color:"#ab6614",nodes:[
  ["muscle","人力",null,-300000,null,null,"人類の最初のエンジンは自分の筋肉。"],
  ["wood","薪・バイオマス",null,-300000,"f",null,"火を燃やす燃料。いまも約20億人が料理に使う。"],
  ["animal","畜力","muscle",-4000,"f",null,"牛や馬に犂や車を引かせる。"],
@@ -328,7 +328,7 @@ const TREE = [
  ["windpower","風力発電","windsail",1980,null,null,"大型の風車で発電する。"],
  ["battery","リチウムイオン電池","grid",1991,null,null,"エネルギーを持ち運べるようにした。"],
 ]},
-{key:"space",name:"宇宙",color:"#b6c8ff",nodes:[
+{key:"space",name:"宇宙",color:"#6275b4",nodes:[
  ["sky","肉眼の天体観測",null,-30000,null,null,"月の満ち欠けを刻んだと考えられる骨が残る。"],
  ["calendar","暦","sky",-3000,null,null,"太陽や月の周期で1年を決めた。農作業の時期を知るため。"],
  ["astrology","占星術","sky",-1800,"f",null,"星の配置で運命を占う。天文学と分かれ、科学ではなくなった。"],
@@ -350,7 +350,7 @@ const TREE = [
  ["constellation","衛星コンステレーション","sat",2019,null,null,"数千基の衛星で、地球全体にインターネットを届ける。"],
  ["artemis","アルテミス計画","apollo",2026,null,null,"2026年4月、54年ぶりに人が月の近くへ。2027年に地球を回る軌道で着陸船とのドッキングを試し（アルテミスIII）、2028年に月面着陸を目指す。"],
 ]},
-{key:"culture",name:"文化（言語・宗教・芸術）",color:"#e6a0c4",nodes:[
+{key:"culture",name:"文化（言語・宗教・芸術）",color:"#a65e85",nodes:[
  ["lang","言語",null,-300000,null,null,"いつ始まったかは不明。現在は約7000の言語がある。"],
  ["art","造形芸術","lang",-75000,null,null,"南アフリカのブロンボス洞窟で、模様を刻んだ顔料の塊が見つかっている。"],
  ["animism","アニミズム","lang",-50000,"f",null,"自然のあらゆるものに霊が宿るとする信仰。日本の神道にも通じる。"],
@@ -371,7 +371,7 @@ const TREE = [
  ["silent","無声映画","film",1895,1930,null,"音のない映画。1927年に音の出るトーキーが登場し、数年で消えた。"],
  ["pop","ポピュラー音楽","record",1950,null,null,"ロックンロールから、J-POP・K-POPへ。"],
 ]},
-{key:"ent",name:"娯楽・サブカル",color:"#ffd36b",nodes:[
+{key:"ent",name:"娯楽・サブカル",color:"#967309",nodes:[
  ["board","盤上遊戯",null,-3000,null,null,"エジプトのセネト。のちに囲碁・将棋・チェスへ。"],
  ["oldoly","古代オリンピック",null,-776,393,"olympics","ゼウスに捧げる競技祭。キリスト教の国教化で終わった。"],
  ["gladiator","剣闘士試合","oldoly",-264,404,null,"ローマの見世物。キリスト教の広まりで廃止された。"],
@@ -391,7 +391,7 @@ const TREE = [
  ["subsc","定額配信（サブスク）","stream",2007,null,null,"映画や音楽を「所有」から「利用」へ変えた。"],
  ["vtuber","VTuber","stream",2016,null,null,"キャラクターの姿で配信する。"],
 ]},
-{key:"work",name:"仕事",color:"#a7e0a0",nodes:[
+{key:"work",name:"仕事",color:"#4d8a47",nodes:[
  ["hunter","狩人・採集者",null,-300000,"f",null,"人類最初の仕事。年齢や性別でゆるやかに役割を分けた。"],
  ["shaman","呪術師","hunter",-40000,"f",null,"祈りと癒やしを担う。宗教者・医師・芸能者の共通の祖先。"],
  ["farmer","農民","hunter",-10000,null,null,"200年前までは人類の大多数の仕事だった。いまは約4人に1人。"],

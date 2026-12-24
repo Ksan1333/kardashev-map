@@ -58,6 +58,8 @@ const r={
   "__ERA__":"era.js",
   "__WHC__":"whc.js",
   "__KSLIDER__":"kslider.js",
+  "__JOURNEY__":"journey.js",
+  "__UI3CSS__":"ui3.css",
   "__SHELL__":"shell.js",
   "__TGUIDE__":"typeguide.js",
   "__ERADATA__":"eradata.js",

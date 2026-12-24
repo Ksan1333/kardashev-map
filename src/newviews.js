@@ -1,7 +1,7 @@
 /* ---------- ② 世界史年表（横向き・詳細パネル） ---------- */
 (()=>{
   const box=document.getElementById("tl"), rc=document.getElementById("tlregions"), panel=document.getElementById("whpanel"), wrap=document.getElementById("whwrap");
-  const RCOL={"ヨーロッパ":"#7fb2ff","中東・北アフリカ":"#e8a46a","アフリカ":"#8fd16a","南・東南アジア・オセアニア":"#e6a0c4","東アジア":"#ff8f8f","南北アメリカ":"#c99cf2","世界":"#f4b942"};
+  const RCOL={"ヨーロッパ":"#4178ca","中東・北アフリカ":"#ac651c","アフリカ":"#468d00","南・東南アジア・オセアニア":"#a65e85","東アジア":"#c24c51","南北アメリカ":"#905eba","世界":"#9b7112"};
   WH.forEach((e,i)=>e.id=i);
   const KY=()=>1e12;
   const WHV=()=>WH.filter(e=>e[1]<=KY());

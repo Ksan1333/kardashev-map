@@ -29,7 +29,7 @@
   const YEAR=[-13.8e9,-13e9,-4.54e9,-3.8e9,-2e8,-3e6,-10000,-3000,1,1500,1800,1900,1950,2000,2026,2100,2250,2700,4000,50000,1000000,1e9];
   const N=S.length,NOWI=S.findIndex(s=>s[8]==="now");
   const $=id=>document.getElementById(id);
-  const track=$("track"), fill=$("fill"), knob=$("knob"), card=$("kcard"), cv=$("kcanvas"), list=$("edList");
+  const track=$("track"), fill=$("fill"), knob=$("knob"), card=$("kcard"), list=$("edList");
   // 時代の止まる場所は等間隔に並べる（どの時代も同じ幅で選べるように）。K値は表示に使う
   const pos=i=>i/(N-1)*100;
   const KIND={pre:"宇宙・地球史",past:"人類の歴史",now:"現在",future:"未来（想定）"};
@@ -47,8 +47,8 @@
   list.innerHTML=Object.keys(KIND).map(kind=>`<div class="edg"><div class="edgh k-${kind}">${KIND[kind]}</div>${S.map((s,i)=>s[8]!==kind?"":`<button type="button" class="edi k-${kind}" role="option" data-i="${i}" aria-selected="false"><i></i><span class="w">${esc(s[1])}</span><b>${esc(s[2])}</b><span class="t">${typeOf(s)}</span></button>`).join("")}</div>`).join("");
   const sup=n=>String(n).split("").map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹⁻"["0123456789-".indexOf(c)]).join("");
   const fmtW=w=>{const e=Math.floor(Math.log10(w)),m=w/10**e;return `${m.toFixed(1).replace(/\.0$/,"")}×10${sup(e)} W`;};
-  const ratio=w=>{const r=w/1.9e13;return r>=1?(r<1e4?`現在の約${Math.round(r).toLocaleString()}倍`:`現在の約10${sup(Math.round(Math.log10(r)))}倍`):`現在の約${(1/r)<100?(1/r).toFixed(0):Math.round(1/r).toLocaleString()}分の1`;};
-  let K=.73, Kd=.73, idx=NOWI, lastIdx=-1;
+  const ratio=w=>{const r=w/1.9e13;if(r>=1e4){const e=Math.floor(Math.log10(r)+1e-9);return `現在の約${+(r/10**e).toPrecision(1)}×10${sup(e)}倍`;}return r>=1?`現在の約${(+r.toPrecision(2)).toLocaleString()}倍`:r>.5?`現在の約${Math.round(r*10)}割`:`現在の約${(+(1/r).toPrecision(2)).toLocaleString()}分の1`;};
+  let K=.73, idx=NOWI, lastIdx=-1;
   // 読み出し（PCの時代バー・スマホの上バーのボタン）を書き換える
   function readout(i,preview){const s=S[i];
     const dot=`k-${s[8]}`;
@@ -67,17 +67,16 @@
     updateMap();window.dispatchEvent(new CustomEvent("k-stage",{detail:idx}));
     if(idx!==lastIdx){lastIdx=idx;window.KYEAR=YEAR[idx];window.KERA={i:idx,name:S[idx][2],when:S[idx][1],kind:S[idx][8],now:idx===NOWI,k:S[idx][0],type:typeOf(S[idx])};window.dispatchEvent(new CustomEvent("k-year",{detail:YEAR[idx]}));}
     const s=S[idx], fut=s[8]==="future", pre=s[8]==="pre";
-    card.innerHTML=`<div class="kera k-${s[8]}">${s[1]}${fut?'<span class="kif">推測・想定の世界</span>':""}</div><h3>${s[2]}</h3>
-      <div class="kstat"><div><b class="num">${pre?"—":"K≈"+s[0].toFixed(2)}</b><span>${pre?"文明はまだない":"カルダシェフ値"}</span></div><div><b class="num">${pre?"—":fmtW(s[3])}</b><span>文明全体の消費電力（${s[8]==="past"?"推定":fut?"定義上の目安":"2025年"}）</span></div><div><b>${s[8]==="now"||pre?"—":ratio(s[3])}</b><span>現在と比べて</span></div></div>
-      <dl class="kdl"><dt>人口</dt><dd>${s[4]}</dd><dt>主な動力</dt><dd>${s[5]}</dd><dt>活動範囲</dt><dd>${s[6]}</dd></dl><p>${s[7]}</p>
-      ${s[8]==="now"?`<div class="klinks"><a href="#timeline" class="chip">世界史年表</a><a href="#space-map" class="chip">宇宙と地球</a><a href="#lineage" class="chip">系統樹</a></div>`:fut?(s[0]===1?`<div class="klinks"><a href="#timeline" class="chip">未来の年表</a><a href="#world-map" class="chip">Type Iの世界地図</a><a href="#space-map" class="chip">軌道エレベーターと宇宙</a><a href="#lineage" class="chip">系統樹（未来の枝）</a><a href="#timeline" class="chip">歴史シアター</a></div>`:`<div class="klinks">${s[0]<1?`<p class="knote">Type Iへ向かう途中の段階（予測と想像）。</p>`:`<button class="chip" onclick="document.getElementById('tguide').scrollIntoView({behavior:'smooth'})">📘 文明タイプ・ガイドを読む ↓</button><a href="#timeline" class="chip">未来の年表</a><a href="#space-map" class="chip">宇宙マップ</a>`}</div>`):pre?`<div class="klinks"><a href="#timeline" class="chip">宇宙・地球の年表</a><a href="#timeline" class="chip">歴史シアターで見る</a></div>`:`<p class="knote">過去の値は人口と1人あたりのエネルギー消費からの大まかな推定。</p>`}`;
+    const ty=typeOf(s);
+    card.innerHTML=`<p class="jr-when">${s[1]}${fut?'<span class="kif">想定の世界</span>':""}</p>
+      <h2>${s[8]==="now"?"人類はいま、Type 0.73":pre?s[2]:Number.isInteger(s[0])?`${ty}　${s[2]}`:`K ${s[0]}　${s[2]}`}</h2>
+      <p class="jr-lead">${s[8]==="now"?"惑星に届くエネルギーを使いきるType Iまで、あと約500倍。地球の夜を照らす灯りから、銀河をまるごと使う文明まで、ズームで旅します。":s[7]}</p>
+      <dl class="jr-st"><div><dt>文明全体の消費電力</dt><dd>${pre?"文明はまだない":fmtW(s[3])}</dd></div><div><dt>${s[8]==="now"?"人口":"現在と比べて"}</dt><dd>${s[8]==="now"||pre?s[4]:ratio(s[3]).replace("現在の","")}</dd></div><div><dt>主な動力</dt><dd>${s[5]}</dd></div><div><dt>活動範囲</dt><dd>${s[6]}</dd></div></dl>`;
     if(o&&o.from)window.dispatchEvent(new CustomEvent("k-picked",{detail:{i:idx,from:o.from}}));
   }
   function updateMap(){const s=S[idx],data=ERA_FIELDS[idx];const nodes=document.querySelectorAll("#mm .mnode");
     nodes.forEach((n,i)=>{const [v,l]=data?data[i]:[FIELDS[i].v,FIELDS[i].l];n.querySelector(".v").textContent=v;n.querySelector(".l").textContent=l;n.classList.toggle("fut",s[8]==="future");n.classList.toggle("past",s[8]==="past"||s[8]==="pre");});
-    const core=document.getElementById("core");core.querySelector(".eyebrow").textContent=s[1];core.querySelector("h3").textContent=s[2];core.querySelector(".big").innerHTML=s[8]==="pre"?`— <small>文明以前`:`K≈${s[0].toFixed(2)} <small>${typeOf(s)}</small>`;
-    core.querySelector(".facts").innerHTML=`人口 ${s[4]}<br>活動範囲 ${s[6].length>14?s[6].slice(0,14)+"…":s[6]}<br>主な動力 ${s[5].length>14?s[5].slice(0,14)+"…":s[5]}`;
-    core.classList.toggle("fut",s[8]==="future");document.getElementById("mmnote").textContent=s[8]==="now"?"12分野の現在地。カードを押すと、その分野の系統樹へ移動します。":s[8]==="pre"?`${s[1]}：人類の文明はまだありません。各カードは、その時代の宇宙・地球のようすです。`:s[8]==="past"?`${s[1]}の12分野（大まかな概要）。時代を「現在」に戻すと今の地球に戻ります。`:`${s[1]}の12分野（推測・想定の世界）。`;}
+    document.getElementById("mmnote").textContent=s[8]==="now"?"押すと、その分野が枝分かれしてきた歴史（系統樹）へ移ります。":s[8]==="pre"?`${s[1]}：人類の文明はまだありません。各カードは、その時代の宇宙・地球のようすです。`:s[8]==="past"?`${s[1]}の12分野（大まかな概要）。時代を「現在」に戻すと今の地球に戻ります。`:`${s[1]}の12分野（推測・想定の世界）。`;}
   // ---- 操作：ドラッグ（離したところで決定）・クリック・キーボード ----
   const fromX=x=>{const r=track.getBoundingClientRect();return Math.max(0,Math.min(N-1,(x-r.left)/r.width*(N-1)));};
   let drag=null;
@@ -97,68 +96,8 @@
   // 目盛りの文字が重なるときは、重なった方を隠す（狭い画面で「III」「IV」がくっつかないように）
   function declutter(){[".kseglab",".ktylab"].forEach(sel=>{let last=-1e9;track.querySelectorAll(sel).forEach(el=>{el.classList.remove("off");const r=el.getBoundingClientRect();if(!r.width)return;if(r.left<last+4)el.classList.add("off");else last=r.right;});});}
   new ResizeObserver(declutter).observe(track);
-  // ---- イラスト（2D canvas） ----
-  const g=cv.getContext("2d");let W=0,H=0;const stars=[...Array(220)].map(()=>[Math.random(),Math.random(),Math.random()]);
-  const lights=[...Array(900)].map(()=>{const a=Math.random()*6.283,r=Math.sqrt(Math.random());return [Math.cos(a)*r,Math.sin(a)*r*.98,Math.random()];});
-  const swarm=[...Array(700)].map(()=>[Math.random()*6.283,(Math.random()-.5)*2,.9+Math.random()*.6]);
-  const galaxy=[...Array(2600)].map((_,i)=>{const arm=i%2,r=Math.pow(Math.random(),.7),a=arm*Math.PI+Math.log(1+r*8)*1.6+(Math.random()-.5)*.5;return [Math.cos(a)*r,Math.sin(a)*r,Math.random()];});
-  function resize(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);}
-  new ResizeObserver(resize).observe(cv);
-  const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
-  function earth(cx,cy,R,t,lit){const gr=g.createRadialGradient(cx-R*.3,cy-R*.3,R*.1,cx,cy,R);gr.addColorStop(0,"#1b3560");gr.addColorStop(1,"#08142c");g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
-    g.strokeStyle="rgba(120,180,255,.35)";g.lineWidth=2;g.beginPath();g.arc(cx,cy,R+2,0,7);g.stroke();
-    const n=Math.floor(lights.length*lit);for(let i=0;i<n;i++){const [x,y,b]=lights[i];const fl=.6+.4*Math.sin(t*2+b*20);g.fillStyle=`rgba(255,${190+b*50|0},110,${(.35+b*.6)*fl})`;const s=1+b*1.6*(lit>.6?1.4:1);g.fillRect(cx+x*R*.95-s/2,cy+y*R*.95-s/2,s,s);}}
-  function draw(t){if(!W)return;g.clearRect(0,0,W,H);g.fillStyle="#02040c";g.fillRect(0,0,W,H);
-    stars.forEach(([x,y,b])=>{g.fillStyle=`rgba(220,230,255,${.2+b*.6})`;g.fillRect(x*W,y*H,1+b,1+b);});
-    const cx=W/2,cy=H/2,k=Kd;
-    if(S[idx][8]==="pre"){drawPre(idx,cx,cy,t);g.fillStyle="rgba(233,237,247,.75)";g.font="12px 'Noto Sans JP',sans-serif";g.fillText(S[idx][1]+"　"+S[idx][2],12,H-12);return;}
-    const aE=1-sm(1.15,1.45,k), aS=sm(1.15,1.45,k)*(1-sm(2.6,2.85,k)), aG=sm(2.6,2.85,k)*(1-sm(3.3,3.8,k)), aV=sm(3.3,3.8,k);
-    if(aE>0){g.globalAlpha=aE;const R=Math.min(W,H)*.32;
-      const lit=k<.3?.01:k<.73?sm(.28,.73,k)*.55:.55+sm(.73,1,k)*.45;earth(cx,cy,R,t,lit);
-      if(k>=.65){const ns=Math.floor(sm(.65,1.1,k)*120);for(let i=0;i<ns;i++){const a=i/ns*6.283+t*.15*(1+i%3*.3),rr=R*(1.12+(i%4)*.05),inc=.35+(i%5)*.12;g.fillStyle="rgba(200,230,255,.9)";g.fillRect(cx+Math.cos(a)*rr-1,cy+Math.sin(a)*rr*inc-1,2,2);}}
-      if(k>=.85){g.strokeStyle=`rgba(244,185,66,${sm(.85,1,k)*.8})`;g.lineWidth=3;g.beginPath();g.ellipse(cx,cy,R*1.45,R*.28,-.15,0,7);g.stroke();
-        g.fillStyle=`rgba(180,180,190,${sm(.75,1,k)})`;g.beginPath();g.arc(cx+R*1.9,cy-R*.7,R*.22,0,7);g.fill();g.fillStyle=`rgba(255,210,120,${sm(.78,1,k)})`;g.fillRect(cx+R*1.9-3,cy-R*.7-2,5,4);}
-      g.globalAlpha=1;}
-    if(aS>0){g.globalAlpha=aS;const R=Math.min(W,H)*.1, dim=sm(1.7,2.1,k);
-      const sg=g.createRadialGradient(cx,cy,0,cx,cy,R*3);sg.addColorStop(0,`rgba(255,240,190,${1-dim*.7})`);sg.addColorStop(.3,`rgba(255,180,60,${.6-dim*.45})`);sg.addColorStop(1,"rgba(255,140,40,0)");g.fillStyle=sg;g.beginPath();g.arc(cx,cy,R*3,0,7);g.fill();
-      [[.9,"#9c9890"],[1.3,"#e8c98a"],[1.75,"#3d7fd0"],[2.3,"#c1552d"],[3.3,"#d8b48a"],[4.2,"#e8d6a8"]].forEach(([r,c],i)=>{const a=t*(.5/(i+1))+i;const rr=R*r*1.1;g.strokeStyle="rgba(120,140,190,.25)";g.lineWidth=1;g.beginPath();g.ellipse(cx,cy,rr,rr*.4,0,0,7);g.stroke();
-        g.fillStyle=c;g.beginPath();g.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.4,3+i*.4,0,7);g.fill();if(k>1.4){g.fillStyle="rgba(255,210,120,.9)";g.fillRect(cx+Math.cos(a)*rr+4,cy+Math.sin(a)*rr*.4-1,2,2);}});
-      const ns=Math.floor(swarm.length*sm(1.4,2.05,k));for(let i=0;i<ns;i++){const [a,y,r]=swarm[i];const aa=a+t*.2*(1/r);g.fillStyle=`rgba(244,185,66,${.55+.4*Math.sin(i)})`;g.fillRect(cx+Math.cos(aa)*R*r*1.4-1.2,cy+Math.sin(aa)*R*r*.55+y*R*.4-1.2,2.4,2.4);}
-      if(k>2.2){const nn=Math.floor(sm(2.2,2.6,k)*8);for(let i=0;i<nn;i++){const a=i*.8+.3,d=Math.min(W,H)*(.35+i%3*.08);const x=cx+Math.cos(a)*d*1.3,y=cy+Math.sin(a)*d*.7;g.strokeStyle="rgba(127,178,255,.4)";g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke();g.fillStyle="#ffd27a";g.beginPath();g.arc(x,y,3,0,7);g.fill();g.strokeStyle="rgba(244,185,66,.7)";g.beginPath();g.arc(x,y,7,0,7);g.stroke();}}
-      g.globalAlpha=1;}
-    if(aG>0){g.globalAlpha=aG;const R=Math.min(W,H)*.45;g.save();g.translate(cx,cy);g.rotate(t*.03);
-      galaxy.forEach(([x,y,b],i)=>{const red=i%3!==0;g.fillStyle=red?`rgba(255,${120+b*60|0},80,${.5+b*.4})`:`rgba(200,220,255,${.3+b*.5})`;g.fillRect(x*R,y*R*.55,1.6,1.6);});
-      const cg=g.createRadialGradient(0,0,0,0,0,R*.25);cg.addColorStop(0,"rgba(255,200,140,.8)");cg.addColorStop(1,"rgba(255,140,80,0)");g.fillStyle=cg;g.beginPath();g.arc(0,0,R*.25,0,7);g.fill();g.restore();g.globalAlpha=1;}
-    if(aV>0){g.globalAlpha=aV;const GP=[[0,0,1.3],[-.33,-.2,.8],[.35,-.25,.9],[-.38,.25,.7],[.3,.28,.75],[-.05,-.38,.6],[.05,.4,.6],[-.62,.02,.55],[.62,0,.6]].map(([x,y,s2])=>[cx+x*W,cy+y*H,s2]);
-      GP.forEach(([x,y],i)=>{if(!i)return;const [x0,y0]=GP[0];const mx=(x+x0)/2,my=(y+y0)/2-40;g.strokeStyle="rgba(158,232,255,.45)";g.lineWidth=1.2;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(mx,my,x,y);g.stroke();
-        const f=(t*.25+i*.13)%1,u=1-f;g.fillStyle="rgba(200,240,255,.95)";g.fillRect(u*u*x0+2*u*f*mx+f*f*x-1.5,u*u*y0+2*u*f*my+f*f*y-1.5,3,3);});
-      GP.forEach(([x,y,s2],k2)=>{const rr=40*s2;g.save();g.translate(x,y);g.rotate(t*.05+k2);galaxy.slice(0,500).forEach(([gx,gy,b],i)=>{const red=i%3!==0;g.fillStyle=red?`rgba(255,${120+b*60|0},80,${.4+b*.4})`:`rgba(200,220,255,${.3+b*.5})`;g.fillRect(gx*rr,gy*rr*.55,1.2,1.2);});g.restore();
-        g.strokeStyle="rgba(200,160,255,.8)";g.lineWidth=1.5;g.beginPath();g.ellipse(x+rr*1.1,y-rr*.4,5,8,0,0,7);g.stroke();});g.globalAlpha=1;}
-    g.fillStyle="rgba(233,237,247,.75)";g.font="12px 'Noto Sans JP',sans-serif";g.fillText(S[idx][1]+"　"+S[idx][2],12,H-12);}
-  let paleoC=null;
-  function drawPre(i,cx,cy,t){const R=Math.min(W,H)*.32;
-    if(i===0){const r=(t*40)%(Math.min(W,H)*.6);const gl=g.createRadialGradient(cx,cy,0,cx,cy,Math.min(W,H)*.5);gl.addColorStop(0,"rgba(255,250,230,1)");gl.addColorStop(.15,"rgba(255,200,120,.8)");gl.addColorStop(.6,"rgba(200,80,40,.25)");gl.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gl;g.fillRect(0,0,W,H);
-      lights.forEach(([x,y,b],j)=>{const d=((t*.15+b)%1);g.fillStyle=`rgba(255,${180+b*70|0},120,${1-d})`;g.fillRect(cx+x*d*W*.6,cy+y*d*H*.6,1.6,1.6);});return;}
-    if(i===1){for(let k=0;k<7;k++){const gx=cx+Math.cos(k*2.1)*W*.3*(k%3+1)/3,gy=cy+Math.sin(k*1.7)*H*.3*(k%2?.7:1),rr=18+k*4;g.save();g.translate(gx,gy);g.rotate(t*.1+k);
-      galaxy.slice(0,350).forEach(([x,y,b])=>{g.fillStyle=`rgba(${190+b*60|0},210,255,${.3+b*.5})`;g.fillRect(x*rr,y*rr*.5,1.2,1.2);});g.restore();}return;}
-    if(i===2){const sg=g.createRadialGradient(cx-R*1.6,cy,0,cx-R*1.6,cy,R*1.3);sg.addColorStop(0,"rgba(255,240,190,1)");sg.addColorStop(.3,"rgba(255,170,60,.7)");sg.addColorStop(1,"rgba(255,120,30,0)");g.fillStyle=sg;g.beginPath();g.arc(cx-R*1.6,cy,R*1.3,0,7);g.fill();
-      g.strokeStyle="rgba(220,170,120,.25)";for(let r=1;r<6;r++){g.beginPath();g.ellipse(cx-R*1.6,cy,R*r*.7,R*r*.18,0,0,7);g.stroke();}
-      const eg=g.createRadialGradient(cx+R*.4-R*.2,cy-R*.2,R*.1,cx+R*.4,cy,R*.7);eg.addColorStop(0,"#ffb04a");eg.addColorStop(.6,"#c2410c");eg.addColorStop(1,"#3a0e04");g.fillStyle=eg;g.beginPath();g.arc(cx+R*.4,cy,R*.7,0,7);g.fill();
-      for(let j=0;j<60;j++){const [x,y,b]=lights[j];g.fillStyle=`rgba(255,${200+b*55|0},90,${.4+.4*Math.sin(t*3+j)})`;g.fillRect(cx+R*.4+x*R*.6,cy+y*R*.6,2,2);}return;}
-    // 地球（海・パンゲア・現在）
-    const ma=i===3?3600:i===4?200:0;
-    if(typeof PALEO!=="undefined"&&(!paleoC||paleoC.ma!==ma)){paleoC={c:document.createElement("canvas"),ma};PALEO.render(ma,paleoC.c,i===3?[22,64,110]:[29,74,120],null,i===3?(r,gg,b)=>[120,100,80]:null);}
-    g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.clip();
-    if(paleoC){const c=paleoC.c,sw=c.width/2,off=((t*12)%c.width);g.drawImage(c,off,0,sw,c.height,cx-R,cy-R,R*2,R*2);if(off+sw>c.width)g.drawImage(c,0,0,off+sw-c.width,c.height,cx-R+(c.width-off)/sw*R*2,cy-R,(off+sw-c.width)/sw*R*2,R*2);}
-    const sh=g.createRadialGradient(cx-R*.35,cy-R*.35,R*.2,cx,cy,R*1.05);sh.addColorStop(0,"rgba(255,255,255,.08)");sh.addColorStop(.7,"rgba(0,0,0,.1)");sh.addColorStop(1,"rgba(0,0,0,.75)");g.fillStyle=sh;g.fillRect(cx-R,cy-R,R*2,R*2);g.restore();
-    g.strokeStyle="rgba(120,180,255,.35)";g.lineWidth=2;g.beginPath();g.arc(cx,cy,R+2,0,7);g.stroke();
-    if(i===3){g.fillStyle="rgba(120,255,170,.6)";for(let j=0;j<80;j++){const [x,y]=lights[j];g.fillRect(cx+x*R*.9,cy+y*R*.9,1.5,1.5);}}
-  }
-  const still=matchMedia("(prefers-reduced-motion: reduce)");
-  let run=false;function loop(now){if(!run)return;Kd=still.matches?K:Kd+(K-Kd)*.12;if(Math.abs(K-Kd)<.002)Kd=K;draw(now/1000);requestAnimationFrame(loop);}
-  function sync(){const on=!location.hash||location.hash==="#overview";if(on&&!run){run=true;Kd=K;requestAnimationFrame(loop);}else if(!on)run=false;}
   window.KSET=(i,o)=>set(i,o||{from:"api"});
   window.KSETK=(k)=>{let best=0;S.forEach((s,i)=>{if(Math.abs(s[0]-k)<Math.abs(S[best][0]-k))best=i;});set(best,{from:"api"});};
   window.KSTEP=d=>set(idx+d,{from:"api"});
-  window.addEventListener("hashchange",sync);set(NOWI);sync();
+  set(NOWI);
 })();

@@ -20,7 +20,7 @@ const WHC={
  victoria:["natural","モシ・オ・トゥニャ／ヴィクトリアの滝","ザンビア／ジンバブエ",1989,[7,8]],
 };
 const WHC_OTHER={normandy:"世界遺産には未登録（フランスの暫定リストに「ノルマンディー上陸作戦の海岸」として記載）。",sahara:"サハラ砂漠全体は未登録。域内にタッシリ・ナジェール（複合遺産）やアイル・テネレ自然保護区などがある。",antarctica:"南極大陸は南極条約によりどの国の領土でもないため、世界遺産の対象外。条約で環境が保護されている。"};
-const WHC_TYPE={cultural:["文化遺産","#e8a46a"],natural:["自然遺産","#8fd16a"],mixed:["複合遺産","#c99cf2"],other:["世界遺産以外（現代建築・科学施設など）","#6fd3c7"],future:["Type I（想定）","#7ee0ff"]};
+const WHC_TYPE={cultural:["文化遺産","#ac651c"],natural:["自然遺産","#468d00"],mixed:["複合遺産","#905eba"],other:["世界遺産以外（現代建築・科学施設など）","#008c81"],future:["Type I（想定）","#1586a2"]};
 // 地図のピンを世界遺産の区分に並べ替え
 MAP.pins.forEach(p=>{p.cat0=p.cat;p.cat=WHC[p.id]?WHC[p.id][0]:(p.cat==="future"?"future":"other");});
 Object.keys(CAT).forEach(k=>delete CAT[k]);Object.assign(CAT,WHC_TYPE);

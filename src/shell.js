@@ -16,9 +16,11 @@
     x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
   window.KICON=IC;
 
+  document.querySelectorAll("section.view>.view-head").forEach(h=>{const k={"v-timeline":"tl","v-world-map":"sp","v-space-map":"sp","v-micro":"lw","v-lineage":"tr","v-laws":"lw","v-earth-book":"bk"}[h.parentNode.id];if(k)h.insertAdjacentHTML("afterbegin",`<span class="vh-ic">${IC[k]}</span>`);});
+
   // ---- 1) ページのメニュー（PCの左）と下のタブ（スマホ） ----
   const NAV=[
-    {id:"overview",n:"01",t:"全体マップ",s:"12分野と文明タイプ",ic:"ov",tab:"全体"},
+    {id:"overview",n:"01",t:"全体マップ",s:"Type 0から銀河文明まで",ic:"ov",tab:"全体"},
     {id:"timeline",n:"02",t:"年表",s:"宇宙・地球史・世界史",ic:"tl",tab:"年表",sub:[["tl:cosmos","宇宙"],["tl:earth","地球史"],["tl:hist","世界史"]]},
     {id:"space-map",n:"03",t:"宇宙・地球・ミクロ",s:"スケールを行き来する",ic:"sp",tab:"宇宙・地球",also:["world-map","micro"],sub:[["space-map","宇宙"],["world-map","世界地図"],["micro","ミクロ"]]},
     {id:"lineage",n:"04",t:"系統樹",s:"17分野・約1,600要素",ic:"tr",tab:"系統樹"},
@@ -27,14 +29,14 @@
   const TITLE={overview:"全体マップ",timeline:"年表","space-map":"宇宙と地球","world-map":"世界地図",micro:"ミクロの世界",lineage:"系統樹",laws:"宇宙の法則","earth-book":"地球大全"};
   const groupOf=id=>NAV.find(v=>v.id===id||(v.also||[]).includes(id));
   const side=$("views"), tabbar=$("tabbar");
-  side.innerHTML=NAV.map(v=>`<a class="sn" href="#${v.id}" data-v="${v.id}"><span class="sni">${IC[v.ic]}</span><span class="snt"><b>${v.t}</b><small>${v.s}</small></span><span class="snr">${v.tab}</span><span class="snn num">${v.n}</span></a>`+
+  side.innerHTML=NAV.map(v=>`<a class="sn" href="#${v.id}" data-v="${v.id}" data-h="${v.id}"><span class="sni">${IC[v.ic]}</span><span class="snt"><b>${v.t}</b><small>${v.s}</small></span><span class="snr">${v.tab}</span></a>`+
     (v.sub?`<div class="snsub" data-for="${v.id}">${v.sub.map(([k,t])=>`<a href="#${k.startsWith("tl:")?"timeline":k}" data-sub="${k}">${t}</a>`).join("")}</div>`:"")).join("");
-  tabbar.innerHTML=NAV.map(v=>`<a class="tb" href="#${v.id}" data-v="${v.id}">${IC[v.ic]}<span>${v.tab}</span></a>`).join("");
+  tabbar.innerHTML=NAV.map(v=>`<a class="tb" href="#${v.id}" data-v="${v.id}" data-h="${v.id}">${IC[v.ic]}<span>${v.tab}</span></a>`).join("");
   side.addEventListener("click",e=>{const a=e.target.closest("[data-sub^='tl:']");if(!a)return;e.preventDefault();const m=a.dataset.sub.slice(3);
     const go=()=>{window.TL_SET&&TL_SET(m);syncSub();};if(location.hash!=="#timeline"){location.hash="timeline";setTimeout(go,60);}else go();});
   let curView=null;
   function syncSub(){side.querySelectorAll("[data-sub]").forEach(a=>{const k=a.dataset.sub;const on=k.startsWith("tl:")?curView==="timeline"&&window.TLMODE===k.slice(3):curView===k;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}
-  function onView(id){const prev=curView;curView=id;const g=groupOf(id);
+  function onView(id){const prev=curView;curView=id;const g=groupOf(id);body.dataset.hall=g?g.id:"overview";
     document.querySelectorAll(".sn,.tb").forEach(a=>{const on=g&&a.dataset.v===g.id;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
     syncSub();document.title=`${TITLE[id]||"カルダシェフ文明マップ"}｜カルダシェフ文明マップ`;
     if(prev&&prev!==id){window.scrollTo(0,0);closeEra();if(fsEl&&!fsEl.closest("section.view.on"))toggleFs(fsEl,false);}
@@ -80,7 +82,7 @@
   const userish=()=>Date.now()-lastUser<1500;
   // always：そのページにいる間は開いておくパネル（宇宙・ミクロの「いま見ているもの」）。× で閉じたら、次に自分で選ぶまで閉じたまま。
   // タブレットの幅（図に重ねて出す）では自動では開かず、「詳細」を押したときだけ開く（図と操作バーを隠さないため。閉じている間は図の下に出る）
-  const isOpen=p=>curView===p.view&&(p.always?!p.dismissed&&(modeOf()!=="over"||p.pinned)&&p.el.childElementCount>0:!p.el.hidden&&(!p.active||p.active(p.el)));
+  const isOpen=p=>curView===p.view&&(p.always?!p.dismissed&&(modeOf()==="push"||p.pinned)&&p.el.childElementCount>0:!p.el.hidden&&(!p.active||p.active(p.el)));
   const modeOf=()=>isM()?"sheet":mqPush.matches?"push":"over";
   let inSheet=null;
   function sheetOpen(){return !ds.hidden;}

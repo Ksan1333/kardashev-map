@@ -6,7 +6,7 @@ window.L3D=(function(){
   const B=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o});
   const RW=360,RH=220;let renderer=null;const items=[];let run=false;
   function R0(){if(renderer)return;renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(RW,RH);}
-  function base(bg="#0a0f1f"){const s=new THREE.Scene();s.background=C(bg);s.add(new THREE.HemisphereLight("#fff","#334",.8));const d=new THREE.DirectionalLight("#fff",.8);d.position.set(3,5,4);s.add(d);return s;}
+  function base(bg="#1f2459"){const s=new THREE.Scene();s.background=C(bg);s.add(new THREE.HemisphereLight("#fff","#334",.8));const d=new THREE.DirectionalLight("#fff",.8);d.position.set(3,5,4);s.add(d);return s;}
   const sph=(s,r,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),m);o.position.set(x,y,z);s.add(o);return o;};
   function label(txt,col="#fff",size=1){const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");g.fillStyle=col;g.font="bold 64px 'Times New Roman',serif";g.textAlign="center";g.textBaseline="middle";g.fillText(txt,64,68);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(size,size,1);return sp;}

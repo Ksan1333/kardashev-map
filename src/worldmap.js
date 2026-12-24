@@ -3,7 +3,7 @@
   const svg=document.getElementById("world"), wrap=document.getElementById("mapbox"), side=document.getElementById("info"), loc=document.getElementById("locinfo"), tl=document.getElementById("daytl"), tlbox=document.getElementById("daybox");
   const W=MAP.W,H=MAP.H;
   const CL=COUNTRIES.list, byId={}, byC3={}; CL.forEach(c=>{if(c.id)byId[c.id]=c;byC3[c.c3]=c;});
-  const RCOL={"アジア":"#3d4f7a","ヨーロッパ":"#3f5a6e","アフリカ":"#5a4f3a","南北アメリカ":"#4a3f66","オセアニア":"#3c5a52","南極":"#4b5466"};
+  const RCOL={"アジア":"#f2c14e","ヨーロッパ":"#8fbfe0","アフリカ":"#e89a6b","南北アメリカ":"#9ccf8a","オセアニア":"#d59ac4","南極":"#d5dbe1"};
   const TODN={m:"朝",n:"昼",e:"夕",x:"夜"}, WXN={clear:"晴れ",rain:"雨",snow:"雪"};
   const BIOME={tropical:"熱帯",desert:"乾燥帯（砂漠）",temperate:"温帯",boreal:"冷帯（亜寒帯）",arctic:"寒帯（極地）",mountain:"高山",island:"島しょ（熱帯の島）"};
   const BIOME_DAY={
@@ -18,7 +18,7 @@
   // 状態
   let vb={x:0,y:0,w:W,h:H}, layers={country:true,landmark:true,tourism:false}, selC=null, selP=null, cats=new Set(Object.keys(CAT)), hover=null;
   // 描画（静的）
-  const gC=`<g id="g-countries">${CL.filter(c=>c.has).map(c=>`<path class="ctry" data-c="${c.c3}" d="${COUNTRIES.shapes[c.id]}" fill="${RCOL[c.reg]||"#3a4466"}"/>`).join("")}</g>`;
+  const gC=`<g id="g-countries">${CL.filter(c=>c.has).map(c=>`<path class="ctry" data-c="${c.c3}" d="${COUNTRIES.shapes[c.id]}" fill="${RCOL[c.reg]||"#d5dbe1"}"/>`).join("")}</g>`;
   svg.innerHTML=`<defs><filter id="fogblur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><path class="sphere" d="${MAP.sphere}"/><path class="grat" d="${MAP.grat}"/>${gC}<g id="g-fog" filter="url(#fogblur)" pointer-events="none"></g><g id="g-small"></g><g id="g-labels"></g><g id="g-bubbles"></g><g id="g-pins"></g>`;
   const $=id=>svg.querySelector("#"+id);
   function k(){return W/vb.w;}
@@ -66,7 +66,7 @@
     $("g-labels").innerHTML=layers.country&&z>=1.6?CL.filter(c=>c.area>minArea&&c.x>vb.x&&c.x<vb.x+vb.w&&c.y>vb.y&&c.y<vb.y+vb.h).map(c=>`<text x="${c.x}" y="${c.y}" font-size="${9*s}" class="clab">${c.ja}</text>`).join(""):"";
     // ランドマーク
     $("g-pins").innerHTML=layers.landmark?MAP.pins.filter(p=>cats.has(p.cat)&&(window.PIN_YEAR?window.PIN_YEAR(p.id):-1e12)<=(typeof window.KYEAR==="number"?window.KYEAR:1e12)).map(p=>{const c=CAT[p.cat][1],on=p.id===selP;
-      return `<g class="pin${on?" sel":""}" data-id="${p.id}"><circle class="o" cx="${p.x}" cy="${p.y}" r="${6.5*s}" fill="${c}"/><circle class="i" cx="${p.x}" cy="${p.y}" r="${3*s}" fill="${c}" stroke-width="${1.4*s}"/>${typeof WHC!=="undefined"&&WHC[p.id]?`<rect x="${p.x-1.5*s}" y="${p.y-1.5*s}" width="${3*s}" height="${3*s}" fill="none" stroke="#0a0f1f" stroke-width="${.9*s}" transform="rotate(45 ${p.x} ${p.y})" pointer-events="none"/>`:""}${on||z>=3?`<text x="${p.x+7*s}" y="${p.y-7*s}" font-size="${10*s}" stroke-width="${2.6*s}">${p.name}</text>`:""}</g>`;}).join(""):"";
+      return `<g class="pin${on?" sel":""}" data-id="${p.id}"><circle class="o" cx="${p.x}" cy="${p.y}" r="${6.5*s}" fill="${c}"/><circle class="i" cx="${p.x}" cy="${p.y}" r="${3*s}" fill="${c}" stroke-width="${1.4*s}"/>${typeof WHC!=="undefined"&&WHC[p.id]?`<rect x="${p.x-1.5*s}" y="${p.y-1.5*s}" width="${3*s}" height="${3*s}" fill="none" stroke="#ffffff" stroke-width="${.9*s}" transform="rotate(45 ${p.x} ${p.y})" pointer-events="none"/>`:""}${on||z>=3?`<text x="${p.x+7*s}" y="${p.y-7*s}" font-size="${10*s}" stroke-width="${2.6*s}">${p.name}</text>`:""}</g>`;}).join(""):"";
     // 観光
     $("g-bubbles").innerHTML=layers.tourism?(()=>{const max=Math.max(...MAP.regions.map(r=>r.m));return MAP.regions.map(r=>{const rad=14+Math.sqrt(r.m/max)*62;
       return `<g class="bubble"><circle cx="${r.x}" cy="${r.y}" r="${rad}"/><text x="${r.x}" y="${r.y-3}">${r.name}</text><text class="n" x="${r.x}" y="${r.y+12}">${r.m}百万人</text></g>`;}).join("");})():"";
@@ -150,7 +150,7 @@
   // 時代のもや
   const paleoBox=document.createElement("div");paleoBox.className="mappaleo";paleoBox.hidden=true;wrap.appendChild(paleoBox);
   function renderFog(){const Y=typeof window.KYEAR==="number"?window.KYEAR:1e12;
-    $("g-fog").innerHTML=Y>=2026||!window.ERA_FOG?"":CL.filter(c=>c.has).map(c=>{const st=window.ERA_FOG(c,Y);return st?`<path d="${COUNTRIES.shapes[c.id]}" fill="${st===2?"#0a0f1f":"#d9def0"}" opacity="${st===2?.93:.4}"/>`:"";}).join("");
+    $("g-fog").innerHTML=Y>=2026||!window.ERA_FOG?"":CL.filter(c=>c.has).map(c=>{const st=window.ERA_FOG(c,Y);return st?`<path d="${COUNTRIES.shapes[c.id]}" fill="${st===2?"#ffffff":"#d9def0"}" opacity="${st===2?.93:.4}"/>`:"";}).join("");
     if(Y< -1e6){paleoBox.hidden=false;
       if(Y< -4.54e9)paleoBox.innerHTML=`<div class="mpin"><b>${window.KERA?window.KERA.when:""}</b><p>地球はまだ存在しません。「宇宙と地球」の宇宙マップや年表の「宇宙」で、この時代の宇宙を見られます。</p></div>`;
       else{const ma=-Y/1e6;const c=document.createElement("canvas");if(typeof PALEO!=="undefined")PALEO.render(Math.min(ma,1800),c,Y< -3.2e9?[22,64,110]:[29,74,120],null,Y< -4.7e8?(r,g,b)=>{const l=(r+g+b)/3;return [l*.9+60,l*.6+40,l*.4+25];}:null);

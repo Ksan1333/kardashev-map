@@ -1,6 +1,6 @@
 /* ---------- 年表：宇宙／地球史（ブランチ表示） ---------- */
 function BranchGraph(host,D,panel){
-  const RH=30, TOP=74, LX=10;
+  const RH=44, TOP=78, LX=10;
   const lanes=D.lanes, byId=Object.fromEntries(lanes.map(l=>[l.id,l]));
   // 並び順：親のすぐ下に子
   const order=[];const kids={};lanes.forEach(l=>{(kids[l.p||"_"]??=[]).push(l);});
@@ -21,14 +21,16 @@ function BranchGraph(host,D,panel){
   const star=(x,y,R,r)=>[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r:R;return (x+Math.cos(a)*q).toFixed(1)+","+(y+Math.sin(a)*q).toFixed(1);}).join(" ");
   const specOf=(l,e)=>{if(typeof EV3D==="undefined"||!EV3D)return false;try{return EV3D.isSpecial(D.unit==="yr"?(e[3]!=null?{title:e[1],desc:e[2],y:e[0],tags:WH[e[3]][5],kind:"hist"}:{title:e[1],y:e[0],kind:"hist",tags:[]}):{title:e[1],desc:(e[2]||"")+" "+l.name,y:0,src:D.unit==="ma"?"earth":"cosmos"});}catch(x){return false;}};
   function fit(){const w=wrap.clientWidth||1000;W0=w-30;k=1;tx=0;}
+  // 最初の表示：狭い画面では、文字が重ならない幅（約1000px分）まで広げておく。「全体」で1画面に収まる
+  function start(){fit();k=Math.max(1,1000/W0);}
   function render(){
     const w=wrap.clientWidth||1000,c=cut(),h=TOP+order.length*RH+20;svg.setAttribute("width",w);svg.setAttribute("height",h);
     const vis=l=>c===null||l.a<=c;const endT=l=>{let b=l.b===null||l.b===undefined?T1:l.b;if(c!==null)b=Math.min(b,c);return b;};
     let g=[];
     // 時代の帯
-    D.bands.forEach(([a,b,n,col])=>{const x1=sx(a),x2=sx(b);if(x2<0||x1>w)return;g.push(`<rect x="${x1}" y="0" width="${x2-x1}" height="${h}" fill="${col}" opacity=".35"/><text x="${Math.max(x1,0)+6}" y="16" class="bgband">${Math.min(x2,w)-Math.max(x1,0)>n.length*11.5+12?n:""}</text>`);});
-    (D.bands2||[]).forEach(([a,b,n],i)=>{const x1=sx(a),x2=sx(b);if(x2-x1>34)g.push(`<rect x="${x1}" y="22" width="${x2-x1}" height="16" fill="${i%2?"#ffffff10":"#ffffff1c"}"/><text x="${(x1+x2)/2}" y="34" text-anchor="middle" class="bgband2">${n}</text>`);});
-    let lastX=-1e9;D.ticks.forEach(([t,l])=>{const x=sx(t);if(x<-40||x>w+40)return;if(x-lastX<l.length*10+8)return;lastX=x;g.push(`<line x1="${x}" x2="${x}" y1="42" y2="${h}" class="bgtick"/><text x="${x}" y="56" text-anchor="middle" class="bgtl">${l}</text>`);});
+    D.bands.forEach(([a,b,n,col])=>{const x1=sx(a),x2=sx(b);if(x2<0||x1>w)return;g.push(`<rect x="${x1}" y="0" width="${x2-x1}" height="${h}" fill="${col}" opacity=".35"/><text x="${Math.max(x1,0)+6}" y="16" class="bgband">${Math.min(x2,w)-Math.max(x1,0)>n.length*13+12?n:""}</text>`);});
+    (D.bands2||[]).forEach(([a,b,n],i)=>{const x1=sx(a),x2=sx(b);if(x2-x1>34)g.push(`<rect x="${x1}" y="22" width="${x2-x1}" height="16" fill="${i%2?"#1b21300e":"#1b213019"}"/><text x="${(x1+x2)/2}" y="34" text-anchor="middle" class="bgband2">${n}</text>`);});
+    let lastX=-1e9;D.ticks.forEach(([t,l])=>{const x=sx(t);if(x<-40||x>w+40)return;if(x-lastX<l.length*12+10)return;lastX=x;g.push(`<line x1="${x}" x2="${x}" y1="42" y2="${h}" class="bgtick"/><text x="${x}" y="56" text-anchor="middle" class="bgtl">${l}</text>`);});
     (D.marks||[]).forEach(([t,l])=>{if(c!==null&&t>c)return;const x=sx(t);g.push(`<line x1="${x}" x2="${x}" y1="62" y2="${h}" class="bgmark"/><text x="${x+3}" y="70" class="bgml">${k>1.6?l:"✕"}</text>`);});
     const yOf=l=>TOP+l.row*RH+RH/2;
     let con=[],lines=[],labs=[];
@@ -37,14 +39,14 @@ function BranchGraph(host,D,panel){
       if(l.p&&byId[l.p]){const py=yOf(byId[l.p]);con.push(`<path d="M${x1-22},${py} C${x1-8},${py} ${x1-14},${y} ${x1},${y}" fill="none" stroke="${l.col}" stroke-width="${sw*.8}"${dash}/>`);}
       if(l.into&&byId[l.into]&&(c===null||l.b<=c)){const iy=yOf(byId[l.into]),xe=sx(l.b);con.push(`<path d="M${xe},${y} C${xe+14},${y} ${xe+8},${iy} ${xe+22},${iy}" fill="none" stroke="${l.col}" stroke-width="${sw*.8}"${dash}/>`);}
       lines.push(`<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" stroke="${l.col}" stroke-width="${sw}"${dash} class="bgl" data-l="${l.id}"/><line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" stroke="transparent" stroke-width="16" class="bgl" data-l="${l.id}"/>`);
-      lines.push(`<circle cx="${x1}" cy="${y}" r="${on?6:4.5}" fill="${l.col}" stroke="#0a0f1f" stroke-width="1.5"/>`);
-      if(l.b!==null&&l.b!==undefined&&!l.into&&(c===null||l.b<=c))lines.push(`<rect x="${x2-4}" y="${y-4}" width="8" height="8" fill="#0a0f1f" stroke="${l.col}" stroke-width="2" transform="rotate(45 ${x2} ${y})"/>`);
-      const lx=Math.max(x1+8,4);labs.push(`<text x="${lx}" y="${y-7}" class="bgname${l.dash?" th":""}" data-l="${l.id}">${l.name}${l.dash&&!/仮説|予測/.test(l.name)?"（仮説）":""}</text>`);
+      lines.push(`<circle cx="${x1}" cy="${y}" r="${on?6:4.5}" fill="${l.col}" stroke="#ffffff" stroke-width="1.5"/>`);
+      if(l.b!==null&&l.b!==undefined&&!l.into&&(c===null||l.b<=c))lines.push(`<rect x="${x2-4}" y="${y-4}" width="8" height="8" fill="#ffffff" stroke="${l.col}" stroke-width="2" transform="rotate(45 ${x2} ${y})"/>`);
+      const full=l.name+(l.dash&&!/仮説|予測/.test(l.name)?"（仮説）":""),nw=[...full].reduce((a,c)=>a+(c.charCodeAt(0)>255?14:8),0);const lx=Math.max(Math.min(x1+8,w-nw-6),4);if(x2>-20&&x1<w)labs.push(`<text x="${lx}" y="${y-9}" class="bgname${l.dash?" th":""}" data-l="${l.id}">${l.name}${l.dash&&!/仮説|予測/.test(l.name)?"（仮説）":""}</text>`);
       let lastR=-1e9;(l.ev||[]).forEach((ev,i)=>{const [t,n,d]=ev;if(c!==null&&t>c)return;const x=sx(t);if(x<-20||x>w+20)return;if(ev.sp===undefined)ev.sp=specOf(l,ev);
-        lines.push(ev.sp?`<polygon points="${star(x,y,8,3.6)}" fill="#f4d06a" stroke="#0a0f1f" stroke-width="1.2" class="bge" data-l="${l.id}" data-e="${i}"><title>★ ${n}（専用の3D映像あり）</title></polygon>`:`<circle cx="${x}" cy="${y}" r="5" fill="#0a0f1f" stroke="${l.col}" stroke-width="2.4" class="bge" data-l="${l.id}" data-e="${i}"><title>${n}</title></circle>`);
-        if((k>=1.5||(l.ev.length<6))&&x>lastR){labs.push(`<text x="${x+7}" y="${y+16}" class="bgev" data-l="${l.id}" data-e="${i}">${n}</text>`);lastR=x+12+n.length*10.5;}});});
-    {const m=markY();if(m!==null&&m!==undefined){const x=sx(m);if(x>0&&x<w)g.push(`<line x1="${x}" x2="${x}" y1="0" y2="${h}" stroke="#b48cff" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/><text x="${x+6}" y="${TOP+14}" class="bgcut">◀ スライダーの時代</text>`);}}
-    if(D.now!==undefined){const x=sx(D.now);g.push(`<line x1="${x}" x2="${x}" y1="42" y2="${h}" stroke="#f4b942" stroke-width="1.6" stroke-dasharray="4 3"/>`);}
+        lines.push(ev.sp?`<polygon points="${star(x,y,8,3.6)}" fill="#927514" stroke="#ffffff" stroke-width="1.2" class="bge" data-l="${l.id}" data-e="${i}"><title>★ ${n}（専用の3D映像あり）</title></polygon>`:`<circle cx="${x}" cy="${y}" r="5" fill="#ffffff" stroke="${l.col}" stroke-width="2.4" class="bge" data-l="${l.id}" data-e="${i}"><title>${n}</title></circle>`);
+        if(x>lastR){labs.push(`<text x="${x+7}" y="${y+19}" class="bgev" data-l="${l.id}" data-e="${i}">${n}</text>`);lastR=x+12+n.length*12.5;}});});
+    {const m=markY();if(m!==null&&m!==undefined){const x=sx(m);if(x>0&&x<w)g.push(`<line x1="${x}" x2="${x}" y1="0" y2="${h}" stroke="#8958d5" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/><text x="${x+6}" y="${TOP+14}" class="bgcut">◀ スライダーの時代</text>`);}}
+    if(D.now!==undefined){const x=sx(D.now);g.push(`<line x1="${x}" x2="${x}" y1="42" y2="${h}" stroke="#9b7112" stroke-width="1.6" stroke-dasharray="4 3"/>`);}
     svg.innerHTML=g.join("")+con.join("")+lines.join("")+labs.join("");
     if(zl)zl.textContent="×"+k.toFixed(1);
   }
@@ -84,12 +86,12 @@ function BranchGraph(host,D,panel){
   window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
   host.querySelector(".bgtools").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;const w=wrap.clientWidth/2;if(b.dataset.z==="in")zoomAt(w,1.5);else if(b.dataset.z==="out")zoomAt(w,1/1.5);else{fit();render();}});
   // 幅が変わったとき（詳細パネルの開閉・全画面など）は、真ん中に見えていた位置を保つ
-  let lastW=0;new ResizeObserver(()=>{const w=wrap.clientWidth;if(!w)return;const rel=k;if(lastW&&w!==lastW){const u=(lastW/2-LX-tx)/(W0*k);fit();k=rel;tx=w/2-LX-u*W0*k;}else{fit();k=rel;}lastW=w;clampX();render();}).observe(wrap);
+  let lastW=0;new ResizeObserver(()=>{const w=wrap.clientWidth;if(!w)return;const rel=k;if(lastW&&w!==lastW){const u=(lastW/2-LX-tx)/(W0*k);fit();k=rel;tx=w/2-LX-u*W0*k;}else{start();}lastW=w;clampX();render();}).observe(wrap);
   window.addEventListener("k-year",render);
-  fit();render();
+  start();render();
   function focus(lid,ei){const l=byId[lid];if(!l)return false;const t=ei!=null&&l.ev&&l.ev[ei]?l.ev[ei][0]:l.a;const w=wrap.clientWidth||1000;if(!wrap.clientWidth)return false;fit();k=Math.max(k,3);tx=w*.4-(LX+X01(t)*W0*k);clampX();panel.dataset.owner=D.title;detail(l,ei);
     const r=wrap.getBoundingClientRect();window.scrollTo({top:Math.max(0,window.scrollY+r.top+TOP+l.row*RH-innerHeight*.4),behavior:"smooth"});return true;}
-  return {render,focus,show(){panel.dataset.owner=D.title;panel.hidden=true;sel=null;fit();render();}};
+  return {render,focus,show(){panel.dataset.owner=D.title;panel.hidden=true;sel=null;start();render();}};
 }
 (function(){
   const sw=document.getElementById("tlswitch");if(!sw)return;
@@ -109,10 +111,10 @@ function BranchGraph(host,D,panel){
   sw.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m);});
   // 形の説
   const sh=document.getElementById("cshapes");
-  const ill={flat:'<path d="M10 40 L60 30 L110 40 L60 50Z" fill="none" stroke="#7fb2ff" stroke-width="2"/><path d="M40 39 L70 34 L60 45Z" fill="#f4b94255" stroke="#f4b942"/>',
-    sphere:'<circle cx="60" cy="40" r="28" fill="none" stroke="#7fb2ff" stroke-width="2"/><ellipse cx="60" cy="40" rx="28" ry="9" fill="none" stroke="#7fb2ff55"/><path d="M48 24 L76 30 L58 50Z" fill="#f4b94255" stroke="#f4b942"/>',
-    saddle:'<path d="M10 25 Q60 55 110 25 M10 55 Q60 25 110 55 M10 25 L10 55 M110 25 L110 55" fill="none" stroke="#7fb2ff" stroke-width="2"/><path d="M45 36 Q60 41 75 36 Q66 42 60 50 Q55 42 45 36Z" fill="#f4b94255" stroke="#f4b942"/>',
-    torus:'<ellipse cx="60" cy="40" rx="45" ry="22" fill="none" stroke="#7fb2ff" stroke-width="2"/><ellipse cx="60" cy="38" rx="16" ry="6" fill="none" stroke="#7fb2ff" stroke-width="2"/>'};
+  const ill={flat:'<path d="M10 40 L60 30 L110 40 L60 50Z" fill="none" stroke="#4178ca" stroke-width="2"/><path d="M40 39 L70 34 L60 45Z" fill="#9b711255" stroke="#9b7112"/>',
+    sphere:'<circle cx="60" cy="40" r="28" fill="none" stroke="#4178ca" stroke-width="2"/><ellipse cx="60" cy="40" rx="28" ry="9" fill="none" stroke="#4178ca55"/><path d="M48 24 L76 30 L58 50Z" fill="#9b711255" stroke="#9b7112"/>',
+    saddle:'<path d="M10 25 Q60 55 110 25 M10 55 Q60 25 110 55 M10 25 L10 55 M110 25 L110 55" fill="none" stroke="#4178ca" stroke-width="2"/><path d="M45 36 Q60 41 75 36 Q66 42 60 50 Q55 42 45 36Z" fill="#9b711255" stroke="#9b7112"/>',
+    torus:'<ellipse cx="60" cy="40" rx="45" ry="22" fill="none" stroke="#4178ca" stroke-width="2"/><ellipse cx="60" cy="38" rx="16" ry="6" fill="none" stroke="#4178ca" stroke-width="2"/>'};
   if(sh)sh.innerHTML=COSMOS.shapes.map(([n,d,k])=>`<div class="cshape"><svg viewBox="0 0 120 80">${ill[k]}</svg><b>${n}</b><p>${d}</p></div>`).join("");
   setMode("cosmos");
   window.addEventListener("k-year",()=>{const Y=window.KYEAR;if(typeof Y==="number"&&Y< -300000&&window.TLMODE==="hist")setMode(Y< -4.54e9?"cosmos":"earth");});
