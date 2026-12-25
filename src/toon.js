@@ -1,8 +1,10 @@
-/* ---------- 3Dの場面（宇宙・ミクロ・世界地図の土地）を2D調にする層 ----------
+/* ---------- 3Dの場面（宇宙・ミクロ）を2D調にする層 ----------
    影は3段の平らな色、細い輪郭線、質感（つや・金属・色の補正）はなし。three.js の材質と描画をここで差し替えるので、各場面のコードはそのまま。
    描画が重い端末では、輪郭線だけを自動でやめる。 */
 (function(){
   if(typeof THREE==="undefined")return;
+  // 世界地図の風景（land_*.js）は実景に近く描くので、差し替える前のものを残しておく
+  THREE.RAW={Renderer:THREE.WebGLRenderer,Shader:THREE.ShaderMaterial,sRGB:THREE.sRGBEncoding};
   const gt=new THREE.DataTexture(new Uint8Array([168,214,255]),3,1,THREE.LuminanceFormat);gt.minFilter=gt.magFilter=THREE.NearestFilter;gt.needsUpdate=true;
   const DROP=new Set(["roughness","metalness","flatShading","clearcoat","clearcoatRoughness","transmission","reflectivity","sheen","ior","thickness","envMap","envMapIntensity","roughnessMap","metalnessMap","bumpMap","bumpScale","normalMap","normalScale"]);
   const Toon=class extends THREE.MeshToonMaterial{constructor(p){const q={};if(p)for(const k in p)if(!DROP.has(k)&&p[k]!==undefined)q[k]=p[k];super(q);this.gradientMap=gt;if(p&&p.flatShading)this.flatShading=true;}};

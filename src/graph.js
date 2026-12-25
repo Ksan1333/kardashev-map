@@ -336,8 +336,6 @@
       ${fst.length?`<div><h4>いちばん古いもの</h4><div class="lineage">${fst.slice(0,10).map(i=>lb(c,i).replace("</button>",`<small> ${fyShort(c.yr[i])}</small></button>`)).join("")}</div></div>`:""}
       ${c.m?`<div><h4>落ち葉（年がわからないもの）</h4><div class="lineage">${Array.from({length:Math.min(24,c.m)},(_,i)=>lb(c,c.n+i)).join("")}</div></div>`:""}${SRC}`;
     openPanel();requestAnimationFrame(()=>panel.scrollTop=0);whenTree(()=>GTREE.leaf(null));}
-  function allInfo(){const mx=Math.max(...F.map(f=>LEAF.count(f.key)));panel.innerHTML=closeBtn+`<div class="meta"><span class="pill">すべて</span></div><h3>人類の系統樹</h3><p>16分野の歩みを1本の木にまとめたものです。節目の要素 ${nf(F.reduce((a,f)=>a+f.nodes.length,0))}と、調べた・発明した・楽しんだことの葉 ${nf(LEAF.count())}枚、年がわからない落ち葉 ${nf(LEAF.count(null,1))}枚。</p>
-      <div class="gfl">${F.map(f=>`<button data-only="${f.key}"><span>${f.name}</span><i style="width:${LEAF.count(f.key)/mx*100}%;background:${f.color}"></i><b>${nf(LEAF.count(f.key))}</b></button>`).join("")}</div>${SRC}`;openPanel();sel=null;draw();}
   function openPanel(){panel.hidden=false;document.querySelector('.gwrap').classList.add('open');}
   function closePanel(){panel.hidden=true;document.querySelector('.gwrap').classList.remove('open');}
   const closeBtn=`<button class="gclose" data-close="1" aria-label="閉じる">×</button>`;

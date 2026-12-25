@@ -1,6 +1,14 @@
-# 系統樹の葉のデータ
+# データ
 
-`leaf-*.js`（題名と年）と `note-*.js`（短い説明）は、[ウィキペディア日本語版](https://ja.wikipedia.org/)の記事（2023年4月3日時点）から作りました。このフォルダーの中身は、元の記事と同じ [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.ja) と [GFDL](https://www.gnu.org/licenses/fdl-1.3.html) で使えます。各項目の書き手は、その題名のウィキペディアの記事の履歴にあります。
+## 地形の高さ（`dem-*.js`）
+
+- `dem-canyon.js`：米国地質調査所（USGS）3DEP の1秒（約30m）標高データから、グランドキャニオンの約15.8km四方を切り出したもの。パブリックドメイン。
+- `dem-everest.js`：主な峰・尾根・谷・氷河の位置と標高の表をもとに計算で埋めた、推定の地形。
+- 作り方は `tools/dem/make_dem.py` の先頭にあります。
+
+## 系統樹の葉（`leaf-*.js`・`note-*.js`）
+
+`leaf-*.js`（題名と年）と `note-*.js`（短い説明）は、[ウィキペディア日本語版](https://ja.wikipedia.org/)の記事（2023年4月3日時点）から作りました。この2種類のファイルは、元の記事と同じ [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.ja) と [GFDL](https://www.gnu.org/licenses/fdl-1.3.html) で使えます。各項目の書き手は、その題名のウィキペディアの記事の履歴にあります。
 
 - 元のデータ：[singletongue/wikipedia-utils](https://github.com/singletongue/wikipedia-utils) の `paragraphs-jawiki-20230403.json.gz`（2023-04-03 版）
 - 変えたこと：記事を種類ごとに分け、年を読み取り、説明を定義文の46字以内に縮めた。

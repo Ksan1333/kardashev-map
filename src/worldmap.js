@@ -3,6 +3,8 @@
   const svg=document.getElementById("world"), wrap=document.getElementById("mapbox"), side=document.getElementById("info"), loc=document.getElementById("locinfo"), tl=document.getElementById("daytl"), tlbox=document.getElementById("daybox");
   const W=MAP.W,H=MAP.H;
   const CL=COUNTRIES.list, byId={}, byC3={}; CL.forEach(c=>{if(c.id)byId[c.id]=c;byC3[c.c3]=c;});
+  // 気候帯の直し（元のデータで実際と合わないもの）
+  for(const[b,l]of Object.entries({temperate:"BEL DEU DNK GBR IRL NLD IMN FRO FLK",boreal:"FIN",arctic:"ATF HMD SGS BVT",tropical:"IND BGD MMR MDG CUB",island:"BHS MUS REU NCL NFK PCN BMU"}))l.split(" ").forEach(k=>{if(byC3[k])byC3[k].biome=b;});
   const RCOL={"アジア":"#f2c14e","ヨーロッパ":"#8fbfe0","アフリカ":"#e89a6b","南北アメリカ":"#9ccf8a","オセアニア":"#d59ac4","南極":"#d5dbe1"};
   const TODN={m:"朝",n:"昼",e:"夕",x:"夜"}, WXN={clear:"晴れ",rain:"雨",snow:"雪"};
   const BIOME={tropical:"熱帯",desert:"乾燥帯（砂漠）",temperate:"温帯",boreal:"冷帯（亜寒帯）",arctic:"寒帯（極地）",mountain:"高山",island:"島しょ（熱帯の島）"};
@@ -17,6 +19,9 @@
   };
   // 状態
   let vb={x:0,y:0,w:W,h:H}, layers={country:true,landmark:true,tourism:false}, selC=null, selP=null, cats=new Set(Object.keys(CAT)), hover=null;
+  // 3Dの風景の状態
+  const sceneEl=document.getElementById("scene"),wait3=document.createElement("div");wait3.className="landwait";wait3.hidden=true;sceneEl.appendChild(wait3);
+  let L3=null,asked=false,want=null,busy=false,inView=false,tod="n",wx="clear",nm=true;const on3=()=>inView&&location.hash==="#world-map",say=t=>{wait3.textContent=t;wait3.hidden=!t;};
   // 描画（静的）
   const gC=`<g id="g-countries">${CL.filter(c=>c.has).map(c=>`<path class="ctry" data-c="${c.c3}" d="${COUNTRIES.shapes[c.id]}" fill="${RCOL[c.reg]||"#d5dbe1"}"/>`).join("")}</g>`;
   svg.innerHTML=`<defs><filter id="fogblur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><path class="sphere" d="${MAP.sphere}"/><path class="grat" d="${MAP.grat}"/>${gC}<g id="g-fog" filter="url(#fogblur)" pointer-events="none"></g><g id="g-small"></g><g id="g-labels"></g><g id="g-bubbles"></g><g id="g-pins"></g>`;
@@ -132,19 +137,19 @@
     side.classList.add("detail-mode");
     document.getElementById("locname").textContent=p.name;
     document.getElementById("locsub").textContent="ランドマークの風景";
-    loc.innerHTML=`<p>${p.desc}</p><p class="clim" style="margin-top:6px">${d.climate}</p>`;
+    loc.innerHTML=`<p>${p.desc}</p><p class="clim" style="margin-top:6px">${d.climate}</p><p class="landnote">${p.cat==="future"?"施設は架空です。場所の地形・気候・太陽の向きは実際に合わせました。":id==="canyon"?"地形は米国地質調査所の実測値（約30m間隔）です。":id==="everest"?"地形は、主な峰・尾根・氷河の位置と標高をもとに推定しました。":"主な建物の大きさと配置は公表されている値に合わせ、まわりの街並み・木・細かい飾りは推定で補いました。"}</p>`;
     tl.innerHTML=d.day.map(dayItem).join(""); tlbox.hidden=false;
-    if(threeOK){S3D.load({id},d.scene);ctl();}
+    show3({id},d.scene);
   }
   side.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.back){side.classList.remove("detail-mode");side.innerHTML="";side.append(listPanel);renderList();}
     if(b.dataset.p)pickPlace(b.dataset.p);});
-  const dayItem=([t,k2,txt])=>`<button class="tlitem ${threeOK&&S3D.tod===k2?"on":""}" data-k="${k2}"><span class="time num">${t}</span><span class="tod tod-${k2}">${TODN[k2]}</span><span class="txt">${txt}</span></button>`;
+  const dayItem=([t,k2,txt])=>`<button class="tlitem ${tod===k2?"on":""}" data-k="${k2}"><span class="time num">${t}</span><span class="tod tod-${k2}">${TODN[k2]}</span><span class="txt">${txt}</span></button>`;
   function renderLocCountry(c){
     document.getElementById("locname").textContent=`${c.flag} ${c.ja}`;
-    document.getElementById("locsub").textContent=`${BIOME[c.biome]}の一般的な風景（この国の実際の景観の再現ではありません）`;
+    document.getElementById("locsub").textContent=`${BIOME[c.biome]}。この国によくある眺めを組み立てた想像図です`;
     loc.innerHTML=`<p>${c.reg}・${c.sub}。首都は${c.cap||"—"}。</p>`;
     tl.innerHTML=BIOME_DAY[c.biome].map(dayItem).join(""); tlbox.hidden=false;
-    if(threeOK){S3D.load({id:"country",country:c},"biome");ctl();}
+    show3({id:"country",country:c},"biome");
   }
 
   // 時代のもや
@@ -158,19 +163,26 @@
     else paleoBox.hidden=true;}
   window.addEventListener("k-year",()=>{renderFog();decorate();});
   renderFog();
-  // 3D
-  const sceneEl=document.getElementById("scene"); let threeOK=false;
-  if(typeof S3D!=="undefined"&&S3D){try{S3D.init(sceneEl);threeOK=true;}catch(e){console.error(e);}}
-  if(!threeOK) sceneEl.innerHTML=`<div class="noscene">3D表示を読み込めませんでした（WebGLが使えない環境、または外部ライブラリが遮断されている可能性があります）。</div>`;
+  // 3Dの風景：部品（land.js）は重いので、3Dの枠が画面に入ったときに初めて読み込む
+  function draw3(){if(!want||!on3())return;if(!L3)return load3();if(busy)return;busy=true;say("風景を描いています…");
+    requestAnimationFrame(()=>setTimeout(()=>{busy=false;const w=want;want=null;if(w)L3.load(w[0],w[1]);say("");sync();if(want)draw3();},40));}
+  function load3(){if(asked)return;asked=true;say("風景を読み込んでいます…");const e=document.createElement("script");e.src="land.js?v=__LANDVER__";
+    e.onload=()=>{try{if(typeof LAND==="undefined"||!LAND)throw new Error("THREE がない");LAND.init(sceneEl);LAND.setTod(tod);LAND.setWeather(wx);LAND.setNames(nm);L3=LAND;draw3();}catch(x){console.error(x);say("3D表示を読み込めませんでした（WebGLが使えない環境、または外部ライブラリが遮断されている可能性があります）。");}};
+    e.onerror=()=>{asked=false;say("風景を読み込めませんでした。通信を確かめて、もう一度場所を選んでください。");};document.head.appendChild(e);}
+  function show3(pl,t){want=[pl,t];ctl();draw3();}
   function ctl(){
-    document.getElementById("todbtns").innerHTML=Object.entries(TODN).map(([k2,t])=>`<button class="chip" aria-pressed="${S3D.tod===k2}" data-tod="${k2}">${t}</button>`).join("");
-    document.getElementById("wxbtns").innerHTML=Object.entries(WXN).map(([k2,t])=>`<button class="chip" aria-pressed="${S3D.wx===k2}" data-wx="${k2}">${t}</button>`).join("");
-    tl.querySelectorAll(".tlitem").forEach(b=>b.classList.toggle("on",b.dataset.k===S3D.tod));
+    document.getElementById("todbtns").innerHTML=Object.entries(TODN).map(([k2,t])=>`<button class="chip" aria-pressed="${tod===k2}" data-tod="${k2}">${t}</button>`).join("");
+    document.getElementById("wxbtns").innerHTML=Object.entries(WXN).map(([k2,t])=>`<button class="chip" aria-pressed="${wx===k2}" data-wx="${k2}">${t}</button>`).join("");
+    document.querySelector('#scenectl [data-names]').setAttribute("aria-pressed",nm);
+    tl.querySelectorAll(".tlitem").forEach(b=>b.classList.toggle("on",b.dataset.k===tod));
   }
-  document.getElementById("scenectl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!threeOK)return;
-    if(b.dataset.tod)S3D.setTod(b.dataset.tod);if(b.dataset.wx)S3D.setWeather(b.dataset.wx);if(b.dataset.reset)S3D.resetCam();ctl();});
-  tl.addEventListener("click",e=>{const b=e.target.closest(".tlitem");if(!b||!threeOK)return;S3D.setTod(b.dataset.k);ctl();});
-  window.addEventListener("hashchange",sync);function sync(){if(!threeOK)return;(location.hash==="#world-map")?S3D.start():S3D.stop();}
+  const setTod=v=>{tod=v;if(L3)L3.setTod(v);ctl();};
+  document.getElementById("scenectl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.tod)setTod(b.dataset.tod);if(b.dataset.wx){wx=b.dataset.wx;if(L3)L3.setWeather(wx);}if(b.dataset.names){nm=!nm;if(L3)L3.setNames(nm);}if(b.dataset.reset&&L3&&L3.S)L3.resetCam();ctl();});
+  tl.addEventListener("click",e=>{const b=e.target.closest(".tlitem");if(b)setTod(b.dataset.k);});
+  function sync(){if(L3)on3()?L3.start():L3.stop();}
+  const wake=()=>{sync();draw3();};window.addEventListener("hashchange",wake);
+  if("IntersectionObserver" in window)new IntersectionObserver(e=>{inView=e[e.length-1].isIntersecting;wake();},{rootMargin:"160px"}).observe(sceneEl);else inView=true;
   // 初期化
   const listPanel=document.getElementById("clistpanel");
   renderCtl(); renderList(); setVB(); pickPlace("tokyo"); side.classList.remove("detail-mode"); side.innerHTML=""; side.append(listPanel); sync();
