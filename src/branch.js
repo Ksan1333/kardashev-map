@@ -68,7 +68,7 @@ function BranchGraph(host,D,panel){
     if(D.unit==="ma"){if(t===0)return "現在";const a=Math.abs(t);const s=a>=100?(a/100).toFixed(a>=1000?0:1).replace(/\.0$/,"")+"億年":a>=1?Math.round(a*100).toLocaleString()+"万年":Math.round(a*1e6).toLocaleString()+"年";return s+(t<0?"前":"後");}
     if(t< -43)return "ビッグバン以前";const sec=10**t,yr=sec/3.156e7;
     if(sec<1){const n=String(Math.round(t));return "10"+n.split("").map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹⁻"["0123456789-".indexOf(c)]).join("")+"秒後";}if(yr<1)return sec<3600?Math.round(sec)+"秒後":Math.round(sec/86400)+"日後";
-    if(yr<1e4)return Math.round(yr).toLocaleString()+"年後";if(yr<1e8)return Math.round(yr/1e4).toLocaleString()+"万年後";if(yr<1e12)return (yr/1e8).toFixed(yr<1e10?1:0)+"億年後";if(yr<1e16)return Math.round(yr/1e12)+"兆年後";return "10の"+Math.round(Math.log10(yr))+"乗年後";}
+    if(yr<1e4)return Math.round(yr).toLocaleString()+"年後";if(yr<1e8)return Math.round(yr/1e4).toLocaleString()+"万年後";if(yr<1e12)return (yr/1e8).toFixed(yr<1e10?1:0).replace(/\.0$/,"")+"億年後";if(yr<1e16)return Math.round(yr/1e12)+"兆年後";return "10の"+Math.round(Math.log10(yr))+"乗年後";}
   svg.addEventListener("click",e=>{if(moved>4)return;const t=e.target.closest("[data-l]");if(!t)return;detail(byId[t.dataset.l],t.dataset.e!=null?+t.dataset.e:null);});
   panel.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!host.isConnected||panel.dataset.owner!==D.title)return;if(b.dataset.close){panel.hidden=true;sel=null;render();}else if(b.dataset.l)detail(byId[b.dataset.l],b.dataset.e!=null?+b.dataset.e:null);});
   const zoomAt=(x,f)=>{const nk=Math.min(40,Math.max(1,k*f));tx=x-(x-tx-LX)*(nk/k)-LX;k=nk;clampX();render();};
@@ -91,23 +91,32 @@ function BranchGraph(host,D,panel){
   start();render();
   function focus(lid,ei){const l=byId[lid];if(!l)return false;const t=ei!=null&&l.ev&&l.ev[ei]?l.ev[ei][0]:l.a;const w=wrap.clientWidth||1000;if(!wrap.clientWidth)return false;fit();k=Math.max(k,3);tx=w*.4-(LX+X01(t)*W0*k);clampX();panel.dataset.owner=D.title;detail(l,ei);
     const r=wrap.getBoundingClientRect();window.scrollTo({top:Math.max(0,window.scrollY+r.top+TOP+l.row*RH-innerHeight*.4),behavior:"smooth"});return true;}
-  return {render,focus,show(){panel.dataset.owner=D.title;panel.hidden=true;sel=null;start();render();}};
+  // 「読む年表」から使う：枝・日付の書き方・挿絵の指定・詳細だけを開く
+  const spec=(lid,ei)=>{const l=byId[lid],e=ei!=null?l.ev[ei]:null,T=e?e[0]:l.a;return{title:e?e[1]:l.name,desc:((e?e[2]:"")||"")+" "+l.name,y:D.unit==="ma"?T*1e6:(T< -43?-13.8e9:Math.pow(10,T)/3.156e7-13.8e9),src:D.unit==="ma"?"earth":"cosmos"};};
+  const open=(lid,ei)=>{panel.dataset.owner=D.title;detail(byId[lid],ei);};
+  return {render,focus,fmt,spec,open,lane:id=>byId[id],lanes,show(){panel.dataset.owner=D.title;panel.hidden=true;sel=null;start();render();}};
 }
 (function(){
   const sw=document.getElementById("tlswitch");if(!sw)return;
   const panes={cosmos:document.getElementById("tlw-cosmos"),earth:document.getElementById("tlw-earth"),hist:document.getElementById("tlw-hist")};
   const bp=document.getElementById("bgpanel");const G={};
-  function setMode(m){Object.entries(panes).forEach(([k,el])=>el.hidden=k!==m);sw.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+  // 見せ方：story＝読む年表（既定）／branch＝枝分かれ図／grid＝世界史の表
+  let form=(()=>{try{return localStorage.getItem("tlForm")}catch(e){return null}})()||"story";if(form==="grid")form="story";
+  const st=document.getElementById("tlstory"),fm=document.getElementById("tlform");
+  const graph=m=>G[m]||(G[m]=BranchGraph(document.getElementById("bg-"+m),{cosmos:COSMOS,earth:EARTH,hist:HIST}[m],bp));
+  function setMode(m,f){if(f)form=f;if(form==="grid"&&m!=="hist")form="branch";window.TLMODE=m;window.HISTVIEW=form==="grid"?"grid":"branch";
+    sw.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));fm.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.f===form);if(b.dataset.f==="grid")b.hidden=m!=="hist";});
     document.getElementById("tlhead").textContent={cosmos:"宇宙年表",earth:"地球史年表",hist:"世界史年表"}[m];
-    if(m!=="hist"){const D=m==="cosmos"?COSMOS:EARTH;if(!G[m])G[m]=BranchGraph(document.getElementById("bg-"+m),D,bp);G[m].show();}
-    else histView(window.HISTVIEW||"branch");
-    bp.hidden=true;window.TLMODE=m;}
-  window.TL_SET=setMode;
-  window.TL_FOCUS=(m,lid,ei)=>{if(m==="hist"){setMode("hist");histView("branch");}else setMode(m);const g=G[m];if(g)setTimeout(()=>g.focus(lid,ei),60);};
-  function histView(v){window.HISTVIEW=v;document.getElementById("hist-branch").hidden=v!=="branch";document.getElementById("hist-grid").hidden=v==="branch";
-    document.querySelectorAll("#histsw button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.hv===v));
-    if(v==="branch"){if(!G.hist)G.hist=BranchGraph(document.getElementById("bg-hist"),HIST,bp);G.hist.show();}else bp.hidden=true;}
-  document.getElementById("histsw").addEventListener("click",e=>{const b=e.target.closest("button");if(b)histView(b.dataset.hv);});
+    const story=form==="story";document.getElementById("v-timeline").dataset.form=form;st.hidden=!story;Object.entries(panes).forEach(([k,el])=>el.hidden=story||k!==m);
+    document.getElementById("hist-branch").hidden=form==="grid";document.getElementById("hist-grid").hidden=form!=="grid";
+    if(story)TLSTORY.render(st,m,graph(m));else if(form!=="grid")graph(m).show();
+    bp.hidden=true;}
+  window.TL_SET=m=>setMode(m);window.TL_FORM=f=>setMode(window.TLMODE,f);
+  window.TL_FOCUS=(m,lid,ei)=>{setMode(m,"branch");setTimeout(()=>G[m].focus(lid,ei),60);};
+  fm.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;try{localStorage.setItem("tlForm",b.dataset.f)}catch(x){}setMode(window.TLMODE,b.dataset.f);});
+  st.addEventListener("click",e=>{const b=e.target.closest(".sy-card");if(!b)return;st.querySelectorAll(".sy-card.on").forEach(x=>x.classList.remove("on"));b.classList.add("on");const y0=b.getBoundingClientRect().top;requestAnimationFrame(()=>requestAnimationFrame(()=>scrollBy(0,b.getBoundingClientRect().top-y0)));const k=b.dataset.k,g=graph(window.TLMODE);
+    if(k[0]==="w"&&!k.includes("|")){const i=+k.slice(1);for(const l of g.lanes){const j=l.ev.findIndex(x=>x[3]===i);if(j>=0){g.open(l.id,j);return;}}}else{const[l,n]=k.split("|");g.open(l,n===""?null:+n);}});
+  bp.addEventListener("click",e=>{if(e.target.closest("[data-close]"))st.querySelectorAll(".sy-card.on").forEach(x=>x.classList.remove("on"));});
   sw.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m);});
   // 形の説
   const sh=document.getElementById("cshapes");

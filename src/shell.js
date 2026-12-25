@@ -23,21 +23,30 @@
     {id:"overview",n:"01",t:"全体マップ",s:"Type 0から銀河文明まで",ic:"ov",tab:"全体"},
     {id:"timeline",n:"02",t:"年表",s:"宇宙・地球史・世界史",ic:"tl",tab:"年表",sub:[["tl:cosmos","宇宙"],["tl:earth","地球史"],["tl:hist","世界史"]]},
     {id:"space-map",n:"03",t:"宇宙・地球・ミクロ",s:"スケールを行き来する",ic:"sp",tab:"宇宙・地球",also:["world-map","micro"],sub:[["space-map","宇宙"],["world-map","世界地図"],["micro","ミクロ"]]},
-    {id:"lineage",n:"04",t:"系統樹",s:"17分野・約1,600要素",ic:"tr",tab:"系統樹"},
+    {id:"lineage",n:"04",t:"系統樹",s:"16分野・約1,600要素",ic:"tr",tab:"系統樹"},
     {id:"laws",n:"05",t:"宇宙の法則",s:"力・素粒子・元素",ic:"lw",tab:"法則"},
     {id:"earth-book",n:"06",t:"地球大全",s:`この世のしくみ${window.EBIDX?EBIDX.c.length:""}章`,ic:"bk",tab:"地球大全"}];
   const TITLE={overview:"全体マップ",timeline:"年表","space-map":"宇宙と地球","world-map":"世界地図",micro:"ミクロの世界",lineage:"系統樹",laws:"宇宙の法則","earth-book":"地球大全"};
   const groupOf=id=>NAV.find(v=>v.id===id||(v.also||[]).includes(id));
   const side=$("views"), tabbar=$("tabbar");
-  side.innerHTML=NAV.map(v=>`<a class="sn" href="#${v.id}" data-v="${v.id}" data-h="${v.id}"><span class="sni">${IC[v.ic]}</span><span class="snt"><b>${v.t}</b><small>${v.s}</small></span><span class="snr">${v.tab}</span></a>`+
+  side.innerHTML=NAV.map(v=>`<div class="snw"><a class="sn" href="#${v.id}" data-v="${v.id}" data-h="${v.id}"><span class="sni">${IC[v.ic]}</span><span class="snt"><b>${v.t.replace(/・/g,"・<wbr>")}</b><small>${v.s}</small></span><span class="snr">${v.tab}</span></a>`+`<button type="button" class="sn-i" data-i="${v.id}" aria-haspopup="dialog" aria-expanded="false">見方と操作</button></div>`+
     (v.sub?`<div class="snsub" data-for="${v.id}">${v.sub.map(([k,t])=>`<a href="#${k.startsWith("tl:")?"timeline":k}" data-sub="${k}">${t}</a>`).join("")}</div>`:"")).join("");
   tabbar.innerHTML=NAV.map(v=>`<a class="tb" href="#${v.id}" data-v="${v.id}" data-h="${v.id}">${IC[v.ic]}<span>${v.tab}</span></a>`).join("");
   side.addEventListener("click",e=>{const a=e.target.closest("[data-sub^='tl:']");if(!a)return;e.preventDefault();const m=a.dataset.sub.slice(3);
     const go=()=>{window.TL_SET&&TL_SET(m);syncSub();};if(location.hash!=="#timeline"){location.hash="timeline";setTimeout(go,60);}else go();});
+  // ページの題は、選んでいる背表紙が右へ飛び出して見せる。「見方と操作」は背表紙の横に開く
+  const hp=document.createElement("div");hp.className="vhpop";hp.id="vhpop";hp.hidden=true;hp.setAttribute("role","dialog");hp.setAttribute("aria-label","見方と操作");body.appendChild(hp);let hpB=null;
+  function closeHp(){if(hp.hidden)return;hp.hidden=true;if(hpB){hpB.setAttribute("aria-expanded","false");hpB=null;}}
+  side.addEventListener("click",e=>{const b=e.target.closest(".sn-i");if(!b)return;e.stopPropagation();if(!hp.hidden){closeHp();return;}
+    const v=document.querySelector("section.view.on"),h=v&&v.querySelector(".view-head");if(!h)return;const more=h.querySelector(".vh-more p"),lead=h.querySelector(".lead");
+    hp.innerHTML=`<button type="button" class="vhx" aria-label="閉じる">${IC.x}</button><h2>${h.querySelector("h2").textContent}</h2>${lead?`<p class="l">${lead.innerHTML.replace(/ id="[^"]*"/g,"")}</p>`:""}${more?`<p>${more.innerHTML}</p>`:""}`;
+    hp.hidden=false;hpB=b;b.setAttribute("aria-expanded","true");const r=b.closest(".snw").getBoundingClientRect();hp.style.top=Math.max(12,Math.min(r.top,innerHeight-hp.offsetHeight-12))+"px";hp.querySelector(".vhx").focus({preventScroll:true});});
+  document.addEventListener("click",e=>{if(e.target.closest(".vhx")||!e.target.closest(".vhpop"))closeHp();});
+  window.addEventListener("keydown",e=>{if(e.key==="Escape"&&!hp.hidden){e.stopImmediatePropagation();const b=hpB;closeHp();b&&b.focus();}},true);
   let curView=null;
   function syncSub(){side.querySelectorAll("[data-sub]").forEach(a=>{const k=a.dataset.sub;const on=k.startsWith("tl:")?curView==="timeline"&&window.TLMODE===k.slice(3):curView===k;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}
   function onView(id){const prev=curView;curView=id;const g=groupOf(id);body.dataset.hall=g?g.id:"overview";
-    document.querySelectorAll(".sn,.tb").forEach(a=>{const on=g&&a.dataset.v===g.id;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+    closeHp();document.querySelectorAll(".sn,.tb").forEach(a=>{const on=g&&a.dataset.v===g.id;a.classList.toggle("on",on);if(a.classList.contains("sn"))a.parentNode.classList.toggle("on",on&&!!document.querySelector("#v-"+id+" .vh-more"));if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
     syncSub();document.title=`${TITLE[id]||"カルダシェフ文明マップ"}｜カルダシェフ文明マップ`;
     if(prev&&prev!==id){window.scrollTo(0,0);closeEra();if(fsEl&&!fsEl.closest("section.view.on"))toggleFs(fsEl,false);}
     requestAnimationFrame(()=>{syncSheets();centerActive(document.querySelector("section.view.on"));});}
@@ -70,8 +79,8 @@
     {id:"whpanel",view:"timeline",title:"年表の出来事",active:()=>!$("hist-grid").hidden&&!$("tlw-hist").hidden,close:p=>p.querySelector("[data-close]")},
     {id:"lpanel",view:"laws",title:"宇宙の法則",close:p=>p.querySelector("[data-close]")},
     {id:"info",view:"world-map",title:"国・場所",active:p=>p.classList.contains("detail-mode")&&!document.querySelector("#v-world-map .maprow").hidden,close:p=>p.querySelector("[data-back]")},
-    {id:"pmpanel",view:"world-map",title:"地名",active:()=>!$("pmap").hidden,close:p=>p.querySelector("[data-close]")},
-    {id:"spinfo",view:"space-map",title:"いま見ているスケール",always:true},
+    {id:"wminfo",view:"world-map",title:"いま見ているもの",always:true},
+    {id:"spinfo",view:"space-map",title:"いま見ているもの",always:true},
     {id:"mcinfo",view:"micro",title:"いま見ているもの",always:true}].map(o=>({...o,el:$(o.id)})).filter(o=>o.el);
   const ds=document.createElement("div");ds.className="dsheet";ds.id="dsheet";ds.hidden=true;ds.setAttribute("role","region");ds.setAttribute("aria-label","詳細");
   ds.innerHTML=`<div class="ds-bar"><button type="button" class="ds-grip" aria-label="パネルを広げる／たたむ"><i></i></button><b class="ds-title">詳細</b><button type="button" class="ds-x" aria-label="詳細を閉じる" title="閉じる（Esc）">${IC.x}</button></div><div class="ds-body"></div>`;
@@ -89,7 +98,7 @@
   function setState(s){ds.dataset.state=s;ds.querySelector(".ds-grip").setAttribute("aria-expanded",s==="full");}
   function syncSheets(changed){
     if(changed&&changed.always&&userish())changed.dismissed=false;
-    const m=modeOf(),p=PANELS.filter(isOpen).sort((a,b)=>b.t-a.t)[0]||null;
+    const m=modeOf(),p=PANELS.filter(isOpen).sort((a,b)=>(!!a.always-!!b.always)||b.t-a.t)[0]||null;
     PANELS.forEach(q=>{if(q!==p&&q.el.parentNode===dsBody)q.mark.after(q.el);});
     if(p){const switched=inSheet!==p;if(p.el.parentNode!==dsBody)dsBody.appendChild(p.el);inSheet=p;ds.hidden=false;dsTitle.textContent=p.title;
       if(m==="sheet"){const fresh=ds.dataset.state!=="full"&&ds.dataset.state!=="peek";if(p.always){if(switched||fresh)setState("peek");}else if(changed===p||switched||fresh)setState(userish()?(p.prefer?p.prefer(p.el):"full"):"peek");}
@@ -103,7 +112,7 @@
     let last=null;seen.forEach(p=>{if(!last||p.t>last.t)last=p;});syncSheets(last);});
   PANELS.forEach(p=>mo.observe(p.el,{attributes:true,attributeFilter:["hidden","class"],childList:true}));
   // ページの中の表示が切り替わったら（天体・年表・世界史の表示）、出していた詳細が今も有効か見直す
-  {const wo=new MutationObserver(()=>syncSheets());[$("pmap"),$("hist-grid"),$("tlw-hist"),document.querySelector("#v-world-map .maprow")].forEach(el=>{if(el)wo.observe(el,{attributes:true,attributeFilter:["hidden"]});});}
+  {const wo=new MutationObserver(()=>syncSheets());[$("hist-grid"),$("tlw-hist"),document.querySelector("#v-world-map .maprow")].forEach(el=>{if(el)wo.observe(el,{attributes:true,attributeFilter:["hidden"]});});}
   function closeSheet(){const p=inSheet;if(!p)return;if(p.always){p.dismissed=true;p.pinned=false;syncSheets();return;}const b=p.close&&p.close(p.el);if(b)b.click();else p.el.hidden=true;}
   ds.querySelector(".ds-x").addEventListener("click",closeSheet);
   ds.querySelector(".ds-grip").addEventListener("click",()=>{if(isM())setState(ds.dataset.state==="full"?"peek":"full");});
@@ -127,7 +136,7 @@
       b.addEventListener("click",e=>{e.stopPropagation();toggleFs(st);});tools.appendChild(b);st._fsb=b;}}
   const scanStages=root=>{if(!root||root.nodeType!==1)return;if(root.matches(".ui-stage"))initStage(root);root.querySelectorAll(".ui-stage").forEach(initStage);};
   scanStages(document.body);
-  {const so=new MutationObserver(rs=>rs.forEach(r=>r.addedNodes.forEach(scanStages)));["bg-cosmos","bg-earth","bg-hist","pmap"].forEach(id=>{const el=$(id);if(el)so.observe(el,{childList:true});});}
+  {const so=new MutationObserver(rs=>rs.forEach(r=>r.addedNodes.forEach(scanStages)));["bg-cosmos","bg-earth","bg-hist"].forEach(id=>{const el=$(id);if(el)so.observe(el,{childList:true});});}
   function toggleFs(st,on){if(!st)return;on=on===undefined?!st.classList.contains("is-fs"):on;
     if(on){if(fsEl&&fsEl!==st)toggleFs(fsEl,false);fsEl=st;st.classList.add("is-fs");}else{st.classList.remove("is-fs");if(fsEl===st)fsEl=null;}
     body.classList.toggle("fs-on",!!fsEl);const b=st._fsb;if(b){b.innerHTML=on?IC.fsx:IC.fs;b.setAttribute("aria-label",on?"全画面を閉じる":"全画面で表示");b.title=on?"全画面を閉じる（Esc）":"全画面で表示（F キー）";b.setAttribute("aria-pressed",String(on));}
@@ -147,7 +156,7 @@
       const fire=dy=>tgt().dispatchEvent(new WheelEvent("wheel",{deltaY:dy,clientX:cx,clientY:cy,bubbles:true,cancelable:true}));
       if(step){acc+=lr;const s=Math.log(step);while(Math.abs(acc)>=s){fire(acc>0?-100:100);acc-=Math.sign(acc)*s;}}else fire(-lr*k);},true);
     const up=e=>{pts.delete(e.pointerId);if(!pts.size)on=false;};el.addEventListener("pointerup",up,true);el.addEventListener("pointercancel",up,true);}
-  pinch($("mcscene"),1/.0012);pinch($("scene"),1/.001);pinch($("thstage"),0,1.1);pinch($("pmap"),1/.0015,0,".pmbox");
+  pinch($("mcscene"),1/.0012);pinch($("scene"),1/.001);pinch($("thstage"),0,1.1);
 
   // ---- 6) 横に流れるチップ・切り替え：選んでいるものを見える位置へ ----
   const ROWS=".ui-filter>.chips,.ui-filter>.mclist,.ui-seg,.ui-opts,.ptlegend";

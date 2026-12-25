@@ -58,7 +58,6 @@ body.t1 .whev[data-fut="1"]{border-style:dashed}
 .pmpin i{width:12px;height:12px;border-radius:50%;background:#ffd27a;border:2px solid #0a0f1f;display:block}.pmpin span{text-shadow:0 0 3px #000,0 0 3px #000}.pmpin.on i{background:#fff;box-shadow:0 0 0 3px #ffd27a}
 .pminfo p{font-size:13px;line-height:1.7}.pmlist{list-style:none;margin:0;padding:0}.pmlist li{padding:6px 8px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-size:13px}.pmlist li:hover,.pmlist li.on{background:#1b21300e}.pmlist small{color:var(--muted)}
 .pmdet{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}.pmdet h4{margin:0 0 2px}
-.wl-SF{color:#ffd27a!important;border-color:#c9a040!important;background:#ffd27a14}
 .sfnote{margin-top:16px;border-color:#f1e7ce;background:linear-gradient(180deg,#ffffff,#ffffff)}
 .sfq{margin:6px 0 12px;color:#5c4c06;font-size:14px;line-height:1.7}.sfq b{color:#9a7105}
 .sfstages{display:flex;gap:6px;align-items:stretch;overflow-x:auto;padding-bottom:6px}.sfarr{align-self:center;color:#97730f;font-size:20px}
@@ -1330,39 +1329,21 @@ __UI3CSS__
     </div>
     <div class="tguide" id="tguide"><div class="sech"><h3>文明タイプ・ガイド</h3><p>もし実現したら、という想定の世界。選んだ時代に合わせて切り替わります。</p></div>
       <div class="ui-seg" role="tablist" aria-label="文明タイプ"><button data-t="t1">Type I 惑星</button><button data-t="t2">Type II 恒星</button><button data-t="t3">Type III 銀河</button></div><div class="tgbody"></div></div>
-    <details class="sfwrap"><summary>SFノート：作者の構想による文明の5段階と知性の進化（創作）</summary><div class="sfnote" id="sfnote"></div></details>
   </section>
 
   <!-- ② 年表 -->
   <section class="view" id="v-timeline">
-    <div class="view-head"><h2 id="tlhead">宇宙年表</h2><p class="lead">宇宙・地球史・世界史の3つの年表。出来事（点）を押すと、説明とその場面の絵が出ます。</p>
-      <details class="vh-more" id="tlmore"><summary>見方と操作</summary><p>宇宙・地球史・世界史の3つの年表を切り替えられます。宇宙と地球史はGitHubのブランチのように、枝分かれ（分岐）と合流で表示。点線は仮説や予測です。ホイール（スマホは2本指のピンチ）でズーム、ドラッグで横に移動、線や点を押すと詳細。図の上のバーの −・＋・全体 でも拡大縮小できます。</p></details></div>
+    <div class="view-head"><h2 id="tlhead">宇宙年表</h2><p class="lead">宇宙・地球史・世界史の3つの年表。上から下へ、古い順に読めます。出来事を押すと、くわしい説明が出ます。</p>
+      <details class="vh-more" id="tlmore"><summary>見方と操作</summary><p>「読む年表」は主な出来事だけを章に分けて並べたもの。いちばん上の色の帯は、それぞれの時代の実際の長さです。「枝分かれ図」には全部の出来事が入っていて、枝分かれ（分岐）と合流で表示します。点線は仮説や予測です。ホイール（スマホは2本指のピンチ）でズーム、ドラッグで横に移動、線や点を押すと詳細。図の上のバーの −・＋・全体 でも拡大縮小できます。</p></details></div>
     <div class="ui-seg" id="tlswitch" role="group" aria-label="年表の切り替え"><button data-m="cosmos">宇宙<small>138億年＋未来</small></button><button data-m="earth">地球史<small>46億年＋未来</small></button><button data-m="hist">世界史<small>30万年</small></button></div>
-    <details class="thdock" id="thdock"><summary>歴史シアター（宇宙の誕生から未来まで通し再生） <small>開くと再生プレーヤーが出ます。年表の点を押すと、その出来事の挿絵が詳細パネルに出ます</small></summary>
-<div class="ui-stage" data-fs="1" data-wheel="#thstage">
-      <div class="ui-bar"><div class="ui-opts"><span class="ui-stat">ドラッグで見る向きを変えられます</span></div><div class="ui-tools"><button type="button" data-wheel-dir="1" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-wheel-dir="-1" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" id="threset">視点を戻す</button></div></div>
-      <div class="thwrap ui-fig">
-      <div class="thstage" id="thstage" aria-label="歴史シアターのアニメーション"></div>
-      <div class="thphase" id="thphase"></div><div class="thpaleo" id="thpaleo"></div>
-      <div class="thcap" id="thcap"></div><div class="thpiplab" id="thpiplab">👤 人の目線</div>
-      <ol class="thlog" id="thlog" aria-label="直前の出来事"></ol>
-      </div>
-    </div>
-    <div class="thbar">
-      <button class="thplay" id="thplay">▶ 再生</button>
-      <div class="thscrubw"><input type="range" id="thscrub" min="0" max="1000" value="0" aria-label="再生位置" hidden><div class="thticks" id="thticks" hidden></div><div class="thbarhead"><span id="thzoom"></span><span class="thbz" id="thbz"><button type="button" data-z="out" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-z="in" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button data-z="follow">再生位置へ</button><button data-z="all">全体</button></span></div><svg id="thbar2" class="thbar2" role="img" aria-label="出来事のバー（ホイールで拡大、ドラッグで移動、点を押すとそこへ）"></svg></div>
-      <span class="thyear num" id="thyear"></span>
-    </div>
-    <div class="ui-filters"><div class="ui-filter"><span class="ui-flab">表示</span><div class="chips" id="thview"></div></div><div class="ui-filter"><span class="ui-flab">速さ</span><div class="chips" id="thspeed"></div></div><div class="ui-filter"><span class="ui-flab">ジャンプ</span><div class="chips" id="thjumps"></div></div></div>
-    <p class="note">場所の表示：世界史の出来事は、本文の地名から位置を推定し、見つからない場合は地域内の陸地に置いています（目安）。大陸の配置は、5.4億年前から現在までは PALEOMAP（Scotese 2016、Scotese & Wright 2018、CC BY 4.0）の古地理データを2°格子にしたもの（500万年ごと）。それより古い時代は、プレートを回転させた大まかな推定です。年代には諸説あるものを含みます。</p>
-      </details>
+    <div class="tlform" id="tlform" role="group" aria-label="年表の見せ方"><button type="button" data-f="story">読む年表</button><button type="button" data-f="branch">枝分かれ図</button><button type="button" data-f="grid" hidden>地域×時代の表</button></div>
+    <div id="tlstory" class="tlstory"></div>
     <div id="tlw-cosmos" class="tlpane"><div class="bgrow"><div id="bg-cosmos" class="bghost"></div></div>
       <p class="note">宇宙の形の説（平坦・球・双曲・トーラス・多元宇宙）は、<a href="#space-map" onclick="setTimeout(()=>SPZ.go(SPZ.LEVELS.length-1),300)">「宇宙・地球・ミクロ」のスケール12</a>で3Dで切り替えて見られます。</p>
       <p class="note">横軸は「ビッグバンからの時間」の対数（1目盛りごとに10倍）。ごく初期の一瞬から10¹⁰⁰年後までを1本に並べるためです。ビッグバン以前と宇宙の終わり方は、確かめられていない仮説・予測です。</p></div>
     <div id="tlw-earth" class="tlpane" hidden><div class="bgrow"><div id="bg-earth" class="bghost"></div></div>
       <p class="note">横軸は区間ごとに縮尺を変えています（古い時代ほど縮めて表示）。✕は大量絶滅。大陸の系譜の古い部分（30億年以上前）は証拠が少なく、議論があります。</p></div>
     <div id="tlw-hist" class="tlpane" hidden>
-      <div class="ui-seg" id="histsw" role="group" aria-label="世界史の表示"><button data-hv="branch">ブランチ（文明の系譜）</button><button data-hv="grid">表（地域×時代）</button></div>
       <div id="hist-branch"><div class="bgrow"><div id="bg-hist" class="bghost"></div></div><p class="note">文明や国家が分かれ、合流していく流れを枝で表示。点は出来事（押すと挿絵と説明）。横軸は時代ごとに縮尺を変えています。国家の系譜は代表的なものに絞った簡略図です。</p></div>
       <div id="hist-grid" hidden>
     <div class="panel">
@@ -1393,6 +1374,24 @@ __UI3CSS__
       <span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#905eba" stroke-width="2" stroke-dasharray="5 3"/></svg>点線：仮説・予測</span>
       <span><svg width="14" height="16"><line x1="7" y1="0" x2="7" y2="16" stroke="#9b7112" stroke-width="2"/></svg>今いる位置（シアターの再生位置）</span>
       <span>シアターのバーの点の色：地域（ヨーロッパ＝青、東アジア＝赤…）、紫＝宇宙、緑＝地球と生命、橙＝人類の誕生、水色＝未来</span></div>
+    <details class="thdock" id="thdock"><summary>歴史シアター（宇宙の誕生から未来まで通し再生） <small>開くと再生プレーヤーが出ます。年表の点を押すと、その出来事の挿絵が詳細パネルに出ます</small></summary>
+<div class="ui-stage" data-fs="1" data-wheel="#thstage">
+      <div class="ui-bar"><div class="ui-opts"><span class="ui-stat">ドラッグで見る向きを変えられます</span></div><div class="ui-tools"><button type="button" data-wheel-dir="1" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-wheel-dir="-1" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" id="threset">視点を戻す</button></div></div>
+      <div class="thwrap ui-fig">
+      <div class="thstage" id="thstage" aria-label="歴史シアターのアニメーション"></div>
+      <div class="thphase" id="thphase"></div><div class="thpaleo" id="thpaleo"></div>
+      <div class="thcap" id="thcap"></div><div class="thpiplab" id="thpiplab">👤 人の目線</div>
+      <ol class="thlog" id="thlog" aria-label="直前の出来事"></ol>
+      </div>
+    </div>
+    <div class="thbar">
+      <button class="thplay" id="thplay">▶ 再生</button>
+      <div class="thscrubw"><input type="range" id="thscrub" min="0" max="1000" value="0" aria-label="再生位置" hidden><div class="thticks" id="thticks" hidden></div><div class="thbarhead"><span id="thzoom"></span><span class="thbz" id="thbz"><button type="button" data-z="out" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-z="in" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button data-z="follow">再生位置へ</button><button data-z="all">全体</button></span></div><svg id="thbar2" class="thbar2" role="img" aria-label="出来事のバー（ホイールで拡大、ドラッグで移動、点を押すとそこへ）"></svg></div>
+      <span class="thyear num" id="thyear"></span>
+    </div>
+    <div class="ui-filters"><div class="ui-filter"><span class="ui-flab">表示</span><div class="chips" id="thview"></div></div><div class="ui-filter"><span class="ui-flab">速さ</span><div class="chips" id="thspeed"></div></div><div class="ui-filter"><span class="ui-flab">ジャンプ</span><div class="chips" id="thjumps"></div></div></div>
+    <p class="note">場所の表示：世界史の出来事は、本文の地名から位置を推定し、見つからない場合は地域内の陸地に置いています（目安）。大陸の配置は、5.4億年前から現在までは PALEOMAP（Scotese 2016、Scotese & Wright 2018、CC BY 4.0）の古地理データを2°格子にしたもの（500万年ごと）。それより古い時代は、プレートを回転させた大まかな推定です。年代には諸説あるものを含みます。</p>
+      </details>
     <aside class="panel whpanel detail bgpanel" id="bgpanel" hidden></aside>
   </section>
 
@@ -1401,15 +1400,12 @@ __UI3CSS__
     <div class="view-head"><h2>世界地図</h2><p class="lead">国やランドマークを押すと、くわしい情報とその土地の3Dの風景が出ます。</p>
       <details class="vh-more"><summary>見方と操作</summary><p>ホイール・ピンチでズーム、ドラッグで移動。国やランドマークを押すと、画面の右（スマホは画面の下から出るパネル）に情報が出て、地図の下にその土地の3Dの風景が出ます。図の上のバーの −・＋・全体 でも拡大縮小できます。全体表示からさらにズームアウトすると宇宙へ上がり、ズームインし続けるとミクロの世界へ進みます。</p></details></div>
     <div class="ui-filters">
-      <div class="ui-filter"><span class="ui-flab">天体</span><div class="chips bodysel" id="bodysel"></div></div>
       <div class="ui-filter"><span class="ui-flab">表示</span><div class="chips" id="maplayers"></div></div>
       <div class="ui-filter"><span class="ui-flab">種類</span><div class="chips" id="mapchips"></div></div>
     </div>
-    <div id="pmap" class="pmap" hidden></div>
-    <aside class="panel detail pmpanel" id="pmpanel" hidden></aside>
     <div class="maprow">
       <div class="ui-stage" data-fs="1">
-        <div class="ui-bar"><div class="ui-opts"><button type="button" id="mz-space" title="ズームアウトして宇宙へ">宇宙へ</button><button type="button" id="mz-micro" title="ズームインしてミクロの世界へ">ミクロへ</button></div><div class="ui-tools"><span id="mapzoom" class="ui-stat num"></span><button type="button" id="mz-out" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" id="mz-in" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" id="mz-fit" title="世界全体を表示">全体</button></div></div>
+        <div class="ui-bar"><div class="ui-opts"><button type="button" id="mz-space" title="ズームアウトして宇宙へ">宇宙へ</button><button type="button" id="mz-micro" title="ズームインしてミクロの世界へ">ミクロへ</button></div><div class="ui-tools"><span id="mapzoom" class="ui-stat num"></span><button type="button" id="mz-out" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" id="mz-in" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" id="mz-fit" title="世界全体を表示">全体</button><button type="button" class="ui-dockbtn" data-dock="wminfo" title="詳細パネルを開く／閉じる">詳細</button></div></div>
         <div class="mapbox ui-fig" id="mapbox">
           <svg id="world" role="img" aria-label="ズームできる世界地図" preserveAspectRatio="xMidYMid meet"></svg>
           <div id="maptip" class="maptip" hidden></div>
@@ -1419,6 +1415,7 @@ __UI3CSS__
         <div id="clistpanel"><input id="csearch" type="search" placeholder="国名・首都で検索（日本語・英語）" aria-label="国を検索"><div id="ccount" class="ccount"></div><ul id="clist" class="clist"></ul></div>
       </aside>
     </div>
+    <aside class="panel spinfo" id="wminfo"></aside>
     <div id="locsec" class="locsec">
       <div class="view-head"><h2 id="locname"></h2><p id="locsub"></p></div>
       <div class="loc">
@@ -1434,8 +1431,7 @@ __UI3CSS__
   <!-- ④ 宇宙マップ -->
   <section class="view space" id="v-space-map">
     <div class="view-head"><h2>宇宙と地球</h2><p class="lead">地球のまわりから宇宙の形まで。天体を選んでズームインし続けると、その中へ入れます。</p>
-      <details class="vh-more"><summary>見方と操作</summary><p>地球のまわりから宇宙の形まで5段階の「本線」（6〜10は空想の上位層。いちばん外の「無」からさらに出ると、ミクロのいちばん底「描けない底」につながります）と、そこから枝分かれする「天体の中」「銀河の中」「別の宇宙」「法則の海の島」「オムニバースの世界」。上の枝分かれ図（ホイール・ドラッグでズーム）から選ぶか、天体を選んでズームインし続けると中に入れます。惑星・月・太陽にズームインし続けると世界地図のページでその天体の地図が開き、地球なら世界地図に降ります。</p></details></div>
-    <div class="chips" id="splevels"></div>
+      <details class="vh-more"><summary>見方と操作</summary><p>地球のまわりから宇宙の形まで5段階の「本線」（6〜10は空想の上位層。いちばん外の「無」からさらに出ると、ミクロのいちばん底「描けない底」につながります）と、そこから枝分かれする「天体の中」「銀河の中」「別の宇宙」「法則の海の島」「オムニバースの世界」。下の枝分かれ図（ホイールで間隔が変わり、ドラッグで動く）から選ぶか、天体を選んでズームインし続けると中に入れます。惑星・月・太陽を選ぶと、その地図が「いま見ているもの」に出ます。地球にズームインし続けると世界地図に降ります。</p></details></div>
     <div class="spwrap">
       <div class="ui-stage" data-fs="1">
         <div class="ui-bar"><div class="ui-opts"><button type="button" id="sp-in" title="ひとつ内側（小さい）のスケールへ">◀ 内側へ</button><button type="button" id="sp-out" title="ひとつ外側（大きい）のスケールへ">外側へ ▶</button><button type="button" id="sp-home">地球へ戻る</button></div><div class="ui-tools"><button type="button" data-wheel-dir="1" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-wheel-dir="-1" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" class="ui-dockbtn" data-dock="spinfo" title="詳細パネルを開く／閉じる">詳細</button></div></div>
@@ -1443,6 +1439,7 @@ __UI3CSS__
       </div>
       <aside id="spinfo" class="panel spinfo"></aside>
     </div>
+    <div class="chips lvnav" id="splevels"></div>
     <div class="ui-stage">
       <div class="ui-bar"><div class="ui-opts"><span class="ui-stat">地球からの距離（対数目盛り）</span></div><div class="ui-tools spbtools"><button type="button" id="spb-out" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" id="spb-in" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" id="spb-all" title="すべての距離を表示">全体</button></div></div>
       <div class="mapbox spbarbox ui-fig" id="spbarbox"><svg id="spbar" role="img" aria-label="地球からの距離の目盛り"></svg></div>
@@ -1453,8 +1450,7 @@ __UI3CSS__
   <section class="view space" id="v-micro">
     <div class="view-head"><h2>ミクロの世界</h2><p class="lead">生き物から素粒子・量子まで。選んだものにズームインし続けると、その「中」へ進みます。</p>
       <details class="vh-more"><summary>見方と操作</summary><p>生き物→体と器官→細胞→生体分子→分子→物質→原子→原子核→クオーク→素粒子→量子の「本線」11段階と、その先のプランク長より下（仮説→空想）の3段階。枝分かれは「細胞の中」「微生物・ウイルス」「理論（超ひも・1〜11次元）」。選んでいるものにズームインし続けると、その「中」へ入っていきます（例：人→体→細胞→核→DNA→…）。いちばん底からさらに進むと、宇宙マップのいちばん外側「無」につながります。</p></details></div>
-    <div class="chips" id="mclevels"></div>
-    <div class="ui-filter"><span class="ui-flab">見るもの</span><div class="mclist" id="mclist"></div></div>
+    <div class="ui-filter mcpick"><span class="ui-flab">見るもの</span><div class="mclist" id="mclist"></div></div>
     <div class="spwrap mcwrap">
       <div class="ui-stage" data-fs="1">
         <div class="ui-bar"><div class="ui-opts"><button type="button" id="mc-out">◀ 大きな世界へ</button><button type="button" id="mc-in">小さな世界へ ▶</button></div><div class="ui-tools"><button type="button" data-wheel-dir="1" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-wheel-dir="-1" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" class="ui-dockbtn" data-dock="mcinfo" title="詳細パネルを開く／閉じる">詳細</button></div></div>
@@ -1462,13 +1458,14 @@ __UI3CSS__
       </div>
       <aside id="mcinfo" class="panel spinfo"></aside>
     </div>
-    <p class="note">3Dモデルは特徴をつかむための簡略表現で、色や大きさの比率は実物どおりではありません。原子・原子核・クオークの姿は、量子力学的な実体を「目に見える形」に置き換えたイメージです。</p>
+    <div class="chips lvnav" id="mclevels"></div>
+    <p class="note">生き物から生体分子までは、右上の額面が実物の大きさ、消印が分類です。色は見分けやすさを優先していて、実物どおりではありません。分子より先の3Dも簡略表現です。原子・原子核・クオークの姿は、量子力学的な実体を「目に見える形」に置き換えたイメージです。</p>
   </section>
 
   <!-- ⑧ 系統樹 -->
   <section class="view" id="v-lineage">
     <div class="view-head"><h2>系統樹（分野ごと）</h2><p class="lead">分野を1つ選ぶと、その分野の歩みが1本の木になります。根元が昔、こずえが今。実や点を押すと詳細が出ます。</p>
-      <details class="vh-more"><summary>見方と操作</summary><p>縦が時代で、下から上へ進みます。枝が太いほど、その先で生まれた要素が多いことを表します。葉は今も使われている要素、黄色い葉は衰退中、葉のない灰色の枝は消えた要素、金の実は暮らしを変えた発明です。縦の目盛りは、要素が多い時代ほど広く取ってあります。名前は重ならない分だけ出し、拡大すると増えます。要素を押すと、根元からのつながりと、合流した先（点線）が出ます。「▶ 育つ様子」で年代順に伸びる様子を再生し、「形」で横に並べた線の図に切り替えられます。2026年より先（青緑の葉）は「近未来〜Type IVの想定」で、【協調】【分断】【加速】【再建】【宇宙】の5つの世界線と、SFノートの構想（【SF】）に分かれて並ぶ。ホイール・ピンチでズーム、ドラッグで移動、ダブルクリックで拡大。</p></details></div>
+      <details class="vh-more"><summary>見方と操作</summary><p>縦が時代で、下から上へ進みます。枝が太いほど、その先で生まれた要素が多いことを表します。葉は今も使われている要素、黄色い葉は衰退中、葉のない灰色の枝は消えた要素、金の実は暮らしを変えた発明です。縦の目盛りは、要素が多い時代ほど広く取ってあります。名前は重ならない分だけ出し、拡大すると増えます。要素を押すと、根元からのつながりと、合流した先（点線）が出ます。「▶ 育つ様子」で年代順に伸びる様子を再生し、「形」で横に並べた線の図に切り替えられます。2026年より先（青緑の葉）は「近未来〜Type IVの想定」で、【協調】【分断】【加速】【再建】【宇宙】の5つの世界線に分かれて並ぶ。ホイール・ピンチでズーム、ドラッグで移動、ダブルクリックで拡大。</p></details></div>
     <div class="ui-filter"><span class="ui-flab">分野</span><div class="chips" id="gchips"></div></div>
     <div class="gwrap">
       <div class="ui-stage" data-fs="1">
@@ -1565,7 +1562,6 @@ __FUTACAD__
 __FUTTREE__
 __TREEADD3__
 __FUTMAP__
-__SFNOTE__
 const FIELD2TREE={history:'nations',politics:'politics',war:'war',tech:'info',energy:'energy',space:'space',medicine:'medicine',academia:'academia',agriculture:'agri',food:'food',culture:'culture',subculture:'ent'};
 
 /* ---------- データ ---------- */
@@ -1712,6 +1708,11 @@ __TGUIDE__
 __NEWVIEWS__
 __BRANCHDATA__
 __HISTBRANCH__
+__PLATE__
+__PLATELIFE__
+__PLATEBODY__
+__PLATETIME__
+__TLSTORY__
 __BRANCH__
 
 __WORLDMAP__
@@ -1727,9 +1728,6 @@ __LAWS3D__
 __LAWS__
 window.EBIDX=__EBINDEX__;
 __LVINFO__
-__ORG3D__
-__CUTE__
-__MICROHQ__
 __MICRO3D__
 __SEARCH__
 __SHELL__

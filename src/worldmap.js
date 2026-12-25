@@ -174,5 +174,10 @@
   // 初期化
   const listPanel=document.getElementById("clistpanel");
   renderCtl(); renderList(); setVB(); pickPlace("tokyo"); side.classList.remove("detail-mode"); side.innerHTML=""; side.append(listPanel); sync();
+  // 「いま見ているもの」：何も選んでいない間は「なし」と、地図に出ている数だけを出す
+  const none=document.getElementById("wminfo");
+  function drawNone(){if(!none)return;const n=[["国・地域",layers.country?CL.length:0],["ランドマーク",layers.landmark?MAP.pins.filter(p=>cats.has(p.cat)).length:0]];
+    const h=`<p class="wmnone">なし</p><dl class="wmcnt">${n.map(([t,v])=>`<div><dt>${t}</dt><dd class="num">${v}</dd></div>`).join("")}</dl>`;if(none.dataset.h!==h){none.dataset.h=h;none.innerHTML=h;}}
+  drawNone();document.getElementById("maplayers").closest(".ui-filters").addEventListener("click",()=>setTimeout(drawNone,0));
   window.MAP_PICK_COUNTRY=c3=>pickCountry(c3,true);window.MAP_PICK_PLACE=id=>pickPlace(id);
 })();

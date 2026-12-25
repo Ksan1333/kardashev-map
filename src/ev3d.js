@@ -234,8 +234,8 @@ window.EV3D=(function(){
     TOD=hist&&k.era!==6&&k.s!=="moon"?["day","day","dusk","night","dawn","day"][Math.floor(R()*6)]:"day";WX=hist&&k.era!==6&&k.s!=="moon"?(R()<.12?"rain":R()<.06?"snow":R()<.05?"fog":"clear"):"clear";
     let note="";try{note=(SCN[k.s]||SCN.town)(k.s in SCN&&["town","assembly","market","temple","battle","voyage","workshop","launch","nuke","pyramid","wall","plague","volcano","train","plane","lab","stadium","future"].includes(k.s)?{era:k.era??5,region:spec.region,flags:k.flags,t:spec.title}:k.k)||"";}catch(e){console.error(e);}
     if(hist){try{const txt=(spec.title||"")+" "+(spec.desc||"");PROPS.forEach(([re,f])=>{if(re.test(txt))f();});weather();
-        const ys=spec.y<0?"紀元前"+(-Math.round(spec.y)).toLocaleString()+"年":Math.floor(spec.y)+"年";sign(spec.title||"",ys);}catch(e){console.error(e);}}
-    else if(spec.title&&k.s!=="space"){try{const ys=spec.y< -1e8?(-spec.y/1e8).toFixed(1)+"億年前":spec.y< -1e4?Math.round(-spec.y/1e4).toLocaleString()+"万年前":"";sign(spec.title,ys);}catch(e){}}
+        const ys=spec.y<0?"紀元前"+(-Math.round(spec.y)).toLocaleString()+"年":Math.floor(spec.y)+"年";spec.nosign||sign(spec.title||"",ys);}catch(e){console.error(e);}}
+    else if(spec.title&&k.s!=="space"){try{const ys=spec.y< -1e8?(-spec.y/1e8).toFixed(1)+"億年前":spec.y< -1e4?Math.round(-spec.y/1e4).toLocaleString()+"万年前":"";spec.nosign||sign(spec.title,ys);}catch(e){}}
     if(!note&&k.era!=null)note=["先史の暮らし","古代","中世","近世","近代","現代","未来（想定）"][k.era]+"の人々の目線で描いた想像図。";
     return {anims,note:note+(hist?({dawn:"（夜明け）",dusk:"（夕暮れ）",night:"（夜）",day:""}[TOD]+({rain:"雨",snow:"雪",fog:"霧",clear:""}[WX])):""),kind:k.s,space:k.s==="space",yaw:(R()-.5)*1.2};}
   function mount(div,spec){if(!div)return;host=div;div.innerHTML="";const cv=document.createElement("canvas");cv.setAttribute("role","img");cv.setAttribute("aria-label",(spec.title||"出来事")+"の想像図");div.appendChild(cv);

@@ -129,8 +129,7 @@
    ["quantum","量子が大きい宇宙","#7fb2ff","量子の効果（プランク定数）がとても大きい宇宙。ふだんの大きさのものまで「重ね合わせ」になり、惑星や銀河の位置がぼやけ、見たときに初めて決まる。","プランク定数hが巨大",
      [["qu_pl","2つの場所にある惑星","見るまでは、どちらにあるとも決まっていない。",[0,0,0],"#7fb2ff"],["qu_int","干渉縞の銀河","銀河の光が波のように重なり、縞模様をつくる。",[200,40,-150]],["qu_obs","観測で決まる世界","誰かが見るたびに、世界の形が1つに定まる。",[-200,-30,150],"#ffffff"],["qu_tun","トンネル効果の星","星が壁をすり抜けるように、突然別の場所に現れる。",[0,180,0],"#ffd27a"]]],
    ["alive","生命に満ちた宇宙","#7fe0b0","どの惑星にも生命があり、多くの銀河がType III文明に包まれた宇宙。銀河の星々はダイソン球に覆われて赤外線で光り、文明どうしの通信が空を満たしている。","生命の誕生がとても起きやすい",
-     [["al_dyson","ダイソン球に包まれた銀河","恒星の光を文明が使い尽くし、銀河は赤外線でしか光らない。",[0,0,0],"#ff7a5a"],["al_net","銀河間の通信網","文明どうしの光の通信が空を横切る。",[200,60,-100],"#7fe0b0"],["al_forest","森の惑星","どの惑星にも、それぞれ違う生命の森がある。",[-160,-40,120],"#4faa5a"],["al_fermi","フェルミのパラドックスがない世界","「みんなどこにいる？」という問いがそもそも生まれない。",[0,170,0]]]],
-   ["univita","ユニヴィータ宇宙（SFノート）","#ffd27a","SFノートの宇宙。生命と情報、物質の区別がなくなった知性（UOI）が、星々を光の網でつないでいる。超因果圏・高次存在領域へ続く入口がある。","生命・情報・物質の区別がない",[]]];
+     [["al_dyson","ダイソン球に包まれた銀河","恒星の光を文明が使い尽くし、銀河は赤外線でしか光らない。",[0,0,0],"#ff7a5a"],["al_net","銀河間の通信網","文明どうしの光の通信が空を横切る。",[200,60,-100],"#7fe0b0"],["al_forest","森の惑星","どの惑星にも、それぞれ違う生命の森がある。",[-160,-40,120],"#4faa5a"],["al_fermi","フェルミのパラドックスがない世界","「みんなどこにいる？」という問いがそもそも生まれない。",[0,170,0]]]]];
   lane("mv","マルチバース（空想）","shape","#c99cf2");lane("uv","別の宇宙（空想）","mv","#ff9ad0");
   const MVFS=`uniform vec3 uCol;uniform float uTime;varying vec3 vN;varying vec3 vW;varying vec2 vUv;${GLN}void main(){vec3 v=normalize(cameraPosition-vW);float f=pow(1.-abs(dot(normalize(vN),v)),2.5);float n=fbm(vUv*8.+uTime*.03);vec3 ir=.5+.5*cos(6.283*(f*1.5+n+vec3(0.,.33,.67)));gl_FragColor=vec4(mix(uCol,ir,.45)*(f*1.4+.05)+uCol*n*.08,f*.9+.06);
       #include <tonemapping_fragment>
@@ -146,7 +145,7 @@
   BRMAP["mv:u_home"]="shape";
   // 上位の層1：法則の海（メタバース）
   addBr({id:"meta",lane:"mv",parent:"mv",up:"omni",downObj:"m_ours",down:"mv",fic:1,name:"法則の海（メタバース・空想）",short:"法則の海",unit:"マルチバースのさらに外（空想）",desc:"空想の層。ここでは「物理法則の決まり方」そのものが場所ごとに違い、マルチバース（泡宇宙の群れ）が島のように浮かぶ。法則を記したような光の粒が海流のように流れている。金色の島が私たちのマルチバース。ほかの島も、選んでズームインすると中に入れる。",dist:1400,min:80,max:3200,
-    build(){scene.add(new THREE.AmbientLight("#fff",1));const isl=[["m_ours","私たちのマルチバース","#f4b942",V(0,0,0),"泡宇宙の群れ。ここにズームインすると戻れる。"],["m_everett","量子の多世界の森（エヴェレット解釈）","#7fb2ff",V(620,120,-260),"量子の出来事のたびに世界が枝分かれするという解釈。枝が林のように広がる。"],["m_melt","法則が溶ける海峡","#ff9ad0",V(-560,-140,300),"ここでは物理定数がゆっくり変化し続け、泡宇宙が生まれては溶ける。"],["m_timeless","時間のないマルチバース","#9fe8ff",V(-200,260,-640),"時間という次元を持たない泡ばかりの群れ。変化も歴史もない。"],["m_made","文明が作ったマルチバース（SF）","#ffd27a",V(380,-280,560),"高度な文明（Type V）が、自分たちで宇宙を生み出して育てているという空想。SFノートのUOIの先かもしれない。"]];
+    build(){scene.add(new THREE.AmbientLight("#fff",1));const isl=[["m_ours","私たちのマルチバース","#f4b942",V(0,0,0),"泡宇宙の群れ。ここにズームインすると戻れる。"],["m_everett","量子の多世界の森（エヴェレット解釈）","#7fb2ff",V(620,120,-260),"量子の出来事のたびに世界が枝分かれするという解釈。枝が林のように広がる。"],["m_melt","法則が溶ける海峡","#ff9ad0",V(-560,-140,300),"ここでは物理定数がゆっくり変化し続け、泡宇宙が生まれては溶ける。"],["m_timeless","時間のないマルチバース","#9fe8ff",V(-200,260,-640),"時間という次元を持たない泡ばかりの群れ。変化も歴史もない。"],["m_made","文明が作ったマルチバース（SF）","#ffd27a",V(380,-280,560),"高度な文明（Type V）が、自分たちで宇宙を生み出して育てているという空想。"]];
       isl.forEach(([id,nm,col,p,d],k)=>{const g=new THREE.Group();g.position.copy(p);scene.add(g);for(let i=0;i<26;i++){const b=bubble(12+R()*22,col);b.position.set((R()-.5)*220,(R()-.5)*140,(R()-.5)*220);g.add(b);}g.add(glowBB(col,360,0));
         if(id==="m_everett"){const seg=[];const br=(o,dir,len,dp)=>{const e=o.clone().addScaledVector(dir,len);seg.push(o,e);if(dp<6){br(e,dir.clone().add(V(R()-.5,R()*.6,R()-.5)).normalize(),len*.75,dp+1);br(e,dir.clone().add(V(R()-.5,R()*.6,R()-.5)).normalize(),len*.75,dp+1);}};br(V(0,-120,0),V(0,1,0),70,0);g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),new THREE.LineBasicMaterial({color:"#9fc8ff",transparent:true,opacity:.7})));}
         anims.push(t=>{g.rotation.y=t*.02*(k%2?1:-1);});label(id,nm,g,700,d,"空想");});
@@ -167,7 +166,6 @@
       plane(ca,V(300,-260,520),"論理だけの世界（セル・オートマトン）","o_logic","「ルール110」のような単純な規則だけで、計算も複雑な模様も生まれる。規則そのものが物理法則の世界。");
       const st=new THREE.Group();st.position.set(-560,200,-120);scene.add(st);for(let i=0;i<60;i++){const s=sphere(4+R()*6,new THREE.MeshBasicMaterial({color:["#ffd27a","#ff9ad0","#9fe8ff"][i%3]}),8);s.position.set((R()-.5)*160,(R()-.5)*160,(R()-.5)*160);st.add(s);}anims.push(t=>st.rotation.y=t*.05);
       label("o_story","物語の宇宙（空想）","—"&&st,520,"「書かれた物語の世界も、どこかに実在するのでは？」という空想の島。数学的に矛盾がなければ、物語の宇宙もありうる。","空想");
-      const hy=wire(new THREE.TorusKnotGeometry(60,8,240,16,5,8),"#fff2c0",V(80,380,300),.15);label("o_hyper","高次存在領域（SFノート）",hy,460,"SFノートの最終段階。空間・時間・言語を超えた存在の領域を、この層に置いてみた。","空想");
       const edge=sphere(1700,new THREE.MeshBasicMaterial({color:"#ffffff",side:THREE.BackSide,transparent:true,opacity:.04,depthWrite:false}),32);scene.add(edge);const en=new THREE.Object3D();en.position.set(0,0,1650);scene.add(en);label("o_edge","「矛盾なく書けるもの」の果て","—"&&en,1600,"数学的に矛盾なく書けるものは、ここまでですべて。さらにズームアウトすると、矛盾したものまで許す「不可能世界の層」へ（もっと空想）。","空想");
       const pts=[];for(let i=0;i<5000;i++){const q=V(R()-.5,R()-.5,R()-.5).normalize().multiplyScalar(300+R()*1300);pts.push(q.x,q.y,q.z);}scene.add(points(pts,"#ffffff",3,.5));}});
   BRMAP["meta:m_ours"]="mv";BRMAP["omni:o_meta"]="meta";
@@ -188,13 +186,6 @@
     crunch(){const bg=sphere(2000,new THREE.MeshBasicMaterial({color:"#2a3a8a",side:THREE.BackSide,transparent:true,opacity:.6}),32);scene.add(bg);anims.push(t=>bg.material.color.setHSL(.62-.05*Math.sin(t*.2),.6,.2+.05*Math.sin(t*.3)));
       const gs=[];for(let i=0;i<40;i++){const gg=galFX({type:R()<.5?"spiral":"elliptical",size:30+R()*20,bb:R()<.4,c1:"#ffd0b0",c2:"#c8d0ff",gain:1});const p=V((R()-.5)*900,(R()-.5)*400,(R()-.5)*900);gg.position.copy(p);scene.add(gg);gs.push([gg,p]);}
       anims.push(t=>{const k=1-((t*.02)%1)*.7;gs.forEach(([g,p])=>g.position.copy(p).multiplyScalar(k));});return "縮んでいく銀河たち";},
-    univita(){const N=70,P=[];for(let i=0;i<N;i++){const p=V((R()-.5)*900,(R()-.5)*400,(R()-.5)*900);P.push(p);const s=star(3+R()*3,["G","A","F","K"][i%4],8);s.position.copy(p);scene.add(s);}
-      const seg=[];P.forEach((a,i)=>{P.map((b,j)=>[a.distanceTo(b),j]).filter(x=>x[1]>i).sort((x,y)=>x[0]-y[0]).slice(0,3).forEach(([d,j])=>seg.push(a,P[j]));});
-      const lm=new THREE.LineBasicMaterial({color:"#ffd27a",transparent:true,opacity:.55,blending:THREE.AdditiveBlending});scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),lm));
-      const pk=[];for(let i=0;i<40;i++){const s=glowBB("#fff2c0",10,0);scene.add(s);pk.push([s,Math.floor(R()*seg.length/2),R()]);}anims.push(t=>{lm.opacity=.4+.2*Math.sin(t*1.5);pk.forEach(([s,k,o])=>{const a=seg[k*2],b=seg[k*2+1];s.position.copy(a).lerp(b,(t*.15+o)%1);});});
-      const tc=new THREE.Object3D();tc.position.set(0,260,0);scene.add(tc);label("transcausal","超因果圏への入口（SFノート）",tc,300,"従来の因果律や時空の制約を超えて、知性どうしが交流できる段階（SFノートの第4段階）。","空想");
-      const hy=new THREE.Mesh(new THREE.TorusKnotGeometry(60,8,200,16,3,5),new THREE.MeshBasicMaterial({color:"#ffd27a",wireframe:true,transparent:true,opacity:.35}));hy.position.set(0,-200,0);scene.add(hy);anims.push(t=>{hy.rotation.x=t*.2;hy.rotation.y=t*.13;});
-      label("hypermension","高次存在領域（SFノート）",hy,400,"空間・時間・言語といった概念そのものを超えた存在領域。UOIが現れる（SFノートの第5段階）。図は高次元の形を3次元に映した「影」のイメージ。","空想");return "光の網でつながる知性（UOI）";},
     flat(){const gr=new THREE.GridHelper(1400,56,"#5a4a20","#2a2410");scene.add(gr);const pl=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.MeshBasicMaterial({color:"#2a2008",transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));pl.rotation.x=-Math.PI/2;scene.add(pl);
       for(let i=0;i<10;i++){const g=galFX({type:"spiral",size:80+R()*60,arms:2,pitch:.3,c1:"#ffe2a0",c2:"#ffd27a",gain:1});g.position.set((R()-.5)*1100,.5,(R()-.5)*1100);scene.add(g);}
       const s=new THREE.Mesh(new THREE.CircleGeometry(14,48),new THREE.MeshBasicMaterial({color:"#fff2c0"}));s.rotation.x=-Math.PI/2;s.position.y=1;scene.add(s);const ob=[];for(let k=0;k<3;k++){const p=new THREE.Mesh(new THREE.CircleGeometry(4,24),new THREE.MeshBasicMaterial({color:["#7fe0b0","#c8a070","#7fb2ff"][k]}));p.rotation.x=-Math.PI/2;p.position.y=1.2;scene.add(p);ob.push(p);}
@@ -329,18 +320,6 @@
       mark("st_old","昔話の島",V(40,60,320),460,"森の中の小屋。動物が話し、約束を破ると罰が下る、という「昔話の決まり」が法則になっている。","#7fe0b0");
       mark("st_fog","まだ書かれていない物語の霧",V(-80,260,360),420,"これから誰かが書く物語は、まだ形のない霧のまま漂っている…という空想。","#ffffff");
       return "物語の法則が働く群島";}],
-   ["om","omni","o_hyper","高次存在領域（中・SFノート）","#fff2c0","SFノートの最終段階を置いた空想の領域。中心の立体は4次元の立方体（テッセラクト）を3次元に投影した「影」。4次元で回転させているので、内側と外側が入れ替わるように見える。",()=>{
-      const P4=[];for(let i=0;i<16;i++)P4.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);const E=[];for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){const x=i^j;if((x&(x-1))===0)E.push([i,j]);}
-      const pos=new Float32Array(E.length*6);const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));const ln=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:"#fff2c0"}));scene.add(ln);
-      const vg=new THREE.BufferGeometry();const vp=new Float32Array(48);vg.setAttribute("position",new THREE.BufferAttribute(vp,3));scene.add(new THREE.Points(vg,new THREE.PointsMaterial({color:"#ffd27a",size:14})));
-      anims.push(t=>{const a=t*.35,b=t*.22;const pr=P4.map(([x,y,z,w])=>{let x1=x*Math.cos(a)-w*Math.sin(a),w1=x*Math.sin(a)+w*Math.cos(a);let y1=y*Math.cos(b)-w1*Math.sin(b),w2=y*Math.sin(b)+w1*Math.cos(b);const k=180/(2.6-w2);return [x1*k,y1*k,z*k];});
-        E.forEach(([i,j],n)=>{pos.set(pr[i],n*6);pos.set(pr[j],n*6+3);});pr.forEach((p,i)=>vp.set(p,i*3));geo.attributes.position.needsUpdate=true;vg.attributes.position.needsUpdate=true;});
-      const flow=[];const N=3000,fp=new Float32Array(N*3),ph=[];for(let i=0;i<N;i++)ph.push([R()*6.283,R()*6.283,300+R()*500,.05+R()*.1]);const fg=new THREE.BufferGeometry();fg.setAttribute("position",new THREE.BufferAttribute(fp,3));scene.add(new THREE.Points(fg,new THREE.PointsMaterial({color:"#c99cf2",size:4,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false})));
-      anims.push(t=>{for(let i=0;i<N;i++){const [u,v,r,w]=ph[i];const q=u+t*w;fp[i*3]=Math.cos(q)*r;fp[i*3+1]=Math.sin(v+q*2)*r*.4;fp[i*3+2]=Math.sin(q)*r;}fg.attributes.position.needsUpdate=true;});
-      mark("hy_tess","テッセラクト（4次元立方体の影）",V(0,0,0),520,"頂点16・辺32。3次元の立方体の影が2次元で「四角の中に四角」に見えるのと同じで、4次元の立方体の影は「立方体の中に立方体」に見える。","#fff2c0");
-      mark("hy_flow","言葉を超えた情報の流れ",V(500,0,0),440,"SFノートの「空間・時間・言語を超えた存在」の象徴。紫の流れは、形を持たない情報そのもののイメージ。","#c99cf2");
-      mark("hy_beings","高次存在の領域（SFノート）",V(0,320,0),480,"SFノートの最終段階を置いた場所。何がいるのかは、この地図でも描けない。","#ffffff");
-      return "4次元の影と、形のない情報";}],
   ];
   SUBW.forEach(([ln,par,pobj,nm,col,d,fn])=>{const id=(ln==="mt"?"mt_":"om_")+pobj.slice(2);addBr({id,lane:ln,parent:par,pobj,name:nm,short:nm.replace(/（.*）/,""),unit:ln==="mt"?"法則の海の島（空想）":"オムニバースの世界（空想）",desc:d+"（すべて空想）",dist:1100,min:50,max:2400,ph:.95,fic:1,
     build(){scene.add(new THREE.AmbientLight("#fff",.15));const what=fn();const h=new THREE.Object3D();h.position.set(0,560,0);scene.add(h);label(id+"_all",nm.replace("（中）","").replace("（中・","（")+"（全体）",h,1600,d+"（すべて空想）",what);
