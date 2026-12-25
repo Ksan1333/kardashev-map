@@ -1579,6 +1579,7 @@ footer,.foot{color:var(--muted)}
 #mclist.stamps .pl-th,.mcplate .pl{min-width:0}.mcplate .pl{height:100%}.mcpick:has(.stamps)>.ui-flab{display:none}
 @media (min-width:768px){#v-micro .spscene{height:clamp(330px,calc(100vh - 545px),620px)}}
 @media (max-width:767px){#mcscene.plate{height:auto;aspect-ratio:416/346}}
+.mcno{color:#fff;max-width:26em;padding:20px;font-size:15px;line-height:1.9}
 
 </style>
 </head>
@@ -7333,7 +7334,7 @@ const COSMOS={
   {id:"bnc",name:"ビッグバウンス（ループ量子重力）",a:-55,b:-43,into:"main",col:"#088c7c",dash:1,desc:"前の宇宙が縮んで、無限に小さくなる前に跳ね返った（バウンス）のがビッグバンだとする仮説。"},
   {id:"ccc",name:"共形サイクリック宇宙論（ペンローズ）",a:-55,b:-43,into:"main",col:"#9b7112",dash:1,desc:"前の宇宙（イーオン）の遠い未来、物質がすべて光になった状態が、次の宇宙のビッグバンになるという仮説。宇宙背景放射に前の宇宙の痕跡を探す研究もある。"},
   {id:"main",name:"私たちの宇宙（標準モデル ΛCDM）",a:-43,b:17.64,col:"#2b2e35",desc:"観測とよく合う標準的な宇宙のモデル。全エネルギーのうち、ふつうの物質は約5%、ダークマターが約27%、ダークエネルギーが約68%。",
-   ev:[[-43,"プランク時間","これより前は今の物理学では説明できない。重力が他の力から分かれたと考えられている。"],[-36,"インフレーション開始","宇宙が一瞬で10²⁶倍以上に急膨張した（有力な理論）。"],[-32,"インフレーション終了・ビッグバン","急膨張のエネルギーが熱に変わり、超高温の火の玉になる。"],[13.08,"宇宙の晴れ上がり","原子ができ、光が直進できるようになる。この光が宇宙背景放射。"],[15.5,"最初の星","約1億〜2億年後。暗黒時代の終わり。"],[16.6,"最初の銀河","JWSTは誕生から約3億年後の銀河を観測した。"],[17.2,"宇宙の正午","星づくりが最も盛んだった時代（約30〜40億年後）。"],[17.46,"太陽系の誕生","約92億年後（46億年前）。"],[17.53,"加速膨張の始まり","約90億年後からダークエネルギーの効果で膨張が加速。"],[17.64,"現在","138億年。観測できる宇宙の直径は約930億光年。"]]},
+   ev:[[-43,"プランク時間","これより前は今の物理学では説明できない。重力が他の力から分かれたと考えられている。"],[-36,"インフレーション開始","宇宙が一瞬で10²⁶倍以上に急膨張した（有力な理論）。"],[-32,"インフレーション終了・ビッグバン","急膨張のエネルギーが熱に変わり、超高温の火の玉になる。"],[13.08,"宇宙の晴れ上がり","原子ができ、光が直進できるようになる。この光が宇宙背景放射。"],[15.5,"最初の星","約1億〜2億年後。暗黒時代の終わり。"],[15.98,"最初の銀河","JWSTは誕生から約3億年後の銀河を観測した。"],[17.04,"宇宙の正午","星づくりが最も盛んだった時代（約30〜40億年後）。"],[17.453,"加速膨張の始まり","約90億年後からダークエネルギーの効果で膨張が加速。"],[17.463,"太陽系の誕生","約92億年後（46億年前）。"],[17.64,"現在","138億年。観測できる宇宙の直径は約930億光年。"]]},
   {id:"multi",name:"永久インフレーション・多元宇宙（泡宇宙）",p:"main",a:-35,b:null,col:"#905eba",dash:1,desc:"インフレーションは場所によっては終わらず続き、私たちの宇宙のような「泡」を無数に生み出し続けるという仮説。他の泡とは原理的に行き来できない。"},
   {id:"f_g",name:"重力",p:"main",a:-43,b:17.64,col:"#4c5666",desc:"最初に分かれたと考えられる力。最も弱いが、遠くまで届き、打ち消し合わないので宇宙の大きな構造を決める。"},
   {id:"f_gut",name:"大統一力（仮説）",p:"main",a:-43,b:-36,col:"#bf532f",desc:"強い力・弱い力・電磁気力が1つだった状態。大統一理論はまだ確かめられていない。"},
@@ -7346,11 +7347,11 @@ const COSMOS={
   {id:"m_nuc",name:"原子核（水素・ヘリウム）",p:"m_n",a:2.3,b:13.08,col:"#b64d8a",desc:"約3分後、陽子と中性子が結びついてヘリウムなどの原子核ができる（ビッグバン元素合成）。"},
   {id:"m_atom",name:"原子",p:"m_nuc",a:13.08,b:15.5,col:"#b64d8a",desc:"約38万年後、電子が原子核にとらえられて原子になる。"},
   {id:"m_star",name:"星と重い元素",p:"m_atom",a:15.5,b:17.46,col:"#af6314",desc:"星の中の核融合と超新星爆発・中性子星の合体で、炭素・酸素・鉄・金などが作られる。私たちの体の元素の多くは星で作られた。"},
-  {id:"m_sol",name:"太陽系・地球",p:"m_star",a:17.46,b:17.52,col:"#4178ca",desc:"46億年前。地球の歴史は「地球史」の年表へ。"},
-  {id:"m_life",name:"生命",p:"m_sol",a:17.52,b:17.64,col:"#468d00",desc:"約38億年前に誕生。いまのところ、生命が見つかっているのは地球だけ。"},
+  {id:"m_sol",name:"太陽系・地球",p:"m_star",a:17.463,b:17.52,col:"#4178ca",desc:"46億年前。地球の歴史は「地球史」の年表へ。"},
+  {id:"m_life",name:"生命",p:"m_sol",a:17.499,b:17.64,col:"#468d00",desc:"約38億年前に誕生。いまのところ、生命が見つかっているのは地球だけ。"},
   // 未来（宇宙の終わり方）
   {id:"heat",name:"ビッグフリーズ（熱的死）",p:"main",a:17.64,b:null,col:"#4178ca",desc:"膨張がずっと続き、星が燃え尽き、最後はブラックホールも蒸発して、冷たく暗い宇宙になる。現在いちばん有力な予測。",
-   ev:[[17.77,"天の川とアンドロメダの合体","約45億年後。"],[17.79,"太陽が赤色巨星に","約50億年後。"],[21.5,"星の誕生が終わる","約100兆年後。"],[42,"陽子崩壊（仮説）","陽子が壊れるなら10³⁴年より先。まだ観測されていない。"],[107.5,"最後のブラックホールが蒸発","約10¹⁰⁰年後。"]]},
+   ev:[[17.762,"天の川とアンドロメダの合体","約45億年後。"],[17.773,"太陽が赤色巨星に","約50億年後。"],[21.5,"星の誕生が終わる","約100兆年後。"],[42,"陽子崩壊（仮説）","陽子が壊れるなら10³⁴年より先。まだ観測されていない。"],[107.5,"最後のブラックホールが蒸発","約10¹⁰⁰年後。"]]},
   {id:"rip",name:"ビッグリップ",p:"main",a:17.64,b:18.05,col:"#d03a43",dash:1,desc:"ダークエネルギーが時間とともに強くなる場合、銀河・星・惑星、最後は原子まで引き裂かれる。今の観測ではあまり支持されていない。",ev:[[18.0,"銀河が引き裂かれる",""],[18.05,"原子が引き裂かれる",""]]},
   {id:"crunch",name:"ビッグクランチ",p:"main",a:17.64,b:18.4,col:"#9b7112",dash:1,desc:"膨張がいつか止まって縮み始め、最後は1点につぶれる。2025年のDESIの観測で「ダークエネルギーが弱まっている」可能性が示され、再び議論されている。",ev:[[18.4,"宇宙がつぶれる","数百億年後とする試算もある。"]]},
   {id:"bounce2",name:"ビッグバウンス（次の宇宙へ）",p:"crunch",a:18.4,b:null,col:"#088c7c",dash:1,desc:"つぶれた宇宙が跳ね返り、新しいビッグバンになる。始まりの「サイクリック宇宙」とつながる考え。"},
@@ -7731,9 +7732,9 @@ c("main|4","K",A=>dots(A.pt,"H",20)+burst(A,200,160,12,58,104,"L",{s:0})+A.e("W"
 c("m_star","D",A=>dots(A.pt,"W",18)+["R","O","Y","G","B","W"].map((k,i)=>A.e(k,200,160,[112,92,74,56,38,20][i],[112,92,74,56,38,20][i],0,{s:0})).join("")+`<g font-size="12" font-weight="900" fill="#1d2340" text-anchor="middle">${[["Fe",164],["Si",136],["O",116],["C",98],["He",80],["H",61]].map(([t,y])=>`<text x="200" y="${y}">${t}</text>`).join("")}</g>`);
 c("main|5","V",A=>dots(A.pt,"W",24)+spiral(A,200,160,1.35,"Y","W",-14));
 c("main|6","D",A=>dots(A.pt,"W",20)+spiral(A,110,110,.62,"Y","P",20)+spiral(A,290,120,.7,"W","L",-20)+spiral(A,190,220,.66,"Y","O",4)+R(9,i=>burst(A,40+(i*43)%330,72+(i*59)%180,5,3,8,"Y",{s:0,w:1})));
-c("main|7","K",A=>dots(A.pt,"W",20)+R(4,i=>`<ellipse cx="200" cy="160" rx="${84+i*32}" ry="${28+i*13}" fill="none" stroke="#d9a066" stroke-width="${9-i}"/>`)+A.e("Y",200,160,44,44,0,{s:8})+A.e("B",300,186,12,12,0,{s:0})+A.e("O",92,150,16,16,0,{s:4})+A.e("R",232,214,8,8,0,{s:0}));
+c("main|8","K",A=>dots(A.pt,"W",20)+R(4,i=>`<ellipse cx="200" cy="160" rx="${84+i*32}" ry="${28+i*13}" fill="none" stroke="#d9a066" stroke-width="${9-i}"/>`)+A.e("Y",200,160,44,44,0,{s:8})+A.e("B",300,186,12,12,0,{s:0})+A.e("O",92,150,16,16,0,{s:4})+A.e("R",232,214,8,8,0,{s:0}));
 c("m_life","B",A=>earth(A,140,160,74)+A.e("M",290,150,54,40,-14,{s:9})+A.e("G",286,150,18,15,0,{s:0})+A.l("K","338,130 356,114 366,122 380,104",3)+R(8,i=>A.pt("E",256+(i*17)%66,134+(i*11)%34,2.4)));
-c("main|8","D",A=>[[200,160,.3],[90,96,.34],[320,104,.34],[96,226,.34],[312,222,.34]].map(([x,y,s],i)=>spiral(A,x,y,s*1.3,"Y",["W","P","L","O","M"][i],i*30)+(i?A.l("W",`${200+(x-200)*.35},${160+(y-160)*.35} ${200+(x-200)*.66},${160+(y-160)*.66}`,3.4,dash):"")).join(""));
+c("main|7","D",A=>[[200,160,.3],[90,96,.34],[320,104,.34],[96,226,.34],[312,222,.34]].map(([x,y,s],i)=>spiral(A,x,y,s*1.3,"Y",["W","P","L","O","M"][i],i*30)+(i?A.l("W",`${200+(x-200)*.35},${160+(y-160)*.35} ${200+(x-200)*.66},${160+(y-160)*.66}`,3.4,dash):"")).join(""));
 c("main|9","L",A=>earth(A,200,176,92)+A.f("W","188,76 200,54 212,76 212,96 188,96",{s:0})+A.f("O","192,98 200,118 208,98",{s:0})+A.e("W",330,92,20,20,0,{s:5}));
 c("heat|0","K",A=>dots(A.pt,"W",24)+spiral(A,142,150,1,"Y","L",24)+spiral(A,262,174,1,"W","P",-24));
 c("heat|1","R",A=>A.e("O",150,150,150,150,0,{s:22})+A.e("K",338,214,16,16,0,{s:0})+R(5,i=>A.l("Y",`${70+i*34},${100+i*22} ${100+i*30},${92+i*22} ${120+i*30},${106+i*22}`,5)));
@@ -7796,9 +7797,9 @@ const STORY={
  cosmos:{total:13.8e9,note:"138億年を実際の長さで並べた帯。最初の1秒も38万年も、この太さでは見えない。",ch:[
   ["はじまりの1秒","0秒〜1秒","#e0564f",3e-8,"1秒もたたないうちに、宇宙は一瞬で膨らみ、4つの力と、物質のもとになる粒がそろった。",[["main",0],["main",1],["main",2],["f_w",null,{title:"4つの力がそろう",desc:"最後に電磁気力と弱い力が分かれて、重力・強い力・電磁気力・弱い力の4つになった。"}],["m_q"],["m_n"]]],
   ["光が走り出すまで","1秒〜38万年","#e8902f",3.8e5,"熱すぎて、光はまっすぐ進めなかった。冷えて原子ができたとき、霧が晴れるように宇宙が透明になった。",[["m_nuc"],["main",3]]],
-  ["星がともる","38万年〜約92億年","#2f7fc4",9.2e9,"しばらく真っ暗だった宇宙に最初の星が生まれ、銀河になり、星の中で酸素や鉄が作られた。",[["main",4],["m_star"],["main",5],["main",6]]],
-  ["太陽と地球の番","約92億年〜いま","#2a8a5a",4.6e9,"宇宙ができて92億年たってから、太陽と地球が生まれた。生命が出てくるのは、そのすぐあと。",[["main",7],["m_life"],["main",8],["main",9]]],
-  ["これから","いま〜10¹⁰⁰年後（予測）","#6b52b5",0,"いちばん有力な予測。星が燃え尽き、最後はブラックホールも蒸発して、静かで冷たい宇宙になる。",[["heat",0],["heat",1],["heat",2],["heat",3],["heat",4]]],
+  ["星がともる","38万年〜約92億年","#2f7fc4",9.2e9,"しばらく真っ暗だった宇宙に最初の星が生まれ、銀河になり、星の中で酸素や鉄が作られた。",[["main",4,{desc:"水素とヘリウムだけでできた、とても大きな星だった。"}],["m_star"],["main",5],["main",6],["main",7]]],
+  ["太陽と地球の番","約92億年〜いま","#2a8a5a",4.6e9,"宇宙ができて92億年たってから、太陽と地球が生まれた。生命が出てくるのは、そのすぐあと。",[["main",8,{desc:"ガスとちりの円盤から、太陽と惑星ができた（46億年前）。"}],["m_life"],["main",9,{desc:"観測できる宇宙の直径は、約930億光年まで広がった。"}]]],
+  ["これから","いま〜10¹⁰⁰年後（予測）","#6b52b5",0,"いちばん有力な予測。星が燃え尽き、最後はブラックホールも蒸発して、静かで冷たい宇宙になる。",[["heat",0,{y:"今から約45億年後",desc:"2つの銀河がぶつかり、1つの大きな銀河になる。"}],["heat",1,{y:"今から約50億年後",desc:"太陽がふくらみ、水星と金星をのみこむ。"}],["heat",2,{y:"約100兆年後",desc:"材料のガスがなくなり、新しい星が生まれなくなる。"}],["heat",3,{y:"10³⁴年より先"}],["heat",4,{y:"約10¹⁰⁰年後",desc:"いちばん大きなブラックホールも、光を出しながら消える。"}]]],
   ["まだ決着していない話","仮説","#767c8c",0,"「始まりの前に何があったか」と「別の終わり方」。どれも確かめられていないので、順番ではなく並べて見る。",[["ns"],["hh"],["cyc"],["bnc"],["ccc"],["multi"],["rip"],["crunch"],["bounce2"],["vac"]],1]]},
  earth:{total:4600e6,note:"46億年を実際の長さで並べた帯。恐竜の時代は全体の約4%、人類の時代は線より細い。",ch:[
   ["火の玉から海の星へ","46億〜40億年前（冥王代）","#d5533d",600e6,"ぶつかり合う岩が集まって地球になり、月ができ、冷えて雨が降り、海ができた。",[["planet",0],["planet",1],["planet",2,{desc:"冷えた地球に雨が降り続き、低い所に水がたまった。"}]]],
@@ -7832,7 +7833,7 @@ window.TLSTORY=(()=>{
     try{const sc=new T.Scene(),cam=new T.PerspectiveCamera(60,W/H,.1,600),r=EV3D.build(sc,{...spec,nosign:1});[0,1,2,3,4].forEach(t=>r.anims.forEach(f=>f(t)));EV3D.look(cam,r,4,0);FLAT.paint(g,sc,cam,W,H,4);}catch(e){console.warn("story",e);}}
   function render(host,mode,G){const S=STORY[mode],D=mode==="hist"?null:G;if(!S)return;
     const item=it=>{if(mode==="hist"){const w=WH[it];return{y:w[0].replace(/（.*?）/,""),t:w[1],title:w[3],desc:w[4]||STORYW[it],tag:w[2]==="世界"?"":w[2],fut:w[1]>2026.4,key:"w"+it};}
-      const[l,e,o]=it,L=G.lane(l),v=e!=null?L.ev[e]:null,t=o&&o.t!=null?o.t:v?v[0]:L.a;const pid=mode[0]+":"+l+(e!=null?"|"+e:o&&o.t!=null?"|":"");return{pl:window.PLATE&&PLATE.has(pid)?pid:null,y:G.fmt(t),t,title:o&&o.title?o.title:v?v[1]:L.name,desc:o&&o.desc?o.desc:v?v[2]:L.desc,tag:"",fut:t>(mode==="cosmos"?17.65:0),key:l+"|"+(e??"")};};
+      const[l,e,o]=it,L=G.lane(l),v=e!=null?L.ev[e]:null,t=o&&o.t!=null?o.t:v?v[0]:L.a;const pid=mode[0]+":"+l+(e!=null?"|"+e:o&&o.t!=null?"|":"");return{pl:window.PLATE&&PLATE.has(pid)?pid:null,y:o&&o.y||G.fmt(t),t,title:o&&o.title?o.title:v?v[1]:L.name,desc:o&&o.desc?o.desc:v?v[2]:L.desc,tag:"",fut:t>(mode==="cosmos"?17.65:0),key:l+"|"+(e??"")};};
     const gap=(a,b)=>{const d=mode==="hist"?b.t-a.t:mode==="earth"?(b.t-a.t)*1e6:0;return d>0&&!b.fut?`<span class="sy-gap">${big(d)}後</span>`:"";};
     const past=S.ch.filter(c=>c[3]);
     host.innerHTML=`<div class="sy-true"><div class="sy-bar" aria-hidden="true">${past.map(c=>`<i style="flex:${c[3]/S.total} 0 0;background:${c[2]}"></i>`).join("")}</div><p>${S.note}</p></div>
@@ -9519,7 +9520,7 @@ window.lvMore=function(id,title){const d=window.LVINFO[id];if(!d)return "";
 
 /* ---------- ⑦ ミクロの世界（生き物→細胞→微生物→ウイルス→分子→原子→原子核→クオーク） ---------- */
 const MICRO=(function(){
-  const host=document.getElementById("mcscene");if(!host||typeof THREE==="undefined")return null;
+  const host=document.getElementById("mcscene"),NOGL=!window.THREE,THREE=window.THREE||window.THREE_M;if(!host||!THREE)return null; // WebGL が使えなくても、2Dの図案の段階は見られる
   const info=document.getElementById("mcinfo"),lvBox=document.getElementById("mclevels"),list=document.getElementById("mclist"),fade=document.getElementById("mcfade");
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
   const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:.05,...o});
@@ -9794,7 +9795,7 @@ const MICRO=(function(){
   function zout(){const L=LEVELS[LV];const b=back[L.id];if(b){delete back[L.id];go(b.lv,b.item,"out");return;}const o=DEFOUT[L.id];if(o){go(lvI(o),null,"out");return;}if(window.toMapFromMicro)window.toMapFromMicro();}
   let renderer,scene,camera,root,anims=[],running=false,t0=performance.now(),last=0,LV=0,cur=null,inited=false;
   const cam={th:.6,ph:1.15,r:9,goal:9,drag:null,auto:true};
-  let keyL=null;function init(){if(inited)return;inited=true;renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.prepend(renderer.domElement);
+  let keyL=null;function init(){if(inited)return;inited=true;renderer=NOGL?{domElement:document.createElement("canvas"),shadowMap:{},setPixelRatio(){},setSize(){},render(){}}:new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.prepend(renderer.domElement);
     camera=new THREE.PerspectiveCamera(42,1,.01,500);resize();new ResizeObserver(resize).observe(host);
     host.addEventListener("pointerdown",e=>{cam.drag={x:e.clientX,y:e.clientY};cam.auto=false;host.setPointerCapture(e.pointerId);});
     host.addEventListener("pointermove",e=>{if(!cam.drag)return;cam.th-=(e.clientX-cam.drag.x)*.006;cam.ph=Math.max(.2,Math.min(2.9,cam.ph-(e.clientY-cam.drag.y)*.006));cam.drag={x:e.clientX,y:e.clientY};});
@@ -10012,7 +10013,7 @@ const MICRO=(function(){
   function shadows(s){if(!keyL)return;keyL.castShadow=true;keyL.position.set(s*.9,s*1.8,s*1.1);keyL.target.position.set(0,s*.25,0);scene.add(keyL.target);const c=keyL.shadow.camera;c.left=-s*1.3;c.right=s*1.3;c.top=s*1.3;c.bottom=-s*1.3;c.near=.05;c.far=s*7;c.updateProjectionMatrix();
     keyL.shadow.mapSize.set(2048,2048);keyL.shadow.bias=-.0004;keyL.shadow.normalBias=.02;root.traverse(o=>{if(o.isMesh){const tn=o.material&&o.material.isMeshToonMaterial,bs=o.material&&o.material.isMeshBasicMaterial;o.castShadow=!(o.material&&o.material.transparent)&&!bs;o.receiveShadow=!tn;}});}
   function build(id,dir){const L=LEVELS[LV];cur=id;seed=7+[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0);
-    plOn=isPl(L.id,id);plb.hidden=!plOn;host.classList.toggle("plate",plOn);renderer.domElement.style.visibility=plOn?"hidden":"";if(plOn){pan.x=pan.y=0;plW=host.clientWidth<480;drawPl();}
+    plOn=isPl(L.id,id);plb.hidden=!plOn&&!NOGL;if(NOGL&&!plOn){plb.style.transform="";plb.innerHTML=`<p class="mcno">この段階の図は3D（WebGL）が必要です。この端末では表示できません。説明は「いま見ているもの」で読めます。</p>`;}host.classList.toggle("plate",plOn);renderer.domElement.style.visibility=plOn?"hidden":"";if(plOn){pan.x=pan.y=0;plW=host.clientWidth<480;drawPl();}
     const bg={life:"#bfe3f4",cell:"#f6dbe8",microbe:"#d6efe4",virus:"#fbe0d8"}[L.id]||"#2a2270";setup(bg);root.position.set(0,0,0);root.rotation.set(0,0,0);
     let size=6,title="",desc="",meta="",orgTy=null;
     if(XB[L.id]){const r=XB[L.id](id);size=r[0];title=r[1];desc=r[2];meta=L.fic?`<p class="clim">※仮説・空想を含む段階です。</p>`:"";}

@@ -326,3 +326,4 @@ footer,.foot{color:var(--muted)}
 #mclist.stamps .pl-th,.mcplate .pl{min-width:0}.mcplate .pl{height:100%}.mcpick:has(.stamps)>.ui-flab{display:none}
 @media (min-width:768px){#v-micro .spscene{height:clamp(330px,calc(100vh - 545px),620px)}}
 @media (max-width:767px){#mcscene.plate{height:auto;aspect-ratio:416/346}}
+.mcno{color:#fff;max-width:26em;padding:20px;font-size:15px;line-height:1.9}

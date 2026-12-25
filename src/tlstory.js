@@ -4,9 +4,9 @@ const STORY={
  cosmos:{total:13.8e9,note:"138億年を実際の長さで並べた帯。最初の1秒も38万年も、この太さでは見えない。",ch:[
   ["はじまりの1秒","0秒〜1秒","#e0564f",3e-8,"1秒もたたないうちに、宇宙は一瞬で膨らみ、4つの力と、物質のもとになる粒がそろった。",[["main",0],["main",1],["main",2],["f_w",null,{title:"4つの力がそろう",desc:"最後に電磁気力と弱い力が分かれて、重力・強い力・電磁気力・弱い力の4つになった。"}],["m_q"],["m_n"]]],
   ["光が走り出すまで","1秒〜38万年","#e8902f",3.8e5,"熱すぎて、光はまっすぐ進めなかった。冷えて原子ができたとき、霧が晴れるように宇宙が透明になった。",[["m_nuc"],["main",3]]],
-  ["星がともる","38万年〜約92億年","#2f7fc4",9.2e9,"しばらく真っ暗だった宇宙に最初の星が生まれ、銀河になり、星の中で酸素や鉄が作られた。",[["main",4],["m_star"],["main",5],["main",6]]],
-  ["太陽と地球の番","約92億年〜いま","#2a8a5a",4.6e9,"宇宙ができて92億年たってから、太陽と地球が生まれた。生命が出てくるのは、そのすぐあと。",[["main",7],["m_life"],["main",8],["main",9]]],
-  ["これから","いま〜10¹⁰⁰年後（予測）","#6b52b5",0,"いちばん有力な予測。星が燃え尽き、最後はブラックホールも蒸発して、静かで冷たい宇宙になる。",[["heat",0],["heat",1],["heat",2],["heat",3],["heat",4]]],
+  ["星がともる","38万年〜約92億年","#2f7fc4",9.2e9,"しばらく真っ暗だった宇宙に最初の星が生まれ、銀河になり、星の中で酸素や鉄が作られた。",[["main",4,{desc:"水素とヘリウムだけでできた、とても大きな星だった。"}],["m_star"],["main",5],["main",6],["main",7]]],
+  ["太陽と地球の番","約92億年〜いま","#2a8a5a",4.6e9,"宇宙ができて92億年たってから、太陽と地球が生まれた。生命が出てくるのは、そのすぐあと。",[["main",8,{desc:"ガスとちりの円盤から、太陽と惑星ができた（46億年前）。"}],["m_life"],["main",9,{desc:"観測できる宇宙の直径は、約930億光年まで広がった。"}]]],
+  ["これから","いま〜10¹⁰⁰年後（予測）","#6b52b5",0,"いちばん有力な予測。星が燃え尽き、最後はブラックホールも蒸発して、静かで冷たい宇宙になる。",[["heat",0,{y:"今から約45億年後",desc:"2つの銀河がぶつかり、1つの大きな銀河になる。"}],["heat",1,{y:"今から約50億年後",desc:"太陽がふくらみ、水星と金星をのみこむ。"}],["heat",2,{y:"約100兆年後",desc:"材料のガスがなくなり、新しい星が生まれなくなる。"}],["heat",3,{y:"10³⁴年より先"}],["heat",4,{y:"約10¹⁰⁰年後",desc:"いちばん大きなブラックホールも、光を出しながら消える。"}]]],
   ["まだ決着していない話","仮説","#767c8c",0,"「始まりの前に何があったか」と「別の終わり方」。どれも確かめられていないので、順番ではなく並べて見る。",[["ns"],["hh"],["cyc"],["bnc"],["ccc"],["multi"],["rip"],["crunch"],["bounce2"],["vac"]],1]]},
  earth:{total:4600e6,note:"46億年を実際の長さで並べた帯。恐竜の時代は全体の約4%、人類の時代は線より細い。",ch:[
   ["火の玉から海の星へ","46億〜40億年前（冥王代）","#d5533d",600e6,"ぶつかり合う岩が集まって地球になり、月ができ、冷えて雨が降り、海ができた。",[["planet",0],["planet",1],["planet",2,{desc:"冷えた地球に雨が降り続き、低い所に水がたまった。"}]]],
@@ -40,7 +40,7 @@ window.TLSTORY=(()=>{
     try{const sc=new T.Scene(),cam=new T.PerspectiveCamera(60,W/H,.1,600),r=EV3D.build(sc,{...spec,nosign:1});[0,1,2,3,4].forEach(t=>r.anims.forEach(f=>f(t)));EV3D.look(cam,r,4,0);FLAT.paint(g,sc,cam,W,H,4);}catch(e){console.warn("story",e);}}
   function render(host,mode,G){const S=STORY[mode],D=mode==="hist"?null:G;if(!S)return;
     const item=it=>{if(mode==="hist"){const w=WH[it];return{y:w[0].replace(/（.*?）/,""),t:w[1],title:w[3],desc:w[4]||STORYW[it],tag:w[2]==="世界"?"":w[2],fut:w[1]>2026.4,key:"w"+it};}
-      const[l,e,o]=it,L=G.lane(l),v=e!=null?L.ev[e]:null,t=o&&o.t!=null?o.t:v?v[0]:L.a;const pid=mode[0]+":"+l+(e!=null?"|"+e:o&&o.t!=null?"|":"");return{pl:window.PLATE&&PLATE.has(pid)?pid:null,y:G.fmt(t),t,title:o&&o.title?o.title:v?v[1]:L.name,desc:o&&o.desc?o.desc:v?v[2]:L.desc,tag:"",fut:t>(mode==="cosmos"?17.65:0),key:l+"|"+(e??"")};};
+      const[l,e,o]=it,L=G.lane(l),v=e!=null?L.ev[e]:null,t=o&&o.t!=null?o.t:v?v[0]:L.a;const pid=mode[0]+":"+l+(e!=null?"|"+e:o&&o.t!=null?"|":"");return{pl:window.PLATE&&PLATE.has(pid)?pid:null,y:o&&o.y||G.fmt(t),t,title:o&&o.title?o.title:v?v[1]:L.name,desc:o&&o.desc?o.desc:v?v[2]:L.desc,tag:"",fut:t>(mode==="cosmos"?17.65:0),key:l+"|"+(e??"")};};
     const gap=(a,b)=>{const d=mode==="hist"?b.t-a.t:mode==="earth"?(b.t-a.t)*1e6:0;return d>0&&!b.fut?`<span class="sy-gap">${big(d)}後</span>`:"";};
     const past=S.ch.filter(c=>c[3]);
     host.innerHTML=`<div class="sy-true"><div class="sy-bar" aria-hidden="true">${past.map(c=>`<i style="flex:${c[3]/S.total} 0 0;background:${c[2]}"></i>`).join("")}</div><p>${S.note}</p></div>

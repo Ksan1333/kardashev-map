@@ -1,6 +1,6 @@
 /* ---------- ⑦ ミクロの世界（生き物→細胞→微生物→ウイルス→分子→原子→原子核→クオーク） ---------- */
 const MICRO=(function(){
-  const host=document.getElementById("mcscene");if(!host||typeof THREE==="undefined")return null;
+  const host=document.getElementById("mcscene"),NOGL=!window.THREE,THREE=window.THREE||window.THREE_M;if(!host||!THREE)return null; // WebGL が使えなくても、2Dの図案の段階は見られる
   const info=document.getElementById("mcinfo"),lvBox=document.getElementById("mclevels"),list=document.getElementById("mclist"),fade=document.getElementById("mcfade");
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
   const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:.05,...o});
@@ -34,7 +34,7 @@ __MICROX__
   function zout(){const L=LEVELS[LV];const b=back[L.id];if(b){delete back[L.id];go(b.lv,b.item,"out");return;}const o=DEFOUT[L.id];if(o){go(lvI(o),null,"out");return;}if(window.toMapFromMicro)window.toMapFromMicro();}
   let renderer,scene,camera,root,anims=[],running=false,t0=performance.now(),last=0,LV=0,cur=null,inited=false;
   const cam={th:.6,ph:1.15,r:9,goal:9,drag:null,auto:true};
-  let keyL=null;function init(){if(inited)return;inited=true;renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.prepend(renderer.domElement);
+  let keyL=null;function init(){if(inited)return;inited=true;renderer=NOGL?{domElement:document.createElement("canvas"),shadowMap:{},setPixelRatio(){},setSize(){},render(){}}:new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.prepend(renderer.domElement);
     camera=new THREE.PerspectiveCamera(42,1,.01,500);resize();new ResizeObserver(resize).observe(host);
     host.addEventListener("pointerdown",e=>{cam.drag={x:e.clientX,y:e.clientY};cam.auto=false;host.setPointerCapture(e.pointerId);});
     host.addEventListener("pointermove",e=>{if(!cam.drag)return;cam.th-=(e.clientX-cam.drag.x)*.006;cam.ph=Math.max(.2,Math.min(2.9,cam.ph-(e.clientY-cam.drag.y)*.006));cam.drag={x:e.clientX,y:e.clientY};});
@@ -252,7 +252,7 @@ __MICROX__
   function shadows(s){if(!keyL)return;keyL.castShadow=true;keyL.position.set(s*.9,s*1.8,s*1.1);keyL.target.position.set(0,s*.25,0);scene.add(keyL.target);const c=keyL.shadow.camera;c.left=-s*1.3;c.right=s*1.3;c.top=s*1.3;c.bottom=-s*1.3;c.near=.05;c.far=s*7;c.updateProjectionMatrix();
     keyL.shadow.mapSize.set(2048,2048);keyL.shadow.bias=-.0004;keyL.shadow.normalBias=.02;root.traverse(o=>{if(o.isMesh){const tn=o.material&&o.material.isMeshToonMaterial,bs=o.material&&o.material.isMeshBasicMaterial;o.castShadow=!(o.material&&o.material.transparent)&&!bs;o.receiveShadow=!tn;}});}
   function build(id,dir){const L=LEVELS[LV];cur=id;seed=7+[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0);
-    plOn=isPl(L.id,id);plb.hidden=!plOn;host.classList.toggle("plate",plOn);renderer.domElement.style.visibility=plOn?"hidden":"";if(plOn){pan.x=pan.y=0;plW=host.clientWidth<480;drawPl();}
+    plOn=isPl(L.id,id);plb.hidden=!plOn&&!NOGL;if(NOGL&&!plOn){plb.style.transform="";plb.innerHTML=`<p class="mcno">この段階の図は3D（WebGL）が必要です。この端末では表示できません。説明は「いま見ているもの」で読めます。</p>`;}host.classList.toggle("plate",plOn);renderer.domElement.style.visibility=plOn?"hidden":"";if(plOn){pan.x=pan.y=0;plW=host.clientWidth<480;drawPl();}
     const bg={life:"#bfe3f4",cell:"#f6dbe8",microbe:"#d6efe4",virus:"#fbe0d8"}[L.id]||"#2a2270";setup(bg);root.position.set(0,0,0);root.rotation.set(0,0,0);
     let size=6,title="",desc="",meta="",orgTy=null;
     if(XB[L.id]){const r=XB[L.id](id);size=r[0];title=r[1];desc=r[2];meta=L.fic?`<p class="clim">※仮説・空想を含む段階です。</p>`:"";}
