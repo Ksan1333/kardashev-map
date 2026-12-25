@@ -11,8 +11,8 @@
   const sx=$("sx"),q=$("sxq"),res=$("sxres"),fil=$("sxfil"),hx=$("hx");
   // ---- 正規化（カタカナ→ひらがな、全角→半角、小文字） ----
   const norm=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s・,，、。「」『』"']/g,"");
-  const KIND={view:["🧭","ページ"],book:["📘","地球大全"],era:["⏳","時代"],field:["🗂","分野"],hist:["🏛","世界史"],tl:["🌌","宇宙・地球史"],tree:["🌳","系統樹"],country:["🏳","国・地域"],place:["📍","ランドマーク"],space:["🔭","宇宙"],micro:["🔬","ミクロ"],life:["🧬","生き物"],law:["⚛","法則・元素"]};
-  const FIL=[["all","すべて",null],["ev","出来事",["hist","tl","era"]],["tree","系統樹・分野",["tree","field"]],["geo","国・場所",["country","place"]],["sp","宇宙",["space"]],["mi","ミクロ・生き物",["micro","life"]],["law","法則・元素",["law"]],["book","地球大全・ページ",["book","view"]]];
+  const KIND={view:["🧭","ページ"],book:["📘","地球大全"],era:["⏳","時代"],field:["🗂","分野"],hist:["🏛","世界史"],tl:["🌌","宇宙・地球史"],tree:["🌳","系統樹"],leaf:["🍃","系統樹の葉"],country:["🏳","国・地域"],place:["📍","ランドマーク"],space:["🔭","宇宙"],micro:["🔬","ミクロ"],life:["🧬","生き物"],law:["⚛","法則・元素"]};
+  const FIL=[["all","すべて",null],["ev","出来事",["hist","tl","era"]],["tree","系統樹・分野",["tree","field"]],["leaf","系統樹の葉",["leaf"]],["geo","国・場所",["country","place"]],["sp","宇宙",["space"]],["mi","ミクロ・生き物",["micro","life"]],["law","法則・元素",["law"]],["book","地球大全・ページ",["book","view"]]];
   let curF="all";
   // ---- 移動 ----
   const later=(f,ms=160)=>setTimeout(()=>{try{f();}catch(e){console.warn(e);}},ms);
@@ -27,6 +27,7 @@
       if(L&&window.TL_FOCUS)TL_FOCUS("hist",L.id,j);else{TL_SET("hist");WH_DETAIL(i);}});},
     tl(m,lid,j){goHash("timeline");later(()=>TL_FOCUS(m,lid,j));},
     tree(fk,id,y){goHash("lineage");later(()=>{if(!window.TREE_SELECT||!TREE_SELECT(fk,id))toast("この要素は系統樹に見つかりませんでした。");},220);},
+    leaf(c,i){goHash("lineage");later(()=>window.LEAF_SELECT&&LEAF_SELECT(c,i),220);},
     country(c3){goHash("world-map");later(()=>{MAP_PICK_COUNTRY(c3);document.getElementById("v-world-map").scrollIntoView({behavior:"smooth"});},220);},
     place(id){goHash("world-map");later(()=>MAP_PICK_PLACE(id),220);},
     sp(i){goHash("space-map");later(()=>SP_PICK(i),320);},
@@ -45,7 +46,7 @@
   const fy=y=>typeof y!=="number"?"":y<=-10000?`約${Math.round(-y/1e4).toLocaleString()}万年前`:y<0?`紀元前${-y}年`:`${y}年`;
   function build(){IDX=[];const add=(k,t,s,txt,fn,y)=>{const nt=norm(String(t).replace(/[\u{1F1E6}-\u{1F1FF}]/gu,""));IDX.push({k,t:String(t),s:s||"",nt,nb:norm(String(t).replace(/[\u{1F1E6}-\u{1F1FF}]/gu,"").replace(/（.*?）|\(.*?\)/g,"")),h:norm((t||"")+" "+(s||"")+" "+(txt||"")),fn,y});};
     const T=(f)=>{try{f();}catch(e){console.warn("search index",e);}};
-    T(()=>[["overview","全体マップ","12分野の現在地・文明タイプ・ガイド"],["timeline","年表（宇宙・地球・世界史）","ブランチ表示の3つの年表と歴史シアター"],["space-map","宇宙","12段階の宇宙ズーム"],["world-map","世界地図","国・ランドマーク・世界遺産・3Dの風景"],["micro","ミクロの世界","細胞から超ひもまで11段階"],["lineage","系統樹（分野別）","16分野・約1,600要素の系譜（分野ごとに独立。未来は5つの世界線）"],["laws","宇宙の法則","4つの力・公式・素粒子・周期表・分子・未解決問題"],["earth-book","地球大全","宇宙人のための地球ガイド"]].forEach(([h,t,s])=>add("view",t,s,"",()=>go.view(h))));
+    T(()=>[["overview","全体マップ","12分野の現在地・文明タイプ・ガイド"],["timeline","年表（宇宙・地球・世界史）","ブランチ表示の3つの年表と歴史シアター"],["space-map","宇宙","12段階の宇宙ズーム"],["world-map","世界地図","国・ランドマーク・世界遺産・3Dの風景"],["micro","ミクロの世界","細胞から超ひもまで11段階"],["lineage","系統樹","人間が調べ・発明し・楽しんだことを、16分野の枝と約16万枚の葉で見る木（未来は5つの世界線）"],["laws","宇宙の法則","4つの力・公式・素粒子・周期表・分子・未解決問題"],["earth-book","地球大全","宇宙人のための地球ガイド"]].forEach(([h,t,s])=>add("view",t,s,"",()=>go.view(h))));
     T(()=>{add("view","歴史シアター","宇宙の誕生から未来まで、絵と地球の動きで通し再生","シアター 映像 再生",()=>{goHash("timeline");later(()=>{const d=$("thdock");if(d){d.open=true;d.scrollIntoView({behavior:"smooth"});}});});});
     // 地球大全（⑥のページ）の章と見出し。押すとその章・見出しを開く（#eb-章 / #eb-章.番号）
     T(()=>{const X=window.EBIDX;if(!X)return;X.c.forEach(([id,t,ic,pi,hs,k])=>{const P=X.p[pi]||["","",""];add("book",t,`${P[1]}の章`,hs.join(" ")+" "+(k||""),()=>go.book(id));hs.forEach((h,j)=>add("book",h,`「${t}」の見出し`,"",()=>go.book(id+"."+(j+1))));});});
@@ -77,15 +78,18 @@
     const allow=(FIL.find(f=>f[0]===curF)||FIL[0])[2];if(!toks.length)return [];const out=[];
     for(const it of IDX){if(allow&&!allow.includes(it.k))continue;let sc=0,ok=true;for(const t of toks){if(it.nb===t)sc+=130;else if(it.nt===t)sc+=120;else if(it.nt.startsWith(t))sc+=70;else if(it.nt.includes(t))sc+=45;else if(it.h.includes(t))sc+=12;else{ok=false;break;}}
       if(!ok)continue;sc-=Math.min(20,it.nt.length*.3);sc+=({view:6,book:6,country:9,place:7,law:5,life:5,space:5,micro:4,hist:3,tl:3,era:2,field:4,tree:0})[it.k]||0;out.push([sc,it]);}
+    if(!allow||allow.includes("leaf"))LEAF.find(String(str).normalize("NFKC"),allow?80:40).forEach(r=>{const[a,b]=LEAF.name(r.c.nm[r.i]);out.push([r.s,{k:"leaf",t:a,s:`${r.c.name}${r.i<r.c.n?"・"+LEAF.year(r.c,r.i):"・落ち葉（年はわからない）"}${b?"・"+b:""}`,fn:()=>go.leaf(r.c,r.i)}]);});
     out.sort((a,b)=>b[0]-a[0]);return out.slice(0,80).map(x=>x[1]);}
+  // 葉（約16万枚）は、2文字以上打ったら読み込んで、検索に加える
+  let lst=0;function needLeaves(str){if(lst||norm(str).length<2)return;lst=1;LEAF.loadAll().then(()=>{lst=2;if(!sx.hidden)render();}).catch(()=>{lst=0;});}
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const hl=(t,str)=>{const s=String(str||"").trim();if(!s)return esc(t);const i=t.toLowerCase().indexOf(s.toLowerCase());return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+s.length))+"</mark>"+esc(t.slice(i+s.length));};
   let cur=[],ai=0;
   const SUG=["地球大全","ビッグバン","恐竜","ピラミッド","産業革命","アポロ","日本","水","金","ヒッグス粒子","シロナガスクジラ","ブラックホール","ダイソン球","未解決問題"];
   function render(){const str=q.value;fil.innerHTML=FIL.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${curF===k}">${n}</button>`).join("");
-    if(!str.trim()){res.innerHTML=`<div class="sxsug"><b>試しに検索：</b>${SUG.map(s=>`<button class="chip" data-s="${s}">${s}</button>`).join("")}</div>`;cur=[];$("sxcount").textContent=IDX?`索引 ${IDX.length.toLocaleString()}件`:"";return;}
-    cur=search(str);if(window.EBIDX)cur.push({k:"book",t:`「${str.trim()}」を地球大全の本文から探す`,s:"全章の本文を検索して、見つかった場所を並べる",fn:()=>{location.hash="eb-q="+encodeURIComponent(str.trim());}});ai=Math.min(ai,Math.max(0,cur.length-1));
-    $("sxcount").textContent=`${cur.length>80?"80+":Math.max(0,cur.length-(window.EBIDX?1:0))}件`;
+    if(!str.trim()){res.innerHTML=`<div class="sxsug"><b>試しに検索：</b>${SUG.map(s=>`<button class="chip" data-s="${s}">${s}</button>`).join("")}</div>`;cur=[];$("sxcount").textContent=IDX?`索引 ${IDX.length.toLocaleString()}件＋系統樹の葉 ${(LEAF.count()+LEAF.count(null,1)).toLocaleString()}枚`:"";return;}
+    needLeaves(str);cur=search(str);if(window.EBIDX)cur.push({k:"book",t:`「${str.trim()}」を地球大全の本文から探す`,s:"全章の本文を検索して、見つかった場所を並べる",fn:()=>{location.hash="eb-q="+encodeURIComponent(str.trim());}});ai=Math.min(ai,Math.max(0,cur.length-1));
+    $("sxcount").textContent=`${cur.length>80?"80+":Math.max(0,cur.length-(window.EBIDX?1:0))}件${lst===1?"（系統樹の葉を読み込み中…）":""}`;
     res.innerHTML=cur.length?cur.map((it,i)=>`<button class="sxr${i===ai?" on":""}" role="option" aria-selected="${i===ai}" data-i="${i}"><span class="sxk" title="${KIND[it.k][1]}">${KIND[it.k][0]}</span><span class="sxt"><b>${hl(it.t,str)}</b><small>${KIND[it.k][1]}・${esc(it.s)}</small></span><span class="sxgo">↵</span></button>`).join(""):`<div class="sxnone">「${esc(str)}」は見つかりませんでした。ひらがな・カタカナ・漢字を変えるか、短い言葉で試してください。</div>`;}
   function open(){sx.hidden=false;document.body.classList.add("sxopen");if(!IDX)build();q.select();render();setTimeout(()=>q.focus(),20);}
   function close(){sx.hidden=true;q.blur();document.body.classList.remove("sxopen");}
@@ -103,7 +107,7 @@
     <ol class="hxsteps"><li><b>文明の段階を旅する</b>：全体マップの「I・II・III」のボタンか「ズーム」のつまみで、地球から太陽系・銀河へ引いていく図が動きます。「Type IIIまで旅する」を押すと自動で進みます。</li><li><b>時代を選ぶ</b>：画面上の「時代バー」（スマホは上の時代ボタン）で、宇宙誕生（138億年前）からType IV（約10億年後・構想）まで選べます。すべてのページがその時代の姿に変わります。つまみのドラッグ、‹ › ボタン、時代名を押して出る一覧のどれでも選べます。</li>
     <li><b>見方を選ぶ</b>：左のメニュー（スマホは画面下のタブ）で「全体マップ・年表・宇宙/地球/ミクロ・系統樹・宇宙の法則・地球大全」を切り替えます。</li>
     <li><b>図を動かす</b>：年表・系統樹・地図・3Dは、どのページでも図の上に同じ操作バーがあります。左がそのページの切り替え、右が −・＋・全体・<span class="hxfs">⤢</span>（全画面）。ドラッグで移動、ホイール（スマホは2本指のピンチ）でも拡大縮小できます。</li><li><b>詳細を読む</b>：出来事・国・要素などを押すと、PCでは画面の右、スマホでは画面の下に詳細パネルが出ます。× か Esc で閉じます（スマホは上下にスワイプで広げる／たたむ）。宇宙・ミクロの「いま見ているもの」は、図の操作バーの「詳細」で出す／しまうを切り替えます（しまうと図の下に出ます）。</li>
-    <li><b>なんでも検索</b>：🔍（<kbd>/</kbd>キー）で、出来事・国・元素・生き物・天体など約${(IDX||[]).length.toLocaleString()}件から探して、その場所へ飛べます。</li>
+    <li><b>なんでも検索</b>：🔍（<kbd>/</kbd>キー）で、出来事・国・元素・生き物・天体など約${(IDX||[]).length.toLocaleString()}件と、系統樹の葉約16万枚から探して、その場所へ飛べます。</li>
     <li><b>地球の外から来た方へ</b>：まず「地球大全」（左のメニューの6番目、スマホは下のタブ）を読むと、地球と人類の全体像がつかめます。数・物質・宇宙・地球・生命・人間・社会・文化・技術・歴史を${window.EBIDX?EBIDX.c.length:""}章で説明しています。</li></ol>
     <h3 class="hx-kbd">キーボード</h3><table class="ltable hxkeys hx-kbd"><tbody>
     <tr><th><kbd>/</kbd> または <kbd>Ctrl</kbd>+<kbd>K</kbd></th><td>全体検索</td></tr><tr><th><kbd>1</kbd>〜<kbd>6</kbd></th><td>ページを切り替え（1＝全体マップ … 6＝地球大全）</td></tr><tr><th><kbd>←</kbd> <kbd>→</kbd>（地球大全）</th><td>前／次の章</td></tr>

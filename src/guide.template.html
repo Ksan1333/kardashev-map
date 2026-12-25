@@ -1458,21 +1458,25 @@ __UI3CSS__
 
   <!-- ⑧ 系統樹 -->
   <section class="view" id="v-lineage">
-    <div class="view-head"><h2>系統樹（分野ごと）</h2><p class="lead">分野を1つ選ぶと、その分野の歩みが1本の木になります。根元が昔、こずえが今。実や点を押すと詳細が出ます。</p>
-      <details class="vh-more"><summary>見方と操作</summary><p>縦が時代で、下から上へ進みます。枝が太いほど、その先で生まれた要素が多いことを表します。葉は今も使われている要素、黄色い葉は衰退中、葉のない灰色の枝は消えた要素、金の実は暮らしを変えた発明です。縦の目盛りは、要素が多い時代ほど広く取ってあります。名前は重ならない分だけ出し、拡大すると増えます。要素を押すと、根元からのつながりと、合流した先（点線）が出ます。「▶ 育つ様子」で年代順に伸びる様子を再生し、「形」で横に並べた線の図に切り替えられます。2026年より先（青緑の葉）は「近未来〜Type IVの想定」で、【協調】【分断】【加速】【再建】【宇宙】の5つの世界線に分かれて並ぶ。ホイール・ピンチでズーム、ドラッグで移動、ダブルクリックで拡大。</p></details></div>
+    <div class="view-head"><h2>系統樹</h2><p class="lead">人間が調べ、発明し、楽しんだことを、1本の木にしました。根元が昔、こずえが今。葉1枚が1つのことがらです。拡大すると名前が読め、押すと説明が出ます。</p>
+      <details class="vh-more"><summary>見方と操作</summary><p>縦が時代で、下から上へ進みます。「すべて」は16分野を合わせた木、分野を選ぶとその分野だけの木になります。枝は種類（映画・本・乗り物など）ごとに分かれていて、葉はその年の高さに付いています。その年にたくさん生まれた種類ほど横に茂り、よく知られたものほど枝の近くにあります。点と名前は節目の要素、金の実は暮らしを変えた発明です。年を読み取れなかったものは、根元の落ち葉にしました。遠くでは大事な名前だけを出し、拡大すると増え、いちばん近くでは葉の上に名前が出ます。葉・点・札を押すと詳細が出ます（小さい葉を押したときは、そこへ寄ります）。「▶ 育つ様子」で年代順に伸びる様子を再生し、「形」で節目の要素を横に並べた線の図に切り替えられます。2026年より先（青緑の葉）は「近未来〜Type IVの想定」で、【協調】【分断】【加速】【再建】【宇宙】の5つの世界線に分かれて並びます。ホイール・ピンチでズーム、ドラッグで移動、ダブルクリックで拡大。</p>
+      <p>葉の題名と年は、<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener">ウィキペディア日本語版</a>（2023年4月3日時点。CC BY-SA 3.0／GFDL）から、プログラムで取り出しました。年は記事の書き出しなどから読み取ったもので、まちがいが混じっています（よく知られたもの約6千件は人の目で直しました）。人物の記事は入れていません。</p></details></div>
     <div class="ui-filter"><span class="ui-flab">分野</span><div class="chips" id="gchips"></div></div>
     <div class="gwrap">
       <div class="ui-stage" data-fs="1">
-        <div class="ui-bar"><div class="ui-opts"><button type="button" id="gz-grow" title="根元から今まで、年代順に育つ様子を再生する">▶ 育つ様子</button><button type="button" id="gz-civ" title="文明の誕生以降を表示">文明以降</button><button type="button" id="gz-mod" title="産業革命以降を表示">近現代</button><button type="button" id="gz-read" title="名前が読める大きさにする">名前の大きさに</button><span class="ui-sep"></span><button type="button" id="gz-shape" title="木の形と、横に並べた線を切り替える">形：木</button><button type="button" id="gz-scale" title="時間軸の目盛りを切り替え（時代ごとに幅をそろえる／実際の年数どおり）">目盛り：時代ごと</button><label class="ui-check"><input type="checkbox" id="gfut"> 未来（もしも）</label><label class="ui-check"><input type="checkbox" id="gdead" checked> 消えた要素</label></div><div class="ui-tools"><span class="ui-stat num" id="gzoom"></span><button type="button" id="gz-out" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" id="gz-in" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" id="gz-fit" title="すべてを表示">全体</button></div></div>
+        <div class="ui-bar"><div class="ui-opts"><button type="button" id="gz-grow" title="根元から今まで、年代順に育つ様子を再生する">▶ 育つ様子</button><button type="button" id="gz-civ" title="文明の誕生以降を表示">文明以降</button><button type="button" id="gz-mod" title="産業革命以降を表示">近現代</button><button type="button" id="gz-read" title="葉の名前が読める大きさまで寄る">葉の名前を読む</button><span class="ui-sep"></span><button type="button" id="gz-shape" title="木の形と、横に並べた線を切り替える">形：木</button><button type="button" id="gz-scale" title="時間軸の目盛りを切り替え（時代ごとに幅をそろえる／実際の年数どおり）">目盛り：時代ごと</button><label class="ui-check"><input type="checkbox" id="gfut"> 未来（もしも）</label><label class="ui-check"><input type="checkbox" id="gdead" checked> 消えた要素</label></div><div class="ui-tools"><span class="ui-stat num" id="gzoom"></span><button type="button" id="gz-out" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" id="gz-in" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" id="gz-fit" title="すべてを表示">全体</button></div></div>
         <div class="gcanvas ui-fig" id="gcanvas" tabindex="0" aria-label="系統樹のキャンバス。ホイールまたはピンチでズーム、ドラッグで移動">
-          <svg id="gsvg" role="img" aria-label="全分野の系統樹"></svg>
-          <div class="ghint" id="ghint" hidden></div>
+          <canvas id="gbase" class="gcv" aria-hidden="true"></canvas><canvas id="gleaf" class="gcv" aria-hidden="true"></canvas>
+          <svg id="gsvg" role="img" aria-label="系統樹"></svg>
+          <div class="ghint" id="ghint" hidden></div><div class="gtip" id="gtip" hidden></div><div class="gload" id="gload" role="status" hidden></div>
         </div>
       </div>
       <aside class="gpanel detail" id="gpanel" aria-live="polite" hidden></aside>
     </div>
     <div class="legend lg-tree">
       <b class="ui-leglab">凡例</b>
+      <span><i class="lf" style="background:linear-gradient(90deg,#ea86a4 0 33%,#eab32b 33% 66%,#5f9be2 66%)"></i>色の葉＝ことがら（色は種類や分野）</span>
+      <span><i class="lf" style="background:#c8662e"></i>落ち葉＝年がわからない</span>
       <span><i class="lf" style="background:#4f9a45"></i>今も現役</span>
       <span><i class="lf" style="background:#d99a2b"></i>衰退中</span>
       <span><i style="background:#b3aca6"></i>消滅（葉のない枝）</span>
@@ -1666,7 +1670,7 @@ const INV = [
 ];
 
 /* ---------- ビューの切り替え ---------- */
-const VIEWS = [["overview","全体マップ"],["timeline","年表（宇宙・地球・世界史）"],["space-map","宇宙・地球・ミクロ"],["lineage","系統樹（分野別）"],["laws","宇宙の法則"],["earth-book","地球大全"]];
+const VIEWS = [["overview","全体マップ"],["timeline","年表（宇宙・地球・世界史）"],["space-map","宇宙・地球・ミクロ"],["lineage","系統樹"],["laws","宇宙の法則"],["earth-book","地球大全"]];
 function show(){
   let h = (location.hash||"").slice(1);if(h==="theater"){h="timeline";history.replaceState(null,"","#timeline");}
   // 地球大全は #earth-book（表紙）と #eb-…（章・見出し・検索）
@@ -1718,6 +1722,7 @@ __GITNAV__
 __SPACEVIEW__
 __PLANETMAP__
 
+__LEAVES__
 __GRAPHTREE__
 __GRAPHJS__
 __THEATER__

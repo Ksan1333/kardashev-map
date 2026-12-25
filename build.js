@@ -21,6 +21,7 @@ const r={
   "__PLATEBODY__":"plate_body.js",
   "__PLATETIME__":"plate_time.js",
   "__TLSTORY__":"tlstory.js",
+  "__LEAVES__":"leaves.js",
   "__GRAPHTREE__":"graphtree.js",
   "__GRAPHJS__":"graph.js",
   "__PALEO__":"paleo.js",
@@ -71,6 +72,10 @@ const r={
   "__EARTHPATH__":"earthpath.json"
 };
 for(const [k,f] of Object.entries(r)){if(!t.includes(k))console.warn("missing placeholder",k);t=t.split(k).join(read(f));}
+// ---- 系統樹の葉（data/leaf-*.js）：分野ごとの枚数と、更新を見分ける印 ----
+{const D=path.join(__dirname,"data"),info={},h=require("crypto").createHash("sha1");
+  for(const f of fs.readdirSync(D).filter(f=>/^(leaf|note)-\w+\.js$/.test(f)).sort()){const s=fs.readFileSync(path.join(D,f),"utf8");h.update(s);const m=f.match(/^leaf-(\w+)/);if(!m)continue;const c={LEAFD:(k,a)=>{const n=t=>t?t.split("\n").length:0;info[k]=[a.reduce((s,x)=>s+n(x[3]),0),a.reduce((s,x)=>s+n(x[4]),0)];}};vm.runInNewContext(s,c);}
+  t=t.split("__LEAFINFO__").join(JSON.stringify(info)).split("__LEAFVER__").join(h.digest("hex").slice(0,8));}
 const local=process.argv.includes("--local");
 const CDN3="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",LOCAL3="node_modules/three/build/three.min.js";
 const URLS={"__MAP_URL__":local?"index.local.html":"index.html"};

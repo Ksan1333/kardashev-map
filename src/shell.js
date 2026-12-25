@@ -23,7 +23,7 @@
     {id:"overview",n:"01",t:"全体マップ",s:"Type 0から銀河文明まで",ic:"ov",tab:"全体"},
     {id:"timeline",n:"02",t:"年表",s:"宇宙・地球史・世界史",ic:"tl",tab:"年表",sub:[["tl:cosmos","宇宙"],["tl:earth","地球史"],["tl:hist","世界史"]]},
     {id:"space-map",n:"03",t:"宇宙・地球・ミクロ",s:"スケールを行き来する",ic:"sp",tab:"宇宙・地球",also:["world-map","micro"],sub:[["space-map","宇宙"],["world-map","世界地図"],["micro","ミクロ"]]},
-    {id:"lineage",n:"04",t:"系統樹",s:"16分野・約1,600要素",ic:"tr",tab:"系統樹"},
+    {id:"lineage",n:"04",t:"系統樹",s:"16分野・葉16万枚",ic:"tr",tab:"系統樹"},
     {id:"laws",n:"05",t:"宇宙の法則",s:"力・素粒子・元素",ic:"lw",tab:"法則"},
     {id:"earth-book",n:"06",t:"地球大全",s:`この世のしくみ${window.EBIDX?EBIDX.c.length:""}章`,ic:"bk",tab:"地球大全"}];
   const TITLE={overview:"全体マップ",timeline:"年表","space-map":"宇宙と地球","world-map":"世界地図",micro:"ミクロの世界",lineage:"系統樹",laws:"宇宙の法則","earth-book":"地球大全"};

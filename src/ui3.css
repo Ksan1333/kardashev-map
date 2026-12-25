@@ -332,3 +332,15 @@ footer,.foot{color:var(--muted)}
 .thwrap[data-pic=human] .thpic{inset:0;width:auto;aspect-ratio:auto;border:0;border-radius:0}.thwrap[data-pic=human] .thstage{inset:auto 14px 14px auto;width:min(32%,340px);aspect-ratio:8/5;border:4px solid #fff;border-radius:6px;overflow:hidden;z-index:2}.thcap,.thphase,.thpaleo,.thlog{z-index:3}
 .whev{scroll-margin-left:calc(var(--whc0,150px) + 16px)}.thwrap[data-pic=human] .thphase{color:#1b2130}
 @media (max-width:760px){.thpic{top:50px;bottom:auto;right:10px;width:44%;border-width:3px}.thwrap[data-pic=human] .thpic{inset:48px 0 auto 0;aspect-ratio:8/5}.thwrap[data-pic=human]{background:#1d2340}.thwrap[data-pic=human] .thphase{color:#fff}.whev{grid-template-columns:58px minmax(0,1fr)}.whev .wht{width:58px;height:35px}}
+/* 系統樹：葉（canvas）と案内 */
+.gcv{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform}
+.gcanvas>svg{position:relative;z-index:1;pointer-events:none}
+#v-lineage[data-shape="line"] .gcv{display:none}#v-lineage[data-shape="line"] .gcanvas>svg{pointer-events:auto}
+#v-lineage[data-shape="tree"] .gcanvas{background:#f3f9fd}
+.gtip{position:absolute;z-index:4;max-width:260px;padding:6px 10px;border-radius:8px;background:#1b2130f0;color:#fff;font-size:12px;line-height:1.45;pointer-events:none}
+.gtip b{display:block;font-size:13.5px;font-weight:700}.gtip span{color:#d5dbe8}.gtip[hidden],.gload[hidden]{display:none}
+.gload{position:absolute;z-index:3;left:50%;top:14px;transform:translateX(-50%);max-width:92%;padding:9px 16px;border-radius:10px;background:#fffffff2;border:1px solid var(--line);box-shadow:0 4px 18px #1b213026;font-size:13px;font-weight:700;color:#1b2130;text-align:center}
+.gload i{display:block;height:6px;margin-top:7px;border-radius:3px;background:#dfe6dc;overflow:hidden}.gload i b{display:block;height:100%;background:#4f9a45;transition:width .25s}
+.gload .chip{margin-left:8px}
+.gpanel .gnote{min-height:1.5em}.gpanel .lineage small{color:var(--muted);font-weight:500}
+.gfl{display:flex;flex-direction:column;gap:3px}.gfl button{display:grid;grid-template-columns:8.5em 1fr 4.2em;gap:8px;align-items:center;padding:4px 6px;border:0;border-radius:6px;background:none;color:var(--ink);font-size:12.5px;text-align:left;cursor:pointer}.gfl button:hover{background:#eef3f8}.gfl i{display:block;height:10px;border-radius:3px;min-width:2px}.gfl b{text-align:right;font-weight:700}

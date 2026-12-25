@@ -4,3 +4,4 @@ earth.local.html
 *.log
 .DS_Store
 /f_*.png
+__pycache__/
