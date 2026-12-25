@@ -128,7 +128,7 @@ vec3 Ng=N;
 {vec3 an=abs(N);vec2 q=an.y>.55?vP.xz:(an.x>an.z?vP.zy:vP.xy);float nd=1./(1.+dist*dist*3e-6);vec4 t=texture2D(uNoise,q*.052),t2=texture2D(uNoise,q*.012+.4),t3=texture2D(uNoise,q*.021+.3);float leaf=t.g*.42+t3.g*.58;al=mix(al,vec3(dot(al,vec3(.35,.55,.1))),.22);al*=mix(.92,.06+1.95*leaf,sqrt(nd))*(.80+.40*t2.r);vec2 e=vec2(.004,0.);vec2 g=vec2(t.g-texture2D(uNoise,q*.052+e.xy).g,t.g-texture2D(uNoise,q*.052+e.yx).g)*1.6*nd+vec2(t3.g-texture2D(uNoise,q*.021+.3+e.xy).g,t3.g-texture2D(uNoise,q*.021+.3+e.yx).g)*3.2*sqrt(nd);N=normalize(N+(an.y>.55?vec3(g.x,0.,g.y):(an.x>an.z?vec3(0.,g.y,g.x):vec3(g.x,g.y,0.))));}
 #endif
 #ifdef TERRAIN
-{vec3 an=abs(N);bool st=an.y<.7;vec2 q=!st?vP.xz:(an.x>an.z?vP.zy:vP.xy);float s=uDet.x;vec4 a1=texture2D(uNoise,q/s),a2=texture2D(uNoise,q/(s*7.3)+.37),a3=texture2D(uNoise,vP.xz/(s*53.)+.11);float nd=1./(1.+dist*dist*uDet.w);
+{vec3 an=abs(N);bool st=an.y<.7;vec2 q=!st?vP.xz:(an.x>an.z?vP.zy:vP.xy);float s=uDet.x;vec4 a1=texture2D(uNoise,q/s),a2=texture2D(uNoise,q/(s*7.3)+.37),a3=texture2D(uNoise,vP.xz/(s*53.)+.11);float nd=1./(1.+dist*dist*uDet.w);a2=mix(texture2D(uNoise,q/(s*67.)+.21),a2,1./(1.+dist*dist*uDet.w*.03));
 vec4 k=vK;float rk=smoothstep(.35,.65,k.x+(a2.r-.5)*.7+(a1.r-.5)*.25),gr=smoothstep(.3,.7,k.y+(a2.b-.5)*.5+(a1.b-.5)*.4)*(1.-rk),sn=smoothstep(.42,.58,k.w+(a2.r-.5)*.55+(a1.r-.5)*.2);
 float dr=mix(.62,1.18,smoothstep(.12,.75,a1.a*.55+a2.a*.45)),dg=mix(.66,1.3,mix(a1.b,a2.b,.45)),ds=mix(.9,1.09,mix(a1.r,a2.r,.5));
 al*=mix(mix(ds,dg,gr),dr,rk)*(.84+.32*a3.r);al=mix(al,al*vec3(1.16,1.04,.72),gr*smoothstep(.45,.85,a3.a)*.5);
@@ -293,7 +293,7 @@ void main(){vec2 q=vU*2.-1.;float r=dot(q,q);if(r>1.)discard;float n=texture2D(u
     if(U.uH.value)U.uH.value.dispose();U.uH.value=texOf(D,n,n,{type:THREE.HalfFloatType,nomip:true,clamp:true,aniso:1});U.uHP.value.set(cx,cz,1/(2*R),R);U.uAR.value.set(r1,r2,r3);}
   // ---- 地形の影（山が落とす影は、高さから直接求める） ----
   function bakeShade(){for(const T of S.terr){if(!T.shade)continue;const g=T.mesh.geometry,p=g.attributes.position.array,s=g.attributes.aSh,d=U.uSunD.value,n=p.length/3;const L=Math.hypot(d.x,d.z)||1e-4,dx=d.x/L,dz=d.z/L,tn=d.y/L,mx=T.shade;
-      for(let i=0;i<n;i++){const x=p[i*3],y=p[i*3+1],z=p[i*3+2];let v=1;for(let k=mx*.004,q=0;k<mx&&q<34;q++){const h=S.h(x+dx*k,z+dz*k),m=(y+tn*k-h)/(k*.055+2);if(m<v){v=m;if(v<-.0)break;}if(y+tn*k>T.top)break;k*=1.17;k+=mx*.002;}s.array[i]=clamp(v*.5+.5);}s.needsUpdate=true;}}
+      for(let i=0;i<n;i++){const x=p[i*3],y=p[i*3+1],z=p[i*3+2];let v=1;const k0=Math.max(mx*.004,Math.hypot(x-S.c[0],z-S.c[1])*.034);for(let k=k0,q=0;k<mx+k0&&q<34;q++){const h=S.h(x+dx*k,z+dz*k),m=(y+tn*k-h)/(k*.075+k0*.05+2);if(m<v){v=m;if(v<-.0)break;}if(y+tn*k>T.top)break;k*=1.17;k+=mx*.002;}s.array[i]=clamp(v*.5+.5);}s.needsUpdate=true;}}
   // ---- 天気・時刻を画面に反映する ----
   function applyLook(){if(!S)return;const T=TOD[tod],night=tod==="x",grey=wx==="rain"?1:wx==="snow"?.85:0;const gr=(a,l,k)=>{const v=(a[0]*.3+a[1]*.55+a[2]*.15);return a.map((x,i)=>mix(x,l*[.94,1,1.07][i]*(night?v*1.4:Math.max(v,.35)),k));};
     let [az,alt]=night?(S.moon||[150*DEG,38*DEG]):sunPos(S.lat,S.day,(S.hr&&S.hr[tod])||T.h);if(!night)alt=Math.max(alt,(S.minAlt||6)*DEG);if(S.sun&&S.sun[tod])[az,alt]=S.sun[tod].map(a=>a*DEG);az-=(S.rot||0)*DEG;
@@ -335,7 +335,7 @@ void main(){vec2 q=vU*2.-1.;float r=dot(q,q);if(r>1.)discard;float n=texture2D(u
       if(on){used.push([x,y,l.w]);l.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;}if(l.on!==on){l.on=on;l.el.style.opacity=on?1:0;}}}
   // ---- 1コマ描く ----
   function step(t,dt){if(!S||!renderer)return;clock=t;U.uT.value=t%3600;moveCam(dt);for(const f of S.anims)f(t,dt);sky.position.copy(camera.position);fcount++;if(S.dyn&&!lowq&&fcount%3===0)renderer.shadowMap.needsUpdate=true;if(S.mirror)mirror();renderer.render(scene,camera);labels();}
-  function frame(now){if(!running)return;requestAnimationFrame(frame);const d=now-last;if(d<21)return;last=now;const dt=Math.min(.06,d/1000);if(d>60&&d<400){if(++slowN===40&&renderer.getPixelRatio()>1){renderer.setPixelRatio(Math.max(1,renderer.getPixelRatio()*.7));resize();slowN=3;}}else if(slowN>0)slowN-=.25;step(clock+dt,dt);}
+  function frame(now){if(!running)return;requestAnimationFrame(frame);const d=now-last;if(d<21)return;last=now;const dt=Math.min(.06,d/1000);if(d>60&&d<600){const mn=lowq?.7:.8,pr=renderer.getPixelRatio();if(++slowN>=30&&pr>mn){renderer.setPixelRatio(Math.max(mn,pr*.72));resize();slowN=3;}}else if(slowN>0)slowN-=.25;step(clock+dt,dt);}
   // ---- 場面の読み込み ----
   const SCN={},NEED={},DEM={},scene_=(id,f,dem)=>{SCN[id]=f;if(dem)NEED[id]=dem;};
   window.LANDDEM=(k,m,b)=>{const q=atob(b),n=m.w*m.h,A=new Int32Array(n);let i=0;for(let j=0;j<n;j++){let v=0,s=0,c;do{c=q.charCodeAt(i++);v|=(c&127)<<s;s+=7;}while(c&128);const x=j%m.w,y=(j/m.w)|0,p=x&&y?A[j-1]+A[j-m.w]-A[j-m.w-1]:x?A[j-1]:y?A[j-m.w]:0;A[j]=p+((v&1)?-((v+1)>>1):v>>1);}DEM[k]={...m,A};};

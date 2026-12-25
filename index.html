@@ -8809,7 +8809,7 @@ function BranchGraph(host,D,panel){
   // 3Dの風景：部品（land.js）は重いので、3Dの枠が画面に入ったときに初めて読み込む
   function draw3(){if(!want||!on3())return;if(!L3)return load3();if(busy)return;busy=true;say("風景を描いています…");
     requestAnimationFrame(()=>setTimeout(()=>{busy=false;const w=want;want=null;if(w)L3.load(w[0],w[1]);say("");sync();if(want)draw3();},40));}
-  function load3(){if(asked)return;asked=true;say("風景を読み込んでいます…");const e=document.createElement("script");e.src="land.js?v=3335f470";
+  function load3(){if(asked)return;asked=true;say("風景を読み込んでいます…");const e=document.createElement("script");e.src="land.js?v=0eb72c56";
     e.onload=()=>{try{if(typeof LAND==="undefined"||!LAND)throw new Error("THREE がない");LAND.init(sceneEl);LAND.setTod(tod);LAND.setWeather(wx);LAND.setNames(nm);L3=LAND;draw3();}catch(x){console.error(x);say("3D表示を読み込めませんでした（WebGLが使えない環境、または外部ライブラリが遮断されている可能性があります）。");}};
     e.onerror=()=>{asked=false;say("風景を読み込めませんでした。通信を確かめて、もう一度場所を選んでください。");};document.head.appendChild(e);}
   function show3(pl,t){want=[pl,t];ctl();draw3();}

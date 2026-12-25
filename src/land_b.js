@@ -2,7 +2,7 @@
 if(LAND)(()=>{const scene=LAND.scene;
 /* 京都：清水寺。東の奥の院から、本堂の舞台と街を望む。原点は本堂の中心（床の高さ=0） */
 scene("kyoto",K=>{const {box,poly,surf,jroof,pane,rect,label,fbm,ridge,vn,sst,mix,clamp,rr,rnd,PI,TAU,at,pick,jit,strut,cyl,lathe,stairs,road,area2,hip,gable}=K;
-  K.set({lat:34.995,day:325,c:[-10,20],r:300,vis:7500,far:20000,gnd:[.20,.15,.09],ar:[2,8,28],cloud:.34,sh:{c:[-20,20],r:170,h:90},hr:{m:7.9,n:11.6,e:16.0},minAlt:9,up:{c:"#ffb765",y:-14,h:26,k:1.1,c2:[-30,20],r:190}});
+  K.set({lat:34.995,day:325,c:[-10,20],r:300,vis:7500,far:20000,gnd:[.20,.15,.09],ar:[2,8,28],cloud:.34,sh:{c:[-20,20],r:170,h:90},hr:{m:8.8,n:11.6,e:16.0},minAlt:9,up:{c:"#ffb765",y:-14,h:26,k:1.1,c2:[-30,20],r:190}});
   // 北に音羽山、南に谷。西へ下って京都の街
   const h=(x,z)=>{const val=52-(x+20)*.05;let y=z<14?0:-13.5*sst(13,30,z);y-=12*sst(34,54,z)*sst(150,-40,x)-0;const s=z-(82+x*.06);if(s>0)y=mix(y,-25+Math.min(s,170)*.30,sst(0,30,s))-0;if(z<-22)y+=Math.min(-22-z,900)*.40*sst(-22,-60,z);y+=Math.max(0,x-95)*.33*sst(95,150,x);
     const w=sst(-60,-620,x);y=mix(y,-62+(z<-300?(-300-z)*.12*sst(-1200,-200,x):0),w)+fbm(x*.02,z*.02,4)*3.4*sst(40,80,Math.max(Math.abs(x),Math.abs(z)))*(1-w);
