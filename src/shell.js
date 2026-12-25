@@ -67,7 +67,7 @@
   window.addEventListener("k-picked",e=>{if(e.detail.from==="list"){if(isM())closeEra();else setPop(false);}});
   function flashEra(){const E=window.KERA;[chip,nowBtn].forEach(el=>{el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");});if(E&&window.KTOAST)KTOAST(`時代を「${E.when}・${E.name}」に切り替えました。`);}
   // 高さ（固定のバー）を CSS に渡す：見出しへ飛んだときに隠れないように
-  function setSticky(){const h=isM()?$("topbar").offsetHeight:dock.offsetHeight;root.style.setProperty("--stickyH",h+"px");}
+  function setSticky(){const h=isM()?$("topbar").offsetHeight:dock.offsetHeight;root.style.setProperty("--stickyH",h+"px");root.style.setProperty("--sb",Math.max(0,innerWidth-root.clientWidth)+"px");}
   new ResizeObserver(setSticky).observe(dock);new ResizeObserver(setSticky).observe($("topbar"));
 
   // ---- 3) 詳細パネル（全ページ共通）：PCは画面の右、スマホは画面の下から出る ----
