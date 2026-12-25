@@ -18,8 +18,7 @@ function BranchGraph(host,D,panel){
   const markY=()=>{const Y=window.KYEAR;if(typeof Y!=="number")return null;if(D.unit==="yr")return Y>1e9?null:Y;if(D.unit==="ma"){if(Y>=2026)return null;return Y/1e6;}
     if(Y>=2026)return null;const sec=(Y+13.8e9)*3.156e7;return Math.log10(Math.max(1e-50,sec));};
   const sx=t=>LX+X01(t)*W0*k+tx;
-  const star=(x,y,R,r)=>[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r:R;return (x+Math.cos(a)*q).toFixed(1)+","+(y+Math.sin(a)*q).toFixed(1);}).join(" ");
-  const specOf=(l,e)=>{if(typeof EV3D==="undefined"||!EV3D)return false;try{return EV3D.isSpecial(D.unit==="yr"?(e[3]!=null?{title:e[1],desc:e[2],y:e[0],tags:WH[e[3]][5],kind:"hist"}:{title:e[1],y:e[0],kind:"hist",tags:[]}):{title:e[1],desc:(e[2]||"")+" "+l.name,y:0,src:D.unit==="ma"?"earth":"cosmos"});}catch(x){return false;}};
+  const picOf=(l,ei)=>D.unit==="yr"?(ei!=null&&l.ev[ei]&&l.ev[ei][3]!=null?EVPIC.hist(l.ev[ei][3]):EVPIC.lane("hist",l.id)):EVPIC.lane(D.unit==="ma"?"earth":"cosmos",l.id,ei);
   function fit(){const w=wrap.clientWidth||1000;W0=w-30;k=1;tx=0;}
   // 最初の表示：狭い画面では、文字が重ならない幅（約1000px分）まで広げておく。「全体」で1画面に収まる
   function start(){fit();k=Math.max(1,1000/W0);}
@@ -42,8 +41,8 @@ function BranchGraph(host,D,panel){
       lines.push(`<circle cx="${x1}" cy="${y}" r="${on?6:4.5}" fill="${l.col}" stroke="#ffffff" stroke-width="1.5"/>`);
       if(l.b!==null&&l.b!==undefined&&!l.into&&(c===null||l.b<=c))lines.push(`<rect x="${x2-4}" y="${y-4}" width="8" height="8" fill="#ffffff" stroke="${l.col}" stroke-width="2" transform="rotate(45 ${x2} ${y})"/>`);
       const full=l.name+(l.dash&&!/仮説|予測/.test(l.name)?"（仮説）":""),nw=[...full].reduce((a,c)=>a+(c.charCodeAt(0)>255?14:8),0);const lx=Math.max(Math.min(x1+8,w-nw-6),4);if(x2>-20&&x1<w)labs.push(`<text x="${lx}" y="${y-9}" class="bgname${l.dash?" th":""}" data-l="${l.id}">${l.name}${l.dash&&!/仮説|予測/.test(l.name)?"（仮説）":""}</text>`);
-      let lastR=-1e9;(l.ev||[]).forEach((ev,i)=>{const [t,n,d]=ev;if(c!==null&&t>c)return;const x=sx(t);if(x<-20||x>w+20)return;if(ev.sp===undefined)ev.sp=specOf(l,ev);
-        lines.push(ev.sp?`<polygon points="${star(x,y,8,3.6)}" fill="#927514" stroke="#ffffff" stroke-width="1.2" class="bge" data-l="${l.id}" data-e="${i}"><title>★ ${n}（専用の3D映像あり）</title></polygon>`:`<circle cx="${x}" cy="${y}" r="5" fill="#ffffff" stroke="${l.col}" stroke-width="2.4" class="bge" data-l="${l.id}" data-e="${i}"><title>${n}</title></circle>`);
+      let lastR=-1e9;(l.ev||[]).forEach((ev,i)=>{const [t,n,d]=ev;if(c!==null&&t>c)return;const x=sx(t);if(x<-20||x>w+20)return;
+        lines.push(`<circle cx="${x}" cy="${y}" r="5" fill="#ffffff" stroke="${l.col}" stroke-width="2.4" class="bge" data-l="${l.id}" data-e="${i}"><title>${n}</title></circle>`);
         if(x>lastR){labs.push(`<text x="${x+7}" y="${y+19}" class="bgev" data-l="${l.id}" data-e="${i}">${n}</text>`);lastR=x+12+n.length*12.5;}});});
     {const m=markY();if(m!==null&&m!==undefined){const x=sx(m);if(x>0&&x<w)g.push(`<line x1="${x}" x2="${x}" y1="0" y2="${h}" stroke="#8958d5" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/><text x="${x+6}" y="${TOP+14}" class="bgcut">◀ スライダーの時代</text>`);}}
     if(D.now!==undefined){const x=sx(D.now);g.push(`<line x1="${x}" x2="${x}" y1="42" y2="${h}" stroke="#9b7112" stroke-width="1.6" stroke-dasharray="4 3"/>`);}
@@ -53,7 +52,7 @@ function BranchGraph(host,D,panel){
   function detail(l,ei){sel=l;render();const e=ei!=null?l.ev[ei]:null;
     const kidsL=(kids[l.id]||[]).map(x=>`<button class="linkbtn" data-l="${x.id}">${x.name}</button>`).join("");
     const T=e?e[0]:l.a,yrs=D.unit==="yr"?T:D.unit==="ma"?T*1e6:(T< -43?-13.8e9:Math.pow(10,T)/3.156e7-13.8e9);
-    panel.innerHTML=`<button class="gclose" data-close="1" aria-label="閉じる">×</button><div class="ev3d"></div>${true?`<button class="chip thgo" data-th="${yrs}"${D.unit==="yr"&&e?` data-tt="${e[1]}"`:""}>🎬 地球の映像で通し再生</button>`:""}
+    panel.innerHTML=`<button class="gclose" data-close="1" aria-label="閉じる">×</button><div class="evpic">${EVPIC.html(picOf(l,ei))}</div>${true?`<button class="chip thgo" data-th="${yrs}"${D.unit==="yr"&&e?` data-tt="${e[1]}"`:""}>🎬 地球の映像で通し再生</button>`:""}
       <div class="meta"><span class="pill" style="color:${l.col};border-color:${l.col}">${l.dash?"仮説・予測":"観測・定説"}</span></div>
       ${e?`<div class="whdy num">${fmt(e[0])}</div><h3>${e[1]}</h3>${e[2]?`<p>${e[2]}</p>`:""}<h4>所属するブランチ</h4>`:""}
       <h3 style="${e?"font-size:16px":""}">${l.name}</h3><div class="num" style="color:var(--muted);font-size:12px">${fmt(l.a)} 〜 ${l.b==null?"（つづく）":fmt(l.b)}</div><p>${l.desc||""}</p>
@@ -62,8 +61,7 @@ function BranchGraph(host,D,panel){
       ${kidsL?`<h4>ここから分かれたもの</h4><div class="whnav">${kidsL}</div>`:""}
       ${l.ev&&l.ev.length?`<h4>主な出来事</h4><div class="whnav">${l.ev.map((x,i)=>`<button class="linkbtn" data-l="${l.id}" data-e="${i}"><span class="num">${fmt(x[0])}</span>　${x[1]}</button>`).join("")}</div>`:""}`;
     panel.hidden=false;panel.scrollTop=0;
-    if(yrs<=2026&&window.THX)THX.quiet(yrs,D.unit==="yr"&&e?e[1]:undefined);
-    if(typeof EV3D!=="undefined"&&EV3D)EV3D.mount(panel.querySelector(".ev3d"),D.unit==="yr"?(e&&e[3]!=null?{title:e[1],desc:e[2],y:e[0],tags:WH[e[3]][5],region:WH[e[3]][2],kind:"hist"}:{title:l.name,desc:l.desc,y:l.a,tags:[],region:l.reg,kind:"hist"}):{title:e?e[1]:l.name,desc:(e?e[2]:"")+" "+l.name,y:yrs,src:D.unit==="ma"?"earth":"cosmos"});}
+    if(yrs<=2026&&window.THX)THX.quiet(yrs,D.unit==="yr"&&e?e[1]:undefined);}
   function fmt(t){if(D.unit==="yr"){if(t< -10000)return "約"+Math.round(-t/1e4)+"万年前";if(t<0)return "紀元前"+Math.round(-t).toLocaleString()+"年";return (t>=10000?"西暦約"+Math.round(t/1e4).toLocaleString()+"万年":Math.floor(t)+"年")+(t>2026.5?"（もしも）":"");}
     if(D.unit==="ma"){if(t===0)return "現在";const a=Math.abs(t);const s=a>=100?(a/100).toFixed(a>=1000?0:1).replace(/\.0$/,"")+"億年":a>=1?Math.round(a*100).toLocaleString()+"万年":Math.round(a*1e6).toLocaleString()+"年";return s+(t<0?"前":"後");}
     if(t< -43)return "ビッグバン以前";const sec=10**t,yr=sec/3.156e7;
@@ -92,9 +90,8 @@ function BranchGraph(host,D,panel){
   function focus(lid,ei){const l=byId[lid];if(!l)return false;const t=ei!=null&&l.ev&&l.ev[ei]?l.ev[ei][0]:l.a;const w=wrap.clientWidth||1000;if(!wrap.clientWidth)return false;fit();k=Math.max(k,3);tx=w*.4-(LX+X01(t)*W0*k);clampX();panel.dataset.owner=D.title;detail(l,ei);
     const r=wrap.getBoundingClientRect();window.scrollTo({top:Math.max(0,window.scrollY+r.top+TOP+l.row*RH-innerHeight*.4),behavior:"smooth"});return true;}
   // 「読む年表」から使う：枝・日付の書き方・挿絵の指定・詳細だけを開く
-  const spec=(lid,ei)=>{const l=byId[lid],e=ei!=null?l.ev[ei]:null,T=e?e[0]:l.a;return{title:e?e[1]:l.name,desc:((e?e[2]:"")||"")+" "+l.name,y:D.unit==="ma"?T*1e6:(T< -43?-13.8e9:Math.pow(10,T)/3.156e7-13.8e9),src:D.unit==="ma"?"earth":"cosmos"};};
   const open=(lid,ei)=>{panel.dataset.owner=D.title;detail(byId[lid],ei);};
-  return {render,focus,fmt,spec,open,lane:id=>byId[id],lanes,show(){panel.dataset.owner=D.title;panel.hidden=true;sel=null;start();render();}};
+  return {render,focus,fmt,open,lane:id=>byId[id],lanes,show(){panel.dataset.owner=D.title;panel.hidden=true;sel=null;start();render();}};
 }
 (function(){
   const sw=document.getElementById("tlswitch");if(!sw)return;

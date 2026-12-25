@@ -1,7 +1,7 @@
 /* ---------- ⑤ 歴史シアター（宇宙→地球→人類を2Dアニメで再生） ---------- */
 (function(){
   const host=document.getElementById("thstage"); if(!host) return;
-  const THREE=window.THREE_M,hasThree=!!THREE&&!!window.FLAT;
+  
   const T1=true;
   // ---- 出来事 ----
   // [表示年, 年, 題, 説明, 種類, 緯度, 経度]
@@ -79,8 +79,8 @@
     if(v1>TOTAL){v1=TOTAL;}if(v1-v0<3){v1=Math.min(TOTAL,v0+3);}const X=p=>(p-v0)/(v1-v0)*W;let g="";
     PH.forEach(([n,a,b,c])=>{const pa=posOfYear(a),pb=b>2026.5&&TOTAL<=posOfYear(2026.6)?TOTAL:posOfYear(b);const x1=Math.max(0,X(pa)),x2=Math.min(W,X(pb));if(x2<=x1)return;g+=`<rect x="${x1}" y="0" width="${x2-x1}" height="${H}" fill="${c}"/>`+(x2-x1>50?`<text x="${x1+5}" y="12" class="tbph">${n}</text>`:"");});
     let lastL=[-1e9,-1e9];const vis=EV.filter(e=>e.p>=v0-1&&e.p<=v1+1&&e.p<TOTAL);
-    vis.forEach(e=>{const x=X(e.p),i=EV.indexOf(e);if(e.sp===undefined)e.sp=typeof EV3D!=="undefined"&&EV3D?EV3D.isSpecial({title:e.t,desc:e.d,y:e.y,kind:e.k,tags:e.tags}):false;
-      const R=i===hov?9:7;g+=e.sp?`<polygon points="${[...Array(10)].map((_,k)=>{const a=k*Math.PI/5-Math.PI/2,q=k%2?R*.45:R;return (x+Math.cos(a)*q).toFixed(1)+","+(40+Math.sin(a)*q).toFixed(1);}).join(" ")}" fill="${evCol(e)}" stroke="#fff" stroke-width=".8" data-i="${i}" class="tbev"/>`:`<circle cx="${x}" cy="40" r="${i===hov?6:4}" fill="${evCol(e)}" stroke="#fff" stroke-width="1" data-i="${i}" class="tbev"/>`;
+    vis.forEach(e=>{const x=X(e.p),i=EV.indexOf(e);
+      const R=i===hov?9:7;g+=`<circle cx="${x}" cy="40" r="${i===hov?6:4}" fill="${evCol(e)}" stroke="#fff" stroke-width="1" data-i="${i}" class="tbev"/>`;
       const row=lastL[0]<=lastL[1]?0:1;if(x-lastL[row]>110){lastL[row]=x;g+=`<line x1="${x}" x2="${x}" y1="44" y2="${row?76:60}" stroke="#1b213040"/><text x="${x+3}" y="${row?86:70}" class="tbl">${e.t.length>12?e.t.slice(0,12)+"…":e.t}</text>`;}});
     const px=X(pos);g+=`<line x1="${px}" x2="${px}" y1="16" y2="${H}" stroke="#d9412b" stroke-width="2"/><polygon points="${px-6},16 ${px+6},16 ${px},24" fill="#d9412b"/>`;
     if(hov>=0&&EV[hov]){const e=EV[hov],x=Math.min(W-220,Math.max(4,X(e.p)-110));g+=`<rect x="${x}" y="18" width="216" height="20" rx="5" fill="#1b2130"/><text x="${x+6}" y="32" class="tbtip">${e.lab}　${e.t}</text>`;}
@@ -141,7 +141,7 @@
       const lab=document.getElementById("thpaleo");if(lab)lab.textContent="大陸の配置："+PALEO.label(ma)+"（"+(ma>=100?(ma/100).toFixed(1)+"億年前":Math.round(ma*100).toLocaleString()+"万年前")+(ma<=540?"・PALEOMAP）":"・推定）");}
     return pT;}
   let LIT=[];const CLD=[...Array(26)].map(()=>[(R()-.5)*2.2,R()*6.283,.05+R()*.09]);
-  function init(){if(inited||!hasThree)return;inited=true;cv=document.createElement("canvas");cv.style.cssText="width:100%;height:100%";g=cv.getContext("2d");host.appendChild(cv);makeTex();
+  function init(){if(inited||!window.FLAT)return;inited=true;cv=document.createElement("canvas");cv.style.cssText="width:100%;height:100%";g=cv.getContext("2d");host.appendChild(cv);makeTex();
     let n=0;while(LIT.length<520&&n<30000){n++;const lo=R()*360-180,la=Math.asin(R()*2-1)/D;if(la>68||la<-48||!isLand(lo,la))continue;if(la>12&&la<32&&lo>-15&&lo<45&&R()<.85)continue;if(la<-18&&la>-32&&lo>118&&lo<145&&R()<.9)continue;if(la>-12&&la<3&&lo>-75&&lo<-50&&R()<.8)continue;if(la>55&&lo>60&&R()<.75)continue;LIT.push([la*D,lo*D,R()]);}
     resize();new ResizeObserver(resize).observe(host);
     let drag=null;host.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};host.setPointerCapture(e.pointerId);});
@@ -149,7 +149,7 @@
     host.addEventListener("pointerup",()=>drag=null);host.addEventListener("pointercancel",()=>drag=null);
     host.addEventListener("wheel",e=>{e.preventDefault();camOff.z=Math.max(.4,Math.min(2.5,camOff.z*(e.deltaY>0?1.1:.9)));},{passive:false});}
   const camOff={x:0,y:0,z:1};
-  {const rb=document.getElementById("threset");if(rb)rb.onclick=()=>{camOff.x=0;camOff.y=0;camOff.z=1;if(pip)pip.t0=performance.now();};}
+  {const rb=document.getElementById("threset");if(rb)rb.onclick=()=>{camOff.x=0;camOff.y=0;camOff.z=1;};}
   function resize(){if(!cv)return;const w=host.clientWidth,h=host.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!h)return;W=w;H=h;cv.width=Math.round(w*d);cv.height=Math.round(h*d);g.setTransform(d,0,0,d,0,0);}
   // 年ごとの人口（灯りの量の目安）
   const POP=[[-3500,1.5e7],[1,2.3e8],[1000,3e8],[1500,4.5e8],[1800,1e9],[1900,1.65e9],[1950,2.5e9],[2000,6.1e9],[2026,8.2e9],[2100,1.03e10],[2300,1e10]];
@@ -169,7 +169,7 @@
       const from=fromUser||lastI<0?i:lastI+1;
       for(let k=Math.max(from,i-5);k<=i;k++){const e=EV[k];if(!e)continue;addMark(e);if(e.k==="impact"||e.k==="moonimpact")boom=performance.now();
         const li=document.createElement("li");li.innerHTML=`<span class="num">${e.lab}</span>${e.t}`;if(e.y>2026.5)li.className="fut";logEl.prepend(li);while(logEl.children.length>6)logEl.lastChild.remove();}
-      lastI=i;pipWant=i;
+      lastI=i;picWant=i;
       cap.innerHTML=`<div class="thmeta"><span class="pill">${ev.reg}</span>${ev.tags&&ev.tags.some(ISFUT)?'<span class="pill fut">'+ev.tags.find(ISFUT)+'の想定</span>':ev.y>2026.5?'<span class="pill fut">予定・予測</span>':""}</div><div class="thy num">${ev.lab}</div><h3>${ev.t}</h3><p>${ev.d||""}</p><div class="thlinks">${ev.k==="hist"?`<button class="chip" data-tl="hist">📜 年表で詳しく</button>`:`<button class="chip" data-tl="${ev.y< -4.6e9?"cosmos":"earth"}">${ev.y< -4.6e9?"🌌 宇宙年表へ":"🌏 地球史年表へ"}</button>`}</div>`;
       const ll=ev.y< -1e6?(ev.y>-5.45e8?[ev.y< -4.2e8?-35:5,20]:ev.ll):ev.ll;if(ll){target.lo=ll[1]*D;target.la=ll[0]*D*.75;}
     }
@@ -211,22 +211,15 @@
     if(!running)return;requestAnimationFrame(frame);if(now-last<30)return;
     const dt=Math.min(.1,(now-last)/1000||0);last=now;const t=calm.matches&&!playing?0:(now-t0)/1000;
     if(playing){followBar();pos+=dt*speed/1.5;if(pos>=TOTAL-0.01){pos=TOTAL-0.01;setPlay(false);}update(false);}
-    if(!inited||!W)return;if(pip===null&&lastI>=0)pipBuild(lastI);const has=renderPip(now),human=has&&pipMode==="human",w=Math.round(W*(human?.3:.34)),h=Math.round(w*.62),x=W-w-14,y=H-h-14;
-    const box=(X,Y,w,h,f)=>{g.save();g.fillStyle="#fff";g.fillRect(X-3,Y-3,w+6,h+6);g.beginPath();g.rect(X,Y,w,h);g.clip();g.translate(X,Y);f();g.restore();};
-    const scene=()=>FLAT.paint(g,pip.sc,pip.cam,human?W:w,human?H:h,(now-pip.t0)/1000);
-    if(human){scene();const w0=W,h0=H;W=w;H=h;box(x,y,w,h,()=>draw(now,t,dt));W=w0;H=h0;}else{draw(now,t,dt);if(has)box(x,y,w,h,scene);}
-    const lab=document.getElementById("thpiplab");if(lab){lab.style.width=w+"px";lab.style.bottom=(h+16)+"px";const tx=human?"地球全体":(lab.dataset.t||"人の目線");if(lab.textContent!==tx)lab.textContent=tx;}
+    if(!inited||!W)return;if(picWant!==picHas&&now-picT>(playing?500:0)){picT=now;picSet(picWant);}
+    draw(now,t,dt);
   }
-  // ---- 人の目線 ----
-  let pip=null,pipMode="both",pipT=0,pipWant=-1,pipHas=-1;
-  function pipBuild(i){if(!hasThree||typeof EV3D==="undefined"||!EV3D)return;const e=EV[i];if(!e)return;const sc=new THREE.Scene();const r=EV3D.build(sc,{title:e.t,desc:e.d,y:e.y,kind:e.k,tags:e.tags,region:e.reg});
-    pip={sc,r,cam:pip?pip.cam:new THREE.PerspectiveCamera(60,1,.1,600),t0:performance.now()};pipHas=i;
-    const lab=document.getElementById("thpiplab");if(lab)lab.dataset.t="人の目線："+(r.note||"その場にいた人から見た想像図");}
-  const vb=document.getElementById("thview");if(vb){vb.innerHTML=[["both","地球＋人の目線"],["earth","地球のみ"],["human","人の目線を大きく"]].map(([k,t])=>`<button class="chip" data-v="${k}" aria-pressed="${k===pipMode}">${t}</button>`).join("");
-    vb.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;pipMode=b.dataset.v;vb.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));document.getElementById("thpiplab").hidden=pipMode==="earth";});}
-  function renderPip(now){if(pipMode==="earth"||!pip)return false;if(pipWant!==pipHas&&now-pipT>700){pipT=now;pipBuild(pipWant);}
-    const t=(now-pip.t0)/1000;pip.r.anims.forEach(f=>f(t));EV3D.look(pip.cam,pip.r,t,0);return true;}
-  function start(){if(!hasThree){cap.innerHTML="<p>アニメーションの部品を読み込めませんでした。</p>";return;}init();if(running)return;running=true;last=performance.now();requestAnimationFrame(frame);update(true);}
+  // ---- 出来事の絵 ----
+  let picWant=-1,picHas=-1,picT=0,picMode="both";const pic=document.getElementById("thpic");
+  function picSet(i){picHas=i;const e=EV[i];if(!pic||!e)return;const id=EVPIC.theater(e.t,e.y);pic.innerHTML=EVPIC.html(id);pic.classList.toggle("none",!pic.firstChild);}
+  const vb=document.getElementById("thview");if(vb){vb.innerHTML=[["both","地球＋出来事の絵"],["earth","地球のみ"],["human","絵を大きく"]].map(([k,t])=>`<button class="chip" data-v="${k}" aria-pressed="${k===picMode}">${t}</button>`).join("");
+    vb.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;picMode=b.dataset.v;vb.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));host.parentElement.dataset.pic=picMode;});}
+  function start(){init();if(running)return;running=true;last=performance.now();requestAnimationFrame(frame);update(true);}
   function stop(){running=false;}
   function sync(){(location.hash==="#timeline"||location.hash==="#theater")&&document.getElementById("thdock").open?start():stop();}
   document.getElementById("thdock").addEventListener("toggle",sync);

@@ -9,7 +9,7 @@ window.PLATE=(()=>{
   function path(s,open){const p=parse(s),N=p.length,at=i=>open?p[Math.max(0,Math.min(N-1,i))]:p[(i+N)%N];let d=`M${p[0].x},${p[0].y}`;const tan=i=>{const q=at(i);if(q.k)return[0,0];const a=at(i-1),b=at(i+1);return[(b.x-a.x)/6,(b.y-a.y)/6];};
     for(let i=0;i<(open?N-1:N);i++){const a=at(i),b=at(i+1),ta=tan(i),tb=tan(i+1);d+=`C${n(a.x+ta[0])},${n(a.y+ta[1])} ${n(b.x-tb[0])},${n(b.y-tb[1])} ${b.x},${b.y}`;}return d+(open?"":"Z");}
   // 塗り：平塗り（1.4ずらす）→網点の影（右下の三日月）→輪郭
-  function body(c,el,o={}){const id="p"+(++uid),w=o.w??2.2,sh=o.s??9;return`<g><g transform="translate(1.4,1.1)">${el(`fill="${col(c)}"`)}</g>${sh?`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="320">${el('fill="#fff"')}<g transform="translate(${-sh},${-sh*1.2})">${el('fill="#000"')}</g></mask><rect width="400" height="320" fill="url(#ht)" mask="url(#${id})"/>`:""}${w?el(`fill="none" stroke="${col(o.k||"K")}" stroke-width="${w}" stroke-linejoin="round"`):""}</g>`;}
+  function body(c,el,o={}){const id="p"+(++uid),w=o.w??2.2,sh=o.s??9;return`<g><g transform="translate(1.4,1.1)">${el(`fill="${col(c)}"`)}</g>${sh?`<mask id="${id}" maskUnits="userSpaceOnUse" x="-200" y="-200" width="800" height="720">${el('fill="#fff"')}<g transform="translate(${-sh},${-sh*1.2})">${el('fill="#000"')}</g></mask><rect x="-200" y="-200" width="800" height="720" fill="url(#ht)" mask="url(#${id})"/>`:""}${w?el(`fill="none" stroke="${col(o.k||"K")}" stroke-width="${w}" stroke-linejoin="round"`):""}</g>`;}
   const f=(c,s,o)=>{const d=path(s);return body(c,a=>`<path d="${d}" ${a}/>`,o);};
   const e=(c,x,y,rx,ry=rx,r=0,o)=>body(c,a=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"${r?` transform="rotate(${r} ${x} ${y})"`:""} ${a}/>`,o);
   const l=(c,s,w=2,x="")=>`<path d="${path(s,1)}" fill="none" stroke="${col(c)}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
@@ -44,6 +44,11 @@ window.PLATE=(()=>{
      <g clip-path="url(#pa)">${art(id)}</g>${labels(L,fs)}
      <text x="26" y="295" class="pl-nm" font-size="${ns}">${esc(nm)}</text><text x="376" y="38" text-anchor="end" class="pl-sz" font-size="${Math.min(19,190/Math.max(5,[...sz].length))}">${esc(sz)}</text>
      ${mk?`<g class="pl-mk" transform="translate(${mk[0]},${mk[1]}) rotate(-14)"><circle r="33"/><circle r="26"/><path ${mk[2]?'transform="translate(-124,0)"':""} d="M34,-14q9,-7 18,0t18,0t18,0M36,-3q9,-7 18,0t18,0t18,0M36,8q9,-7 18,0t18,0t18,0M34,19q9,-7 18,0t18,0t18,0"/><text y="4.5" text-anchor="middle" font-size="${Math.min(15,46/Math.max(3,[...o.kind].length))}">${esc(o.kind)}</text></g>`:""}</svg>`);}
+  // 1枚絵（切手のふちなし・動きあり）。出来事の詳細で使う
+  const pic=id=>DEF[id]?own(`<svg viewBox="0 35 400 250" class="pl pl-pic" role="img" preserveAspectRatio="xMidYMid slice"><defs>${HT}</defs>${art(id)}</svg>`):"";
   const thumb=(id,cut)=>DEF[id]?own(`<svg viewBox="15 15 370 290" class="pl-th" aria-hidden="true"${cut?' preserveAspectRatio="xMidYMid slice"':""}><defs>${HT}</defs>${art(id)}</svg>`):"";
-  return{add,stamp,thumb,has:id=>!!DEF[id],ids:()=>Object.keys(DEF)};
+  // 小さい画像（表の中など、数が多い所で使う。1枚の絵として扱うので軽い）
+  const IMG={},img=id=>DEF[id]?IMG[id]??=("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 45 370 222" font-family="sans-serif"><defs>${HT}</defs>${art(id)}</svg>`)):"";
+  const alias=(id,from)=>{if(DEF[from]&&!DEF[id])DEF[id]=DEF[from];};
+  return{A,add,alias,img,stamp,thumb,pic,has:id=>!!DEF[id],ids:()=>Object.keys(DEF)};
 })();

@@ -26,7 +26,7 @@ const r={
   "__PALEO__":"paleo.js",
   "__PLATES__":"plates.json",
   "__PALEODEM__":"paleodem.json",
-  "__EV3D__":"ev3d.js",
+  "__EVPARTS__":"ev_parts.js","__EVPARTS2__":"ev_parts2.js","__EVSCENE__":"ev_scene.js","__EVLANE__":"ev_lane.js",
   "__THEATER__":"theater.js",
   "__LAWS3D__":"laws3d.js",
   "__LAWS__":"laws.js",

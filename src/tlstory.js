@@ -34,22 +34,15 @@ window.TLSTORY=(()=>{
   const first=s=>{const m=String(s||"").match(/^.*?。/);return m?m[0]:String(s||"");};
   const big=n=>n>=1e8?(n/1e8).toFixed(n<1e9?1:0).replace(/\.0$/,"")+"億年":n>=1e4?Math.round(n/1e4).toLocaleString()+"万年":Math.round(n).toLocaleString()+"年";
   const pct=p=>p>=1?Math.round(p)+"%":p>=.01?p.toFixed(2)+"%":"0.01%未満";
-  let io=null;
-  // 挿絵：見えたときに1枚だけ描く
-  function paint(cv,spec){if(typeof EV3D==="undefined"||!EV3D||!window.FLAT||!window.THREE_M)return;const T=THREE_M,W=cv.clientWidth||240,H=Math.round(W*.6),q=Math.min(2,devicePixelRatio||1);cv.width=W*q;cv.height=H*q;const g=cv.getContext("2d");g.scale(q,q);
-    try{const sc=new T.Scene(),cam=new T.PerspectiveCamera(60,W/H,.1,600),r=EV3D.build(sc,{...spec,nosign:1});[0,1,2,3,4].forEach(t=>r.anims.forEach(f=>f(t)));EV3D.look(cam,r,4,0);FLAT.paint(g,sc,cam,W,H,4);}catch(e){console.warn("story",e);}}
   function render(host,mode,G){const S=STORY[mode],D=mode==="hist"?null:G;if(!S)return;
-    const item=it=>{if(mode==="hist"){const w=WH[it];return{y:w[0].replace(/（.*?）/,""),t:w[1],title:w[3],desc:w[4]||STORYW[it],tag:w[2]==="世界"?"":w[2],fut:w[1]>2026.4,key:"w"+it};}
+    const item=it=>{if(mode==="hist"){const w=WH[it];return{y:w[0].replace(/（.*?）/,""),t:w[1],title:w[3],desc:w[4]||STORYW[it],tag:w[2]==="世界"?"":w[2],fut:w[1]>2026.4,key:"w"+it,pl:"h:"+it};}
       const[l,e,o]=it,L=G.lane(l),v=e!=null?L.ev[e]:null,t=o&&o.t!=null?o.t:v?v[0]:L.a;const pid=mode[0]+":"+l+(e!=null?"|"+e:o&&o.t!=null?"|":"");return{pl:window.PLATE&&PLATE.has(pid)?pid:null,y:o&&o.y||G.fmt(t),t,title:o&&o.title?o.title:v?v[1]:L.name,desc:o&&o.desc?o.desc:v?v[2]:L.desc,tag:"",fut:t>(mode==="cosmos"?17.65:0),key:l+"|"+(e??"")};};
     const gap=(a,b)=>{const d=mode==="hist"?b.t-a.t:mode==="earth"?(b.t-a.t)*1e6:0;return d>0&&!b.fut?`<span class="sy-gap">${big(d)}後</span>`:"";};
     const past=S.ch.filter(c=>c[3]);
     host.innerHTML=`<div class="sy-true"><div class="sy-bar" aria-hidden="true">${past.map(c=>`<i style="flex:${c[3]/S.total} 0 0;background:${c[2]}"></i>`).join("")}</div><p>${S.note}</p></div>
      <nav class="sy-nav" aria-label="時代へ移動">${S.ch.map((c,i)=>`<button type="button" data-c="${i}" style="--c:${c[2]}">${c[0]}</button>`).join("")}</nav>
      ${S.ch.map((c,i)=>{const its=c[5].map(item);return`<section class="sy-ch${c[6]?" hyp":""}" data-c="${i}" style="--c:${c[2]}"><header><h3>${c[0]}</h3><b>${c[1]}</b><p>${c[4]}</p>${c[3]>1?`<div class="sy-len"><span>長さ ${big(c[3])}</span><span>全体の${pct(c[3]/S.total*100)}</span></div>`:c[3]?`<div class="sy-len"><span>長さ 1秒</span></div>`:""}</header>
-       <ol>${its.map((x,j)=>`<li><button type="button" class="sy-card" data-k="${x.key}"><span class="sy-y"><b>${esc(c[6]?"仮説":x.y)}</b>${j&&!c[6]?gap(its[j-1],x):""}</span>${x.pl?`<span class="sy-pl">${PLATE.thumb(x.pl,1)}</span>`:`<canvas data-i="${i}.${j}"></canvas>`}<span class="sy-t">${esc(x.title)}</span><span class="sy-d">${esc(first(x.desc))}</span>${x.tag?`<span class="sy-r">${esc(x.tag)}</span>`:""}</button></li>`).join("")}</ol></section>`;}).join("")}`;
-    if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const[a,b]=e.target.dataset.i.split("."),it=S.ch[a][5][b];
-      requestAnimationFrame(()=>paint(e.target,mode==="hist"?{title:WH[it][3],desc:WH[it][4],y:WH[it][1],tags:WH[it][5],region:WH[it][2],kind:"hist"}:it[2]&&it[2].t!=null?{title:it[2].title,desc:it[2].desc,y:it[2].t*1e6,src:mode}:G.spec(it[0],it[1])));}),{rootMargin:"300px 0px"});
-    host.querySelectorAll("canvas").forEach(c=>io.observe(c));
+       <ol>${its.map((x,j)=>`<li><button type="button" class="sy-card" data-k="${x.key}"><span class="sy-y"><b>${esc(c[6]?"仮説":x.y)}</b>${j&&!c[6]?gap(its[j-1],x):""}</span><span class="sy-pl">${x.pl?`<img alt="" loading="lazy" decoding="async" src="${PLATE.img(x.pl)}">`:""}</span><span class="sy-t">${esc(x.title)}</span><span class="sy-d">${esc(first(x.desc))}</span>${x.tag?`<span class="sy-r">${esc(x.tag)}</span>`:""}</button></li>`).join("")}</ol></section>`;}).join("")}`;
     const nav=host.querySelector(".sy-nav"),secs=[...host.querySelectorAll(".sy-ch")];
     const mark=()=>{if(!host.offsetParent)return;let k=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i;});nav.querySelectorAll("button").forEach((b,i)=>{const on=i===k;if(on&&!b.classList.contains("on"))nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2});b.classList.toggle("on",on);});};
     if(host._mk)window.removeEventListener("scroll",host._mk);host._mk=mark;window.addEventListener("scroll",mark,{passive:true});mark();
