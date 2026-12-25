@@ -74,7 +74,7 @@ void main(){vec2 p=rot((vUv-.5)*2.,uRot);vec2 s=vec2(uSeed*3.1,uSeed*1.7);float 
   float stri=fbm(vec2(rot(p,.35).x*2.5,rot(p,.35).y*14.)+s+tt);den*=.25+stri*1.1;col=mix(uC1,uC2,stri)*den*1.4+vec3(.85,.92,1.)*cores;a=clamp(den*.9+cores,0.,1.)*smoothstep(1.1,.5,r);
  }
  a*=smoothstep(1.02,.86,max(abs(vUv.x-.5),abs(vUv.y-.5))*2.)*smoothstep(1.4,1.,length((vUv-.5)*2.));
- gl_FragColor=vec4(col*uGain,a);
+ gl_FragColor=vec4(floor((1.-exp(-col*uGain*1.5))*5.+.5)/5.,a);
  #include <tonemapping_fragment>
  #include <encodings_fragment>
 }`;
@@ -87,7 +87,7 @@ void main(){vec2 p=rot((vUv-.5)*2.,uRot);vec2 s=vec2(uSeed*3.1,uSeed*1.7);float 
 void main(){vec3 n=normalize(vN);vec3 v=normalize(cameraPosition-vW);float mu=max(dot(n,v),0.);float limb=.35+.65*pow(mu,.55);
  vec2 uv=vUv*vec2(2.,1.);float g=fbm(uv*uGran+uTime*.02);float cell=1.-abs(nn(uv*uGran*1.7+uTime*.05)*2.-1.);
  float spot=uSpots*smoothstep(.72,.8,fbm(uv*6.+3.))*smoothstep(.45,.2,abs(vUv.y-.5));
- vec3 c=uCol*(.6+g*.6+cell*.3)*limb;c*=1.-spot*.85;c+=uCol*pow(1.-mu,3.)*.12;gl_FragColor=vec4(c*1.05,1.);
+ vec3 c=uCol*(g+cell*.25>.66?1.:.9)*(mu<.38?.86:1.);c*=1.-step(.3,spot)*.45;gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <encodings_fragment>
 }`;
@@ -96,11 +96,11 @@ void main(){vec3 n=normalize(vN);vec3 v=normalize(cameraPosition-vW);float mu=ma
   const GLOWFS=`uniform vec3 uCol;uniform float uTime,uRays;varying vec2 vUv;${GLN}
 void main(){vec2 p=(vUv-.5)*2.;float r=length(p);float ang=atan(p.y,p.x);float st=((fbm(vec2(ang*3.,r*2.-uTime*.05)))*(fbm(vec2(ang*3.,r*2.-uTime*.05))))*uRays;
  float g=exp(-r*5.)*1.2+exp(-r*r*40.)*.8+st*exp(-r*2.5)*.8;float spike=uRays>.5?(exp(-abs(p.y)*90.)+exp(-abs(p.x)*90.))*exp(-r*2.)*.35:0.;
- gl_FragColor=vec4(uCol*(g+spike),clamp(g+spike,0.,1.)*smoothstep(1.,.7,r));
+ gl_FragColor=vec4(uCol,r<.1?.95:r<.2?.4:r<.34?.16:0.);
  #include <tonemapping_fragment>
  #include <encodings_fragment>
 }`;
-  function glowBB(col,size,rays=1){const m=new THREE.ShaderMaterial({uniforms:{uSize:{value:size},uCol:{value:C(col).convertSRGBToLinear()},uTime:{value:0},uRays:{value:rays}},vertexShader:BBVS,fragmentShader:GLOWFS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+  function glowBB(col,size,rays=1){const m=new THREE.ShaderMaterial({uniforms:{uSize:{value:size},uCol:{value:C(col).convertSRGBToLinear()},uTime:{value:0},uRays:{value:rays}},vertexShader:BBVS,fragmentShader:GLOWFS,transparent:true,depthWrite:false});
     const me=new THREE.Mesh(new THREE.PlaneGeometry(1,1),m);me.frustumCulled=false;anims.push(t=>m.uniforms.uTime.value=t);return me;}
   // 恒星：本体＋光芒（スペクトル型の色）
   const SPEC={O:"#9bb0ff",B:"#aabfff",A:"#cad7ff",F:"#f8f7ff",G:"#fff4ea",K:"#ffd2a1",M:"#ffb070"};
@@ -209,7 +209,7 @@ vec4 field(vec3 q){vec3 s=vec3(uSeed);float n=fb(q*2.4+s+uTime*.01);vec3 e=vec3(
 void main(){vec3 ro=uCam,rd=normalize(vPos-uCam);vec3 inv=1./rd;vec3 t0=(-.5-ro)*inv,t1=(.5-ro)*inv;vec3 tmin=min(t0,t1),tmax=max(t0,t1);float tn=max(max(tmin.x,tmin.y),tmin.z),tf=min(min(tmax.x,tmax.y),tmax.z);tn=max(tn,0.);
  if(tf<=tn)discard;const int N=32;float dt=(tf-tn)/float(N);float t=tn+dt*h3(gl_FragCoord.xyx*1.3);vec3 col=vec3(0.);float T=1.;
  for(int i=0;i<N;i++){vec3 p=ro+rd*t;vec4 f=field(p*2.);col+=T*f.rgb*dt*2.;T*=exp(-f.a*dt*2.);if(T<.02)break;t+=dt;}
- gl_FragColor=vec4(col*uGain,1.-T);
+ gl_FragColor=vec4(floor((1.-exp(-col*uGain*1.5))*5.+.5)/5.,1.-T);
  #include <tonemapping_fragment>
  #include <encodings_fragment>
 }`;

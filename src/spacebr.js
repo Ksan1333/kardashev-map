@@ -31,7 +31,7 @@
    pluto:{name:"冥王星",kind:"pluto",off:180,R:"1188km",layers:[[.72,"岩石の核","#8a6a52"],[.81,"内部の海（あると考えられている）","#3f7ac8"],[1,"氷の地殻（窒素や水の氷）","#d8c8b0"]],
      desc:"2015年に探査機ニューホライズンズが接近。ハート形の白い平原（スプートニク平原）は窒素の氷の海で、ゆっくり対流している。",feat:[["tombaugh","トンボー領域（ハート形）",20,175,"左半分が窒素の氷の平原スプートニク平原。"],["cthulhu","クトゥルフ領域",-5,100,"赤黒い有機物（ソリン）に覆われた地域。"],["sputnik","スプートニク平原",20,180,"窒素の氷でできた、ハートの左半分。"],["wright","ライト山",-22,173,"氷の火山かもしれない山。"]]}};
   function buildMap(key){const B=BODY[key];scene.add(new THREE.AmbientLight("#fff",1));const W=40,H=20;let mat;
-    if(B.shell==="earth")mat=new THREE.MeshBasicMaterial({map:T.earth()});else if(B.shell==="star")mat=starMesh(1,"#fff0d0",48,.5).material;else mat=mapMat(B.kind,(B.off||0)*Math.PI/180);
+    if(B.shell==="earth")mat=new THREE.MeshBasicMaterial({map:T.earth()});else if(B.shell==="star")mat=starMesh(1,"#ffb52e",48,.5).material;else mat=mapMat(B.kind,(B.off||0)*Math.PI/180);
     const pl=new THREE.Mesh(new THREE.PlaneGeometry(W,H,1,1),mat);scene.add(pl);const seg=[];
     for(let lo=-180;lo<=180;lo+=30)seg.push(V(lo/180*W/2,-H/2,.02),V(lo/180*W/2,H/2,.02));for(let la=-60;la<=60;la+=30)seg.push(V(-W/2,la/90*H/2,.02),V(W/2,la/90*H/2,.02));
     scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),new THREE.LineBasicMaterial({color:"#ffffff",transparent:true,opacity:.22})));
@@ -39,7 +39,7 @@
     (B.feat||[]).forEach(([id,nm,la,lo,d])=>{const n=new THREE.Object3D();n.position.set(lo/180*W/2,la/90*H/2,.1);scene.add(n);const dot=sphere(.12,new THREE.MeshBasicMaterial({color:"#ffd27a"}),8);n.add(dot);label(id,nm,n,9,d+`（北緯/南緯 ${Math.abs(la)}°${la<0?"S":"N"}・経度 ${Math.abs(lo)}°${lo<0?"W":"E"}）`,B.name);});
     const h=new THREE.Object3D();h.position.set(0,H/2+1.4,0);scene.add(h);label(key+"_map",B.name+"の地図（全面）",h,30,B.desc+" 地図は正距円筒図法（横軸が経度−180°〜180°、縦軸が緯度−90°〜90°）。",(B.mapNote||"主な地名の位置は実際の緯度・経度。細かい模様は再現した想像図"));}
   function buildBody(key){if(window.SPZ_MAP){buildMap(key);return;}const B=BODY[key];lightsFor();const r=10;const g=new THREE.Group();scene.add(g);let shell;
-    if(B.shell==="earth"){const e=earthMesh(r,SUNP);shell=e.material;}else if(B.shell==="star"){shell=starMesh(r,"#fff0d0",48,.5).material;}else shell=planetMat(B.kind,SUNP,(B.off||0)*Math.PI/180);
+    if(B.shell==="earth"){const e=earthMesh(r,SUNP);shell=e.material;}else if(B.shell==="star"){shell=starMesh(r,"#ffb52e",48,.5).material;}else shell=planetMat(B.kind,SUNP,(B.off||0)*Math.PI/180);
     const cut=cutaway(r,shell,B.layers,g);if(B.shell==="earth"){const uv=cut.children[0].geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*.75);}
     if(B.shell==="star"){const gl=glowBB("#ffb050",r*7,1);g.add(gl);}
     if(B.rings!==undefined){const rg=ringsFX(r,B.rings,SUNP);g.add(rg);}
@@ -50,7 +50,7 @@
     const h=new THREE.Object3D();h.position.set(0,r*1.35,0);g.add(h);label(key+"_all",B.name+"の全体",h,r*3.2,B.desc,"半径 "+B.R);}
   const mapCache={};let mapR=null;
   function planetMapURL(key){if(mapCache[key])return mapCache[key];const B=BODY[key];if(!B)return "";if(!mapR){mapR=new THREE.WebGLRenderer({preserveDrawingBuffer:true});mapR.setPixelRatio(1);mapR.setSize(2048,1024,false);mapR.outputEncoding=THREE.sRGBEncoding;mapR.toneMapping=THREE.ACESFilmicToneMapping;}
-    const sc=new THREE.Scene();const keep=anims;anims=[];let mat;if(B.shell==="star")mat=starMesh(1,"#fff0d0",48,.5).material;else if(B.shell==="earth")mat=new THREE.MeshBasicMaterial({map:T.earth()});else mat=mapMat(B.kind,(B.off||0)*Math.PI/180);anims=keep;
+    const sc=new THREE.Scene();const keep=anims;anims=[];let mat;if(B.shell==="star")mat=starMesh(1,"#ffb52e",48,.5).material;else if(B.shell==="earth")mat=new THREE.MeshBasicMaterial({map:T.earth()});else mat=mapMat(B.kind,(B.off||0)*Math.PI/180);anims=keep;
     sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2,1),mat));const cam=new THREE.OrthographicCamera(-1,1,.5,-.5,-1,1);mapR.render(sc,cam);return mapCache[key]=mapR.domElement.toDataURL("image/jpeg",.9);}
   lane("pl","天体の中（断面）","solar","#ffb347");
   [["sun"],["mercury"],["venus"],["earth"],["moon"],["mars"],["jupiter"],["saturn"],["uranus"],["neptune"],["pluto"]].map(([k])=>[k,"pl",k==="moon"||k==="earth"?"em":"solar"]).forEach(([k,ln,par])=>{
@@ -89,7 +89,7 @@
     if(key==="m87"){const jm=glowBB("#9fc8ff",S*.08,0);g.add(jm);const jet=new THREE.Mesh(new THREE.CylinderGeometry(S*.0015,S*.006,S*.4,12,1,true),new THREE.MeshBasicMaterial({color:"#7fb0ff",transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));jet.position.set(S*.12,S*.12,0);jet.rotation.z=-Math.PI/4;g.add(jet);
       for(let i=0;i<6;i++){const k=glowBB("#bfe0ff",S*.014,0);k.position.set(S*(.05+i*.04),S*(.05+i*.04),0);g.add(k);}}
     if(key==="cena"){const dl=new THREE.Mesh(new THREE.PlaneGeometry(S*.7,S*.18,40,6),new THREE.ShaderMaterial({uniforms:{uTime:{value:0}},vertexShader:"varying vec2 vUv;void main(){vUv=uv;vec3 p=position;p.y+=sin(p.x*.06)*2.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}",
-        fragmentShader:`varying vec2 vUv;${GLN}void main(){float n=fbm(vUv*vec2(14.,4.));float b=smoothstep(.0,.3,vUv.y)*smoothstep(1.,.7,vUv.y)*smoothstep(0.,.15,vUv.x)*smoothstep(1.,.85,vUv.x);gl_FragColor=vec4(vec3(.08,.045,.03)*(.6+n*.6)+vec3(1.,.45,.55)*smoothstep(.78,.92,n)*.5,clamp(b*(.75+n*.5),0.,1.));}`,transparent:true,depthWrite:false,side:THREE.DoubleSide}));dl.rotation.z=-.3;g.add(dl);
+        fragmentShader:`varying vec2 vUv;${GLN}void main(){float n=fbm(vUv*vec2(14.,4.));float b=smoothstep(.0,.3,vUv.y)*smoothstep(1.,.7,vUv.y)*smoothstep(0.,.15,vUv.x)*smoothstep(1.,.85,vUv.x);gl_FragColor=vec4(vec3(.36,.2,.2)*(.6+n*.6)+vec3(1.,.45,.55)*smoothstep(.78,.92,n)*.5,clamp(b*(.75+n*.5),0.,1.)*smoothstep(0.,.15,vUv.x)*smoothstep(1.,.85,vUv.x));}`,transparent:true,depthWrite:false,side:THREE.DoubleSide}));dl.rotation.z=-.3;g.add(dl);
       [[1,1],[-1,-1]].forEach(([sx,sy])=>{const lobe=glowBB("#8a6aff",S*.7,0);lobe.position.set(sx*S*.15,sy*S*.55,0);lobe.material.uniforms.uCol.value=C("#5a4acf").convertSRGBToLinear();g.add(lobe);});}
     (G.feat||[]).forEach(([id,nm,x,y,d,kd])=>{let n;const pos=V(x*S/2,0,-y*S/2);
       if(kd==="bh"){n=blackHoleFX(S*.006);}else if(kd==="neb"){n=new THREE.Group();n.add(nebFX(id==="tarantula"||id==="ngc604"?"carina":"orion",S*.09,"#ff5a8a","#ffb0c0","#9fd0ff"));}else if(kd==="sat"){n=galFX({type:"elliptical",size:S*.14,bb:1,c1:"#ffe8d0",gain:.9});}else n=new THREE.Object3D();
@@ -370,7 +370,7 @@
       const pts=[];for(let i=0;i<4000;i++){const q=V(R()-.5,R()-.5,R()-.5).normalize().multiplyScalar(1500+R()*1500);pts.push(q.x,q.y,q.z);}scene.add(points(pts,"#c99cf2",4,.45));
       const h=new THREE.Object3D();h.position.set(0,700,0);scene.add(h);label("imposs_all","不可能世界の層（全体）",h,2600,"矛盾したものまで成り立つ世界を集めた、完全な空想の層。さらにズームアウトすると「無」へ。","空想");}});
   BRMAP["imposs:i_omni"]="omni";
-  addBr({id:"void",lane:"mv",parent:"imposs",loop:1,nostars:1,bg:"#000000",downObj:"v_imposs",down:"imposs",fic:1,name:"無（空想）",short:"無",unit:"何もない（空想）",
+  addBr({id:"void",lane:"mv",parent:"imposs",loop:1,nostars:1,bg:"#1a1548",downObj:"v_imposs",down:"imposs",fic:1,name:"無（空想）",short:"無",unit:"何もない（空想）",
     desc:"すべての外側に「何もない」を置いた。ただし物理学の「真空」は無ではなく、量子のゆらぎで満ちている。本当の無とは何か、なぜ何もないのではなく何かがあるのか（ライプニッツの問い）は、今も答えが出ていない。ここからさらにズームアウトすると、一周してミクロの世界のいちばん底「描けない底」につながる。",dist:1200,min:60,max:2600,
     build(){const dot=glowBB("#ffffff",30,0);scene.add(dot);anims.push(t=>dot.material.uniforms.uSize.value=24+Math.sin(t*1.3)*8);label("v_dot","ひとつの点",dot,500,"何もない中に、ぽつんと一つの点。宇宙の始まりの象徴として置いた（実際のビッグバンは「一点から爆発した」のではなく、空間全体が同時に膨らみ始めたと考えられている）。","空想");
       const N=600,pos=new Float32Array(N*3),ph=[];for(let i=0;i<N;i++){const q=V(R()-.5,R()-.5,R()-.5).normalize().multiplyScalar(300+R()*500);ph.push([q,R()*6.283,.6+R()*1.4]);pos.set([q.x,q.y,q.z],i*3);}

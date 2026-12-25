@@ -70,7 +70,7 @@ vec3 albedo(vec3 p,out float atm){float la=asin(clamp(p.y,-1.,1.));float lo=atan
  return c;}
 void main(){vec3 n=normalize(vN);vec3 L=normalize(uSun-vW);vec3 v=normalize(cameraPosition-vW);float atm;vec3 a=albedo(normalize(vP),atm);
  float dif=max(dot(n,L),0.);float mu=max(dot(n,v),0.);float limb=mix(1.,.55+.45*pow(mu,.5),step(.2,atm));
- vec3 col=a*(dif*1.35+.07)*limb;float rim=pow(1.-mu,3.)*atm;col+=a*rim*smoothstep(-.2,.3,dot(n,L))*.6;
+ float am=max(a.r,max(a.g,a.b))+1e-4;a*=(floor(am*7.+.5)/7.)/am;float dl=dot(n,L);vec3 col=a*(dl>.28?1.04:dl>-.04?.82:.54);
  gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <encodings_fragment>
@@ -89,7 +89,7 @@ void main(){float r=length(vL)/uR;float op=0.;vec3 c=vec3(.85,.78,.62);
   else if(abs(r-2.326)<.004){op=.6;c=vec3(.9);}
  } else { if(abs(r-1.64)<.006||abs(r-1.67)<.004||abs(r-1.73)<.004||abs(r-1.85)<.004){op=.28;c=vec3(.32,.33,.36);} if(abs(r-2.0)<.012){op=.45;c=vec3(.38,.39,.42);} }
  if(op<.01)discard;vec3 d=normalize(uSun-vW);vec3 o=vW-uC;float b=dot(o,d),cc=dot(o,o)-uR*uR;float sh=(b<0.&&b*b-cc>0.)?.12:1.;
- gl_FragColor=vec4(c*sh*1.1,op);
+ gl_FragColor=vec4(c*max(sh,.5),op);
  #include <tonemapping_fragment>
  #include <encodings_fragment>
 }`;

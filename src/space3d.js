@@ -10,16 +10,17 @@ const SPZ=(()=>{
   function canvasTex(key,w,h,draw){if(texCache[key])return texCache[key];const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;texCache[key]=t;return t;}
   function noise(g,w,h,n,col,rmin,rmax,a=.15){for(let i=0;i<n;i++){g.globalAlpha=a*R();g.fillStyle=col;g.beginPath();g.arc(R()*w,R()*h,rmin+R()*(rmax-rmin),0,7);g.fill();}g.globalAlpha=1;}
   const T={
-    earth:()=>canvasTex("earth",1024,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,"#1d3f73");gr.addColorStop(.5,"#1f5a9a");gr.addColorStop(1,"#1d3f73");g.fillStyle=gr;g.fillRect(0,0,w,h);
-      g.fillStyle="#4d7a3a";g.fill(new Path2D(EARTHPATH));g.save();g.clip(new Path2D(EARTHPATH));noise(g,w,h,900,"#a88f5a",3,18,.35);noise(g,w,h,500,"#2f5f2a",3,14,.3);g.restore();
-      g.fillStyle="#f2f6fa";g.fillRect(0,0,w,22);g.fillRect(0,h-40,w,40);}),
-    clouds:()=>canvasTex("clouds",1024,512,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<500;i++){g.globalAlpha=.08+R()*.18;g.fillStyle="#fff";g.beginPath();g.ellipse(R()*w,h*.1+R()*h*.8,8+R()*40,3+R()*10,0,0,7);g.fill();}}),
+    earth:()=>canvasTex("earth",1024,512,(g,w,h)=>{g.fillStyle="#2f86c8";g.fillRect(0,0,w,h);noise(g,w,h,90,"#4b9fd8",10,40,.8);
+      const P=new Path2D(EARTHPATH);g.fillStyle="#5ca454";g.fill(P);g.save();g.clip(P);g.fillStyle="#e2b868";[[520,190,95,26],[620,175,50,28],[720,130,60,20],[880,325,46,26],[215,150,26,22],[320,330,16,40],[560,320,26,18]].forEach(([x,y,a,b])=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill();});g.fillStyle="#7dbb62";[[700,85,150,16],[250,85,80,14],[325,265,36,22],[560,255,34,18]].forEach(([x,y,a,b])=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill();});g.restore();
+      g.fillStyle="#f7fbfd";g.fillRect(0,0,w,22);g.fillRect(0,h-40,w,40);}),
+    clouds:()=>canvasTex("clouds",1024,512,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle="#fff";for(let i=0;i<46;i++){const x=R()*w,y=h*.12+R()*h*.72,a=14+R()*34;g.beginPath();g.ellipse(x,y,a,a*.24,0,0,7);g.ellipse(x-a*.3,y-a*.16,a*.45,a*.22,0,0,7);g.fill();}}),
     moon:()=>canvasTex("moon",512,256,(g,w,h)=>{g.fillStyle="#9a9a96";g.fillRect(0,0,w,h);noise(g,w,h,160,"#5f5f5c",6,40,.45);for(let i=0;i<300;i++){const x=R()*w,y=R()*h,r=1+R()*7;g.strokeStyle="#6e6e6a";g.globalAlpha=.6;g.beginPath();g.arc(x,y,r,0,7);g.stroke();}g.globalAlpha=1;}),
     mars:()=>canvasTex("mars",512,256,(g,w,h)=>{g.fillStyle="#b5562d";g.fillRect(0,0,w,h);noise(g,w,h,240,"#6e2e17",6,40,.4);noise(g,w,h,120,"#d98a5a",6,30,.3);g.fillStyle="#f3eee8";g.fillRect(0,0,w,10);g.fillRect(0,h-8,w,8);}),
     bands:(k,cols)=>canvasTex(k,512,256,(g,w,h)=>{for(let y=0;y<h;y+=2){const i=Math.floor((Math.sin(y*.09)+Math.sin(y*.23)+2)/4*cols.length);g.fillStyle=cols[Math.min(cols.length-1,i)];g.fillRect(0,y,w,2);}noise(g,w,h,200,"#ffffff",4,20,.08);
       if(k==="jupiter"){g.fillStyle="#b4573a";g.beginPath();g.ellipse(w*.6,h*.62,26,14,0,0,7);g.fill();}}),
     sun:()=>canvasTex("sun",512,256,(g,w,h)=>{g.fillStyle="#ffb13b";g.fillRect(0,0,w,h);noise(g,w,h,900,"#ff7a1a",2,10,.35);noise(g,w,h,400,"#fff1a8",2,8,.3);}),
-    glow:(col)=>canvasTex("glow"+col,128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,col);r.addColorStop(.25,col);r.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=r;g.fillRect(0,0,w,h);}),
+    glow:(col)=>canvasTex("glow"+col,128,128,(g)=>{g.fillStyle=col;[[60,.16],[42,.3],[26,1]].forEach(([r,a])=>{g.globalAlpha=a;g.beginPath();g.arc(64,64,r,0,7);g.fill();});g.globalAlpha=1;}),
+    dot:()=>canvasTex("dot",64,64,(g)=>{g.fillStyle="#fff";g.beginPath();g.arc(32,32,19,0,7);g.fill();}),
     ring:()=>canvasTex("ring",256,8,(g,w,h)=>{for(let x=0;x<w;x++){g.globalAlpha=x<20?0:(.35+.5*Math.abs(Math.sin(x*.13))*(x>150&&x<170?.1:1));g.fillStyle=x%7<3?"#d8c7a0":"#b8a47c";g.fillRect(x,0,1,h);}}),
     night:()=>canvasTex("night",2048,1024,(g,w,h)=>{g.fillStyle="#000";g.fillRect(0,0,w,h);g.save();g.scale(w/1024,h/512);g.clip(new Path2D(EARTHPATH));g.setTransform(1,0,0,1,0,0);
       const P=(la,lo)=>[(lo+180)/360*w,(90-la)/180*h];const dot=(x,y,r,a)=>{g.globalAlpha=a;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
@@ -36,18 +37,15 @@ const SPZ=(()=>{
   const VS=`varying vec2 vUv;varying vec3 vN;varying vec3 vW;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
   function earthMesh(r,sun){const s=sun.clone().normalize();const m=new THREE.ShaderMaterial({uniforms:{day:{value:T.earth()},night:{value:T.night()},spec:{value:T.ocean()},sun:{value:s}},vertexShader:VS,
     fragmentShader:`uniform sampler2D day;uniform sampler2D night;uniform sampler2D spec;uniform vec3 sun;varying vec2 vUv;varying vec3 vN;varying vec3 vW;
-    void main(){vec3 n=normalize(vN);float d=dot(n,sun);float k=smoothstep(-.1,.2,d);vec3 dc=pow(texture2D(day,vUv).rgb,vec3(2.2));vec3 nc=texture2D(night,vUv).rgb;float o=texture2D(spec,vUv).r;
-      vec3 v=normalize(cameraPosition-vW);vec3 h=normalize(sun+v);float sp=pow(max(dot(n,h),0.),55.)*o*k;
-      vec3 col=dc*(1.7*max(d,0.)+.03)+sp*vec3(1.,.9,.75)*1.3+dc*vec3(.9,.35,.08)*exp(-d*d*90.)*.35;
-      col+=pow(nc,vec3(1.6))*vec3(1.,.7,.36)*2.2*(1.-k);
-      float rim=pow(1.-max(dot(n,v),0.),4.);col+=vec3(.25,.5,1.)*rim*.7*(.08+k);
+    void main(){vec3 n=normalize(vN);float d=dot(n,sun);vec3 dc=texture2D(day,vUv).rgb;float nc=texture2D(night,vUv).r;vec3 col=dc*(d>.25?1.02:d>-.02?.82:.5);
+      if(d<=-.02&&nc>.3)col=vec3(1.,.87,.37);
       gl_FragColor=vec4(col,1.);
       #include <tonemapping_fragment>
       #include <encodings_fragment>
     }`});return sphere(r,m,96);}
   function cloudMesh(r,sun){const m=new THREE.ShaderMaterial({uniforms:{map:{value:T.clouds()},sun:{value:sun.clone().normalize()}},vertexShader:VS,transparent:true,depthWrite:false,
     fragmentShader:`uniform sampler2D map;uniform vec3 sun;varying vec2 vUv;varying vec3 vN;varying vec3 vW;void main(){vec4 c=texture2D(map,vUv);float d=dot(normalize(vN),sun);float k=smoothstep(-.12,.25,d);
-      gl_FragColor=vec4(vec3(1.,.98,.96)*(.03+1.25*max(d,0.)),c.a*(.06+.94*k));
+      gl_FragColor=vec4(vec3(d>.1?1.:d>-.05?.86:.6),step(.4,c.a)*.92);
       #include <tonemapping_fragment>
       #include <encodings_fragment>
     }`});return sphere(r,m,64);}
@@ -58,12 +56,12 @@ const SPZ=(()=>{
       #include <encodings_fragment>
     }`});return sphere(r*1.04,m,64);}
   function sphere(r,m,seg=48){return new THREE.Mesh(new THREE.SphereGeometry(r,seg,Math.round(seg/2)),m);}
-  function sprite(col,size,op=1){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:T.glow(col),color:"#ffffff",transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.setScalar(size);return s;}
+  function sprite(col,size,op=1){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:T.glow(col),color:"#ffffff",transparent:true,opacity:op,depthWrite:false}));s.scale.setScalar(size);return s;}
   function orbit(r,col="#5a6a90",op=.6,incl=0,seg=256,ecc=0,rot=0){const pts=[];for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2;const rr=r*(1-ecc*ecc)/(1+ecc*Math.cos(a));pts.push(V(Math.cos(a+rot)*rr,0,Math.sin(a+rot)*rr));}
     const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op}));l.rotation.x=incl;return l;}
   function points(arr,col,size,op=1,attn=true,colors){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(arr),3));
     if(colors)g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(colors),3));
-    return new THREE.Points(g,new THREE.PointsMaterial({color:colors?"#ffffff":col,vertexColors:!!colors,size,sizeAttenuation:attn,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,map:T.glow("#ffffff")}));}
+    return new THREE.Points(g,new THREE.PointsMaterial({color:colors?"#ffffff":col,vertexColors:!!colors,size,sizeAttenuation:attn,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,map:T.dot()}));}
   function sph2(r,col){const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),new THREE.MeshBasicMaterial({color:col}));scene.add(m);return m;}
   // Type I〜III の構造物は「（もしも）」の代わりにどのタイプの想定かを書く
   function obj(id,name,node,view,desc,dist){const tm=/^t([1234])/.exec(id);if(tm){const T="Type "+["I","II","III","IV"][tm[1]-1];name=name.replace(/（もしも）/g,"").replace(/・もしも）/g,"）").replace(/\s+$/,"")+"（"+T+"）";if(desc)desc=desc.replace(/（もしも）/g,"（"+T+"の想定）").replace(/「もしも」/g,T+"の想定");}const o={id,name,node,view,desc,dist};objs.push(o);(window.SPZ_ALL=window.SPZ_ALL||{})[id]=name;return o;}
@@ -478,7 +476,7 @@ __SPACEPLANET__
     }},
    {id:"inner",name:"内太陽系と黄道十二星座",unit:"1目盛＝1億5000万km（1天文単位）",desc:"太陽と、水星・金星・地球・火星。その外側に小惑星帯。遠くには、太陽が1年かけて通る道（黄道）に沿って十二星座が並ぶ（星座の距離は模式的）。惑星の大きさは誇張しています。",dist:900,min:12,max:3600,
     build(){scene.add(new THREE.PointLight("#fff3dc",2.2,0,0));scene.add(new THREE.AmbientLight("#334466",.25));
-      const s=starMesh(14,"#fff0d0",48,.6,96);scene.add(s);s.add(glowBB("#ffb347",120,1));anims.push(t=>s.rotation.y=t*.03);
+      const s=starMesh(14,"#ffb52e",48,.6,96);scene.add(s);s.add(glowBB("#ffb347",120,1));anims.push(t=>s.rotation.y=t*.03);
       for(let i=0;i<6;i++){const pr=new THREE.Mesh(new THREE.TorusGeometry(3+R()*3,.35,6,24,Math.PI),new THREE.MeshBasicMaterial({color:"#ff7a2a",transparent:true,opacity:.8}));const a=R()*6.28,b=(R()-.5)*2;pr.position.set(Math.cos(a)*Math.cos(b)*13.5,Math.sin(b)*13.5,Math.sin(a)*Math.cos(b)*13.5);pr.lookAt(0,0,0);pr.rotateY(Math.PI/2);s.add(pr);}
       obj("sun","太陽",s,90,"直径139万km、地球の109倍。表面は約6000℃、中心は約1600万℃。核融合で輝き、太陽系の質量の99.8%を占める。プロミネンス（赤い炎のアーチ）が噴き出している。","約1億5000万km（地球から）");if(T2(2500))t2Inner(s);
       const P=[["mercury","水星",39,2,null,T.moon(),"太陽に最も近い。昼は430℃、夜は−180℃。",.24],["venus","金星",72,3.6,null,T.bands("venus",["#e8c98a","#d9b46e","#f0dcae"]),"厚い二酸化炭素の大気で表面は460℃。",.62],["earth","地球",100,3.8,null,T.earth(),"生命が確認されている唯一の星。",1],["mars","火星",152,2.6,null,T.mars(),"探査車が走り回る赤い惑星。将来の有人探査の目標。",1.88]];
@@ -507,7 +505,7 @@ __SPACEPLANET__
     }},
    {id:"outer",name:"外太陽系",unit:"1目盛＝15億km（10天文単位）",desc:"木星・土星・天王星・海王星、冥王星とカイパーベルト。ボイジャー1号・2号は太陽系の外へ向かっている。",dist:1500,min:15,max:5000,
     build(){scene.add(new THREE.PointLight("#fff3dc",2.6,0,0));scene.add(new THREE.AmbientLight("#334466",.35));
-      const s=starMesh(6,"#fff0d0",48,.5,64);scene.add(s);s.add(glowBB("#ffb347",70,1));obj("sun","太陽",s,60,"ここから見ると、明るい星の一つに見え始める。","—");
+      const s=starMesh(6,"#ffb52e",48,.5,64);scene.add(s);s.add(glowBB("#ffb347",70,1));obj("sun","太陽",s,60,"ここから見ると、明るい星の一つに見え始める。","—");
       const P=[["jupiter","木星",52,7,T.bands("jupiter",["#d8b48a","#c08a5a","#efe0c8","#a8724a","#e6caa2"]),"太陽系最大の惑星。地球の11倍の直径。大赤斑は地球より大きな嵐。",11.9],
         ["saturn","土星",95,6,T.bands("saturn",["#e8d6a8","#d4bd8a","#f2e6c4"]),"美しい環を持つ。環の多くは氷のかけら。",29.5],
         ["uranus","天王星",192,4,T.bands("uranus",["#9fe0e6","#8cd2dc"]),"横倒しで自転する氷の惑星。",84],["neptune","海王星",301,4,T.bands("neptune",["#3f6fe0","#5a86ee"]),"太陽系で最も強い風が吹く。",165]];
@@ -740,7 +738,7 @@ __SPACEBR__
     setTimeout(()=>{if(tok!==go.tok)return;
       LV=i;seed=11+i*97;objs=[];anims=[];focus=null;
       if(scene)scene.traverse(o=>{o.geometry&&o.geometry.dispose();});
-      scene=new THREE.Scene();scene.background=C(ALL[i].bg||"#02030a");starfield=stars();scene.add(starfield);starfield.visible=!ALL[i].nostars;
+      scene=new THREE.Scene();scene.background=C(ALL[i].bg||"#2a2270");starfield=stars();scene.add(starfield);starfield.visible=!ALL[i].nostars;
       const L=ALL[i];L.build();hidN=0;
       if(typeof window.KYEAR==="number"&&window.SPZ_DISC){const Y=window.KYEAR,D=window.SPZ_DISC,A=window.SPZ_ART;objs=objs.filter(o=>{const d=D[o.id]??-1e12;const hide=Y< -300000?A.has(o.id):d>Y;if(hide){o.node.visible=false;hidN++;}return !hide;});}cam.min=L.min;cam.max=L.max;cam.goalT.set(...(L.center||[0,0,0]));cam.target.set(...(L.center||[0,0,0]));cam.goal=L.dist;
       cam.dist=dir==="in"?L.dist*3:dir==="out"?L.dist*.25:L.dist;cam.auto=true;cam.ph=L.ph!=null?L.ph:1.1;if(L.th!=null){cam.th=L.th;cam.auto=false;}

@@ -1,6 +1,6 @@
-/* ---------- 出来事を「人の目線」で描く小さな3Dジオラマ ---------- */
+/* ---------- 出来事を「人の目線」で描く2Dの挿絵（flat2d.js で平らに描く） ---------- */
 window.EV3D=(function(){
-  if(typeof THREE==="undefined")return null;
+  const THREE=window.THREE_M;if(!THREE||!window.FLAT)return null;
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c);
   const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true,...o});
   const E=(c,i=1)=>new THREE.MeshBasicMaterial({color:c,transparent:i<1,opacity:i});
@@ -43,8 +43,8 @@ window.EV3D=(function(){
   const cyl=(a,b,h,c,x,y,z,s=10)=>add(new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,s),typeof c==="string"?M(c):c),x,y+h/2,z);
   const cone=(r,h,c,x,y,z,s=10)=>add(new THREE.Mesh(new THREE.ConeGeometry(r,h,s),typeof c==="string"?M(c):c),x,y+h/2,z);
   const sph=(r,c,x,y,z)=>add(new THREE.Mesh(new THREE.SphereGeometry(r,16,10),typeof c==="string"?M(c):c),x,y,z);
-  let TOD="day",WX="clear";const TODC={dawn:["#e89a7a",.45],day:[null,0],dusk:["#d0603a",.5],night:["#050a1a",.82]};
-  function sky(top,bot,stars){if(TODC[TOD][0]){top=C(top).lerp(C(TOD==="night"?"#02040c":TODC[TOD][0]),TODC[TOD][1]).getStyle();bot=C(bot).lerp(C(TODC[TOD][0]),TODC[TOD][1]).getStyle();if(TOD==="night")stars=1;}
+  let TOD="day",WX="clear";const TODC={dawn:["#e89a7a",.45],day:[null,0],dusk:["#d0603a",.5],night:["#2b3270",.78]};
+  function sky(top,bot,stars){if(TODC[TOD][0]){top=C(top).lerp(C(TOD==="night"?"#1a1c4c":TODC[TOD][0]),TODC[TOD][1]).getStyle();bot=C(bot).lerp(C(TODC[TOD][0]),TODC[TOD][1]).getStyle();if(TOD==="night")stars=1;}
     if(WX!=="clear"){top=C(top).lerp(C(WX==="snow"?"#c9d3dd":"#5d6670"),.55).getStyle();bot=C(bot).lerp(C(WX==="snow"?"#e6ebf0":"#7a838c"),.55).getStyle();}const m=new THREE.Mesh(new THREE.SphereGeometry(200,24,12),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{a:{value:C(top)},b:{value:C(bot)}},vertexShader:"varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"uniform vec3 a;uniform vec3 b;varying vec3 p;void main(){gl_FragColor=vec4(mix(b,a,clamp(p.y*1.5+.1,0.,1.)),1.);}"}));S.add(m);
     if(stars){const p=[];for(let i=0;i<1500;i++){const a=R()*6.28,u=R()*1.2-.2;p.push(Math.cos(a)*Math.sqrt(1-u*u)*190,u*190,Math.sin(a)*Math.sqrt(1-u*u)*190);}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));S.add(new THREE.Points(g,new THREE.PointsMaterial({color:"#fff",size:1.3,sizeAttenuation:false})));}}
   function ground(c,r=60){const g=new THREE.Mesh(new THREE.CircleGeometry(r,48),M(c,{roughness:1}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;root.add(g);return g;}
@@ -53,7 +53,7 @@ window.EV3D=(function(){
   function light(c="#fff",i=1,pos=[20,30,10],amb=.5){if(TOD==="night"){i*=.25;amb*=.45;c="#9fb4ff";}else if(TOD!=="day"){c=TOD==="dusk"?"#ffb07a":"#ffd0b0";pos=[pos[0],6,pos[2]];}if(WX!=="clear")i*=.6;S.add(new THREE.HemisphereLight("#ffffff","#444455",amb));const d=new THREE.DirectionalLight(c,i);d.position.set(...pos);S.add(d);}
   function sunDisc(c,pos,r=8){const s=new THREE.Mesh(new THREE.SphereGeometry(r,20,12),E(c));s.position.set(...pos);S.add(s);return s;}
   function person(c,x,z,ry=0,s=1){if(Math.hypot(x,z-4)<3.2){z=Math.min(z,.6);if(Math.abs(x)<1.2)x+=x<0?-1.5:1.5;}const g=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.17*s,.22*s,.9*s,8),M(c));b.position.y=.75*s;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.16*s,10,8),M("#d9a77a"));h.position.y=1.38*s;g.add(h);
-    [-1,1].forEach(k=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.06*s,.06*s,.5*s,6),M("#3a3030"));l.position.set(0,.25*s,k*.09*s);g.add(l);});g.position.set(x,0,z);g.rotation.y=ry;root.add(g);return g;}
+    [-1,1].forEach(k=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.06*s,.06*s,.5*s,6),M("#3a3030"));l.position.set(k*.1*s,.25*s,0);g.add(l);});g.position.set(x,0,z);g.rotation.y=ry;root.add(g);return g;}
   function crowd(n,cx,cz,r,cols,walk=.3,face){for(let i=0;i<n;i++){const a=R()*6.28,d=Math.sqrt(R())*r;const p=person(cols[i%cols.length],cx+Math.cos(a)*d,cz+Math.sin(a)*d,face!=null?face:R()*6.28);const o=R()*6;if(walk)anims.push(t=>{p.position.y=Math.abs(Math.sin(t*4+o))*.05;p.rotation.y+=Math.sin(t+o)*.002;});}}
   function tree(x,z,kind="broad",s=1){if(kind==="palm"||kind==="fern"){cyl(.12*s,.18*s,(kind==="fern"?1.2:3)*s,"#6b4a2b",x,0,z,6);for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(2*s,.06,.4*s),M(kind==="fern"?"#3f7a2a":"#3f8a3a"));l.position.set(x+Math.cos(i)*s*.8,(kind==="fern"?1.2:3)*s,z+Math.sin(i)*s*.8);l.rotation.y=-i;l.rotation.z=-.4;root.add(l);}return;}
     if(kind==="conifer"){cyl(.15*s,.2*s,1.2*s,"#5a3a2a",x,0,z,6);cone(1.2*s,3.5*s,"#2f5d3a",x,1*s,z,7);return;}
@@ -84,14 +84,14 @@ window.EV3D=(function(){
   function particles(n,cols,spread,size=.15,motion){const p=[],c=[];for(let i=0;i<n;i++){p.push((R()-.5)*spread,(R()-.2)*spread*.6,-(R())*spread);const cc=C(cols[i%cols.length]);c.push(cc.r,cc.g,cc.b);}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setAttribute("color",new THREE.Float32BufferAttribute(c,3));
     const pt=new THREE.Points(g,new THREE.PointsMaterial({size,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));S.add(pt);if(motion)anims.push(t=>motion(pt,t));return pt;}
   function glow(c,s,pos){const cv=document.createElement("canvas");cv.width=cv.height=128;const g=cv.getContext("2d");const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,c);r.addColorStop(.3,c);r.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=r;g.fillRect(0,0,128,128);
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(s,s,1);sp.position.set(...pos);S.add(sp);return sp;}
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(s,s,1);sp.position.set(...pos);sp.userData.c=c;S.add(sp);return sp;}
   function glowSun(){const s=new THREE.Mesh(new THREE.SphereGeometry(10,24,16),E("#fff2c0"));s.position.set(0,40,-140);S.add(s);}
   // ---- 場面 ----
   // 出来事ごとのちがい：看板・天気・小道具
-  function sign(title,yr){const c=document.createElement("canvas");c.width=512;c.height=128;const g=c.getContext("2d");g.fillStyle="#0a0f1fdd";g.fillRect(0,0,512,128);g.strokeStyle="#f4b942";g.lineWidth=6;g.strokeRect(3,3,506,122);
-    g.fillStyle="#f4b942";g.font="bold 26px sans-serif";g.fillText(yr,18,40);g.fillStyle="#fff";g.font="bold 38px sans-serif";let t=title;while(g.measureText(t).width>480&&t.length>2)t=t.slice(0,-1);g.fillText(t===title?t:t+"…",18,96);
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide,transparent:true}));m.position.set(-3.2,3.2,-4);m.rotation.y=.35;root.add(m);
-    [-1,1].forEach(k=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.8,6),M("#5a4a3a"));p.position.set(-3.2+k*1.6*Math.cos(.35),1.4,-4+k*-1.6*Math.sin(.35));root.add(p);});}
+  function sign(title,yr){const c=document.createElement("canvas");c.width=512;c.height=128;const g=c.getContext("2d");g.fillStyle="#fffdf6";g.fillRect(0,0,512,128);g.strokeStyle="#1b2130";g.lineWidth=6;g.strokeRect(3,3,506,122);
+    g.fillStyle="#b9301c";g.font="bold 26px sans-serif";g.fillText(yr,18,40);g.fillStyle="#1b2130";g.font="bold 38px sans-serif";let t=title;while(g.measureText(t).width>480&&t.length>2)t=t.slice(0,-1);g.fillText(t===title?t:t+"…",18,96);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide,transparent:true}));m.position.set(-3.2,3.2,-4);root.add(m);
+    [-1,1].forEach(k=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.8,6),M("#5a4a3a"));p.position.set(-3.2+k*1.6,1.4,-4.05);root.add(p);});}
   function weather(){if(WX==="rain"){const p=[];for(let i=0;i<1500;i++)p.push((R()-.5)*40,R()*20,-R()*30+5);const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));const o=new THREE.Points(g,new THREE.PointsMaterial({color:"#aac8ee",size:.06}));S.add(o);anims.push(t=>{o.position.y=-((t*14)%20);});}
     if(WX==="snow"){const p=[];for(let i=0;i<1200;i++)p.push((R()-.5)*40,R()*20,-R()*30+5);const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));const o=new THREE.Points(g,new THREE.PointsMaterial({color:"#fff",size:.12}));S.add(o);anims.push(t=>{o.position.y=-((t*1.5)%20);o.position.x=Math.sin(t*.3);});}
     if(WX==="fog")S.fog=new THREE.Fog("#c8ccd4",6,40);
@@ -134,14 +134,14 @@ window.EV3D=(function(){
    [/探検|南極|北極|極点/,()=>{flag(0,-6,"#c0392b",3);person("#e8691e",-1,-5,0);person("#2e86de",1,-5,0);}],
   ];
   const SCN={
-    space(k){sky("#02030a","#05070f",1);light("#fff",.6,[10,10,10],.3);
+    space(k){sky("#1c1950","#3a2f8a",1);light("#fff",.6,[10,10,10],.3);
       if(k==="bigbang"){const g=glow("#fff6d8",60,[0,8,-60]);particles(3000,["#ffd090","#ff9a50","#fff2c0"],120,.4,(p,t)=>{p.scale.setScalar(1+((t*.2)%1)*1.5);p.material.opacity=1-((t*.2)%1)*.6;});anims.push(t=>g.scale.setScalar(50+((t*.2)%1)*60));return "人の目線（もしその場にいたら）：あらゆる方向がまぶしい光と熱に満ちている。";}
       if(k==="cmb"){sky("#ff7a3a","#c0401a",0);particles(2000,["#ffb070","#ff8040"],100,.3);return "空全体がオレンジ色に光り、それがだんだん暗くなっていく。";}
       if(k==="particles"){particles(2500,["#ff4a4a","#4aff6a","#4a7aff","#f4d06a"],60,.35,(p,t)=>{p.rotation.y=t*.1;});return "素粒子が飛び交う、超高温のスープ。";}
       if(k==="stars"||k==="galaxies"||k==="milky"){for(let i=0;i<5;i++)glow(i%2?"#9fc8ff":"#ffe2b0",8+R()*12,[(R()-.5)*120,R()*40,-40-R()*80]);const p=[];for(let i=0;i<4000;i++){const r=Math.pow(R(),.7)*60,a=r*.18+(i%2)*Math.PI+(R()-.5)*.4;p.push(Math.cos(a)*r,(R()-.5)*3,Math.sin(a)*r);}
         const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));const gx=new THREE.Points(g,new THREE.PointsMaterial({color:"#cfe0ff",size:.5,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));gx.position.set(0,30,-120);gx.rotation.x=1.1;S.add(gx);anims.push(t=>gx.rotation.z=t*.03);return "暗い空に、生まれたばかりの青い星と銀河がかすかに光る。";}
       if(k==="sun"||k==="disk"){glow("#ffcf6a",40,[0,6,-70]);const p=[];for(let i=0;i<4000;i++){const r=10+R()*70,a=R()*6.28;p.push(Math.cos(a)*r,(R()-.5)*1.5,Math.sin(a)*r-70);}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));const d=new THREE.Points(g,new THREE.PointsMaterial({color:"#d8a070",size:.4}));d.position.y=4;S.add(d);return "若い太陽のまわりを、ちりとガスの円盤が回っている。";}
-      if(k==="dark"){glow("#ff6a4a",4,[-30,10,-80]);const bh=new THREE.Mesh(new THREE.SphereGeometry(8,24,16),E("#000"));bh.position.set(10,12,-70);S.add(bh);const rg=new THREE.Mesh(new THREE.TorusGeometry(13,1.5,8,64),E("#ffb070",.8));rg.position.copy(bh.position);rg.rotation.x=1.3;S.add(rg);anims.push(t=>rg.rotation.z=t*.3);return "星は燃え尽き、残るのは冷えた天体とブラックホールだけ。";}
+      if(k==="dark"){glow("#ff6a4a",4,[-30,10,-80]);const bh=new THREE.Mesh(new THREE.SphereGeometry(8,24,16),E("#0d0a2a"));bh.position.set(10,12,-70);S.add(bh);const rg=new THREE.Mesh(new THREE.TorusGeometry(13,1.5,8,64),E("#ffb070",.8));rg.position.copy(bh.position);rg.rotation.x=1.3;S.add(rg);anims.push(t=>rg.rotation.z=t*.3);return "星は燃え尽き、残るのは冷えた天体とブラックホールだけ。";}
       if(k==="rip"){particles(2500,["#ff8a6a","#ffd0a0"],120,.35,(p,t)=>p.scale.set(1+t*.05,1,1+t*.05));return "銀河も星も、空間の膨張に引き裂かれていく。";}
       if(k==="crunch"){glow("#fff2c0",30,[0,8,-60]);particles(2500,["#ffd090","#ff6a3a"],120,.35,(p,t)=>{const k2=1-((t*.1)%1)*.8;p.scale.setScalar(k2);});return "空のすべての銀河が近づいてきて、空が明るく熱くなっていく。";}
       if(k==="vacuum"){const b=new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.MeshBasicMaterial({color:"#c99cf2",transparent:true,opacity:.35,side:THREE.DoubleSide}));b.position.set(0,5,-60);S.add(b);anims.push(t=>b.scale.setScalar(1+((t*.3)%1)*4));return "光の速さで広がる「新しい真空」の泡。見えた瞬間にはもう届いている。";}
@@ -193,7 +193,7 @@ window.EV3D=(function(){
       else{const g=new THREE.Mesh(new THREE.TorusGeometry(1.4,.25,6,12),M("#8a6a3a"));g.position.set(0,2.2,-7);root.add(g);anims.push(t=>g.rotation.z=t);box(3,1,1.5,"#6a4a2a",0,0,-7);fire(-3,-7,.7);if(e.era>=4){cyl(.4,.5,8,"#5a3a2a",4,0,-9,8);smoke(4,8,-9,"#666",8);}crowd(6,0,-4,2.5,["#8a6a4a","#4a4a5a"]);}return "";},
     launch(e){sky(e.era>=6?"#0a1030":"#7ab8e8","#e0ecf8");light();ground("#8a8a7a");box(1,14,1,"#c0392b",3,0,-16);const r=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,10,12),M("#f2f2f2"));b.position.y=5;r.add(b);const n=new THREE.Mesh(new THREE.ConeGeometry(.8,2,12),M("#d0d4dc"));n.position.y=11;r.add(n);
       const f=new THREE.Mesh(new THREE.ConeGeometry(1,4,10),E("#ffb347",.9));f.rotation.x=Math.PI;f.position.y=-1.5;r.add(f);r.position.set(0,0,-16);root.add(r);anims.push(t=>{const c=t%16;r.position.y=c<6?0:(c-6)*(c-6)*.8;f.visible=c>4;f.scale.y=1+Math.sin(t*30)*.2;});smoke(0,0,-16,"#ddd",8);crowd(20,0,4,5,["#3a6ab0","#ecf0f1","#c0392b","#f1c40f"],.1,Math.PI);return "";},
-    moon(){sky("#000000","#020204",1);light("#ffffff",1.4,[30,20,10],.15);ground("#8a8a86");for(let i=0;i<20;i++){const c=new THREE.Mesh(new THREE.TorusGeometry(1+R()*2,.25,6,20),M("#7a7a76"));c.rotation.x=Math.PI/2;c.position.set((R()-.5)*40,0,-R()*30);root.add(c);}
+    moon(){sky("#14123a","#2a2270",1);light("#ffffff",1.4,[30,20,10],.15);ground("#8a8a86");for(let i=0;i<20;i++){const c=new THREE.Mesh(new THREE.CircleGeometry(1+R()*2,20),M(i%2?"#77776f":"#9a9a94"));c.rotation.x=-Math.PI/2;c.position.set((R()-.5)*40,0,-R()*30);root.add(c);}
       bigBody("#3d7fd0",[20,30,-120],8);const lm=box(2,1.6,2,"#d8b04a",-3,0,-8);for(let k=0;k<4;k++){const l=cyl(.06,.06,1.4,"#ccc",-3+(k%2?1:-1)*1.2,0,-8+(k<2?1:-1)*1.2,4);l.rotation.z=(k%2?1:-1)*.4;}
       const a=person("#f2f2f2",0,-6,0,1);flag(1.5,-7,"#ffffff",2.5);return "月面。重力は地球の6分の1。黒い空に地球が浮かぶ。";},
     nuke(e){sky("#c08a6a","#ffd0a0");light("#ffd0a0",1.2);ground("#6a6050");town(4,10);const st=cyl(2,3,20,M("#c8b8a0",{emissive:"#5a3a20"}),0,0,-60);const cap=sph(12,M("#d8c8b0",{emissive:"#8a4a20"}),0,26,-60);cap.scale.y=.6;glow("#ffd090",40,[0,10,-60]);anims.push(t=>{cap.scale.x=cap.scale.z=1+Math.sin(t*.5)*.05;});return "遠くに立ちのぼるきのこ雲。";},
@@ -203,49 +203,53 @@ window.EV3D=(function(){
     volcano(e){SCN.town(e);cone(16,20,"#4a3a30",0,0,-60,8);smoke(0,20,-60,"#555",10);glow("#ff5a1a",14,[0,20,-60]);return "";},
     train(e){sky("#9ab8d8","#e8ecf0");light();ground("#7a8a5a");for(let i=-30;i<30;i+=1.5)box(.3,.1,3,"#5a4a3a",i,0,-8);box(60,.12,.12,"#888",0,.1,-9);box(60,.12,.12,"#888",0,.1,-7);
       const tr=new THREE.Group();const c=new THREE.Mesh(new THREE.BoxGeometry(5,2.2,2.4),M(e.era>=5?"#f2f2f2":"#2a2a2a"));c.position.y=1.4;tr.add(c);if(e.era<5){const ch=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,1.4,8),M("#2a2a2a"));ch.position.set(1.8,3,0);tr.add(ch);}for(let k=1;k<4;k++){const w=new THREE.Mesh(new THREE.BoxGeometry(5,2,2.3),M(e.era>=5?"#2e86de":"#7a3a2a"));w.position.set(-k*5.4,1.3,0);tr.add(w);}
-      tr.position.z=-8;root.add(tr);anims.push(t=>tr.position.x=((t*4)%70)-30);if(e.era<5)smoke(0,3,-8,"#999",6);town(e.era,8);return "";},
+      tr.position.z=-8;root.add(tr);anims.push(t=>tr.position.x=((t*4+24)%70)-30);if(e.era<5)smoke(0,3,-8,"#999",6);town(e.era,8);return "";},
     plane(e){SCN.town(e);const pl=new THREE.Group();pl.add(new THREE.Mesh(new THREE.BoxGeometry(5,.6,.6),M("#e8e8e8")),new THREE.Mesh(new THREE.BoxGeometry(1,.1,7),M("#e8e8e8")));S.add(pl);anims.push(t=>pl.position.set(Math.sin(t*.2)*30,10+Math.sin(t)*.5,-20));return "";},
-    lab(e){sky("#0a1020","#1a2440");light("#9fd8ff",.6,[0,20,10],.5);ground("#2a3040");for(let i=0;i<10;i++){box(1.2,2.4,1,"#1a2030",-6+i*1.3,0,-8);for(let k=0;k<6;k++){const l=box(.08,.08,.02,E(R()<.5?"#7ee0ff":"#8fd16a"),-6.3+i*1.3+R()*.6,.4+k*.35,-7.49);anims.push(t=>l.visible=Math.sin(t*5+k+i)>-.3);}}crowd(5,0,-3,2,["#ecf0f1","#3a6ab0"],.1,Math.PI);return "";},
+    lab(e){sky("#24305c","#46598f");light("#9fd8ff",.6,[0,20,10],.5);ground("#2a3040");for(let i=0;i<10;i++){box(1.2,2.4,1,"#1a2030",-6+i*1.3,0,-8);for(let k=0;k<6;k++){const l=box(.08,.08,.02,E(R()<.5?"#7ee0ff":"#8fd16a"),-6.3+i*1.3+R()*.6,.4+k*.35,-7.49);anims.push(t=>l.visible=Math.sin(t*5+k+i)>-.3);}}crowd(5,0,-3,2,["#ecf0f1","#3a6ab0"],.1,Math.PI);return "";},
     future(e){const t=e.t||"";const sp=/ダイソン|スウォーム|恒星リフティング|マトリョーシカ|Type II/.test(t),bh=/ブラックホール|ペンローズ/.test(t),col=/植民|恒星系|多様化|銀河の反対|恒星間|過半数|Type III|文明圏/.test(t),an=/アンドロメダ/.test(t),hab=/居住地|木星系|円筒|人口1兆|ケレス|採掘/.test(t);
-      if(hab){sky("#1a1030","#3a5a8a");light("#fff",.8);const c=new THREE.Mesh(new THREE.CylinderGeometry(30,30,120,48,1,true),new THREE.MeshStandardMaterial({color:"#5f8a46",side:THREE.BackSide,flatShading:true}));c.rotation.z=Math.PI/2;c.position.y=29;root.add(c);
-        for(let i=0;i<40;i++){const a=R()*6.28,x=(R()-.5)*100;const b=new THREE.Mesh(new THREE.BoxGeometry(2,3+R()*4,2),M("#e6ecf2",{emissive:"#334",emissiveIntensity:.3}));b.position.set(x,29-Math.cos(a)*27.5,Math.sin(a)*27.5);b.lookAt(x,29,0);root.add(b);}
-        const sun=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,120,8),E("#fff2c0"));sun.rotation.z=Math.PI/2;sun.position.y=29;root.add(sun);crowd(8,0,-4,3,["#ecf0f1","#7ee0ff","#f4b942"],.3);return "回転する円筒形の居住地の中。足もとの地面は、見上げると頭上までぐるりと続いている。";}
-      sky("#02030a","#0a1030",1);light("#cfe0ff",.6,[20,30,10],.4);
+      if(hab){sky("#1a1030","#3a5a8a");light("#fff",.8);const TW=[...Array(44)].map(()=>[R()*6.283,R(),.5+R()]);S.userData.back=(g,W,H,t)=>{// 筒の内側：正面の端の円へ向かって細くなる
+          const x=W/2,y=H*.4,q=H*.13,F=H*1.05,D=(k,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,q+(F-q)*k*k,0,7);g.fill();};g.fillStyle="#4d8a45";g.fillRect(0,0,W,H);
+          [1,.86,.72,.58,.44,.3].forEach((k,i)=>D(k,["#5c9c50","#68a859","#78b466","#8ac077","#9fcb8c","#b7d6a6"][i]));
+          for(let i=0;i<3;i++){const a=i*2.094+Math.PI/2+1.047+t*.03;g.fillStyle="rgba(125,200,235,.75)";g.beginPath();g.moveTo(x+Math.cos(a-.2)*q,y+Math.sin(a-.2)*q);g.lineTo(x+Math.cos(a-.2)*W,y+Math.sin(a-.2)*W);g.lineTo(x+Math.cos(a+.2)*W,y+Math.sin(a+.2)*W);g.lineTo(x+Math.cos(a+.2)*q,y+Math.sin(a+.2)*q);g.fill();}
+          TW.slice().sort((a,b)=>a[1]-b[1]).forEach(([a0,k,h])=>{const a=a0+t*.03,d=q+(F-q)*(k*.9+.1)**2,z=H*(.012+k*k*.09)*h;if(Math.abs(((a-Math.PI/2)%6.283+9.425)%6.283-3.1416)<.5&&k>.5)return;g.save();g.translate(x+Math.cos(a)*d,y+Math.sin(a)*d);g.rotate(a+Math.PI/2);g.fillStyle="#f2f5f8";g.fillRect(-z*.4,0,z*.8,z*2);g.fillStyle="#b9c4d0";g.fillRect(0,0,z*.4,z*2);g.restore();});
+          D(0,"#fff6da");g.fillStyle="#ffdf8a";g.beginPath();g.arc(x,y,q*.62,0,7);g.fill();};
+        crowd(8,0,-4,3,["#ecf0f1","#7ee0ff","#f4b942"],.3);return "回転する円筒形の居住地の中。足もとの地面は、見上げると頭上までぐるりと続いている。";}
+      sky("#1c1950","#4b3a8f",1);light("#cfe0ff",.6,[20,30,10],.4);
       if(col){ground("#6a4a7a");for(let i=0;i<20;i++)cone(.4+R(),2+R()*3,"#4a8aa8",(R()-.5)*40,0,-6-R()*30,6);sunDisc("#ffb070",[40,30,-150],10);sunDisc("#cfe0ff",[-50,45,-160],5);
         for(let i=0;i<6;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(2+R()*2,16,10,0,6.28,0,Math.PI/2),new THREE.MeshStandardMaterial({color:"#bfe6ff",transparent:true,opacity:.4}));d.position.set((R()-.5)*30,0,-10-R()*20);root.add(d);}crowd(6,0,-4,3,["#7ee0ff","#c99cf2","#9fd86a"],.3);return "太陽系から遠く離れた恒星系の惑星。空に2つの太陽。";}
-      if(bh){ground("#2a2a3a");const b=new THREE.Mesh(new THREE.SphereGeometry(12,32,16),E("#000"));b.position.set(0,30,-100);S.add(b);const r=new THREE.Mesh(new THREE.TorusGeometry(22,4,8,64),E("#ffb070",.9));r.position.copy(b.position);r.rotation.x=1.3;S.add(r);anims.push(tt=>r.rotation.z=tt*.3);
+      if(bh){ground("#2a2a3a");const b=new THREE.Mesh(new THREE.SphereGeometry(12,32,16),E("#0d0a2a"));b.position.set(0,30,-100);S.add(b);const r=new THREE.Mesh(new THREE.TorusGeometry(22,4,8,64),E("#ffb070",.9));r.position.copy(b.position);r.rotation.x=1.3;S.add(r);anims.push(tt=>r.rotation.z=tt*.3);
         for(let i=0;i<8;i++){const st=box(1.2,6+R()*10,1.2,M("#8a9ab0",{metalness:.6}),(R()-.5)*30,0,-15-R()*15);}return "銀河の中心。巨大なブラックホールのまわりを光る円盤が回る。";}
       if(an){ground("#3a3a4a");const p=[];for(let i=0;i<6000;i++){const r=Math.pow(R(),.6)*60,a=r*.15+(i%2)*Math.PI+(R()-.5)*.5;p.push(Math.cos(a)*r,(R()-.5)*2,Math.sin(a)*r);}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));const gx=new THREE.Points(g,new THREE.PointsMaterial({color:"#ffe2c0",size:.6}));gx.position.set(0,50,-150);gx.rotation.x=1.2;S.add(gx);
         const rk=cyl(.8,.8,8,"#e6ecf2",0,0,-12);return "夜空いっぱいに広がるアンドロメダ銀河。そこへ向かう探査機の発射台。";}
       if(sp){ground("#4a4a5a");glowSun();const arc=[];for(let i=0;i<1500;i++){const a=R()*6.28,b=(R()-.5)*1.4;arc.push(Math.cos(a)*Math.cos(b)*40,Math.sin(b)*40+40,Math.sin(a)*Math.cos(b)*40-140);}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(arc,3));S.add(new THREE.Points(g,new THREE.PointsMaterial({color:"#f4b942",size:.5})));
         return "空に太陽を取り囲む無数の発電衛星（ダイソン・スウォーム）が光の帯になって見える。";}
       ground("#3a4050");for(let i=0;i<14;i++){const h=8+R()*30;box(2+R()*2,h,2+R()*2,M("#dfe8f2",{metalness:.4,emissive:"#223355",emissiveIntensity:.4}),(R()-.5)*50,0,-15-R()*30);}const rg=new THREE.Mesh(new THREE.TorusGeometry(80,.6,8,120),E("#7ee0ff",.7));rg.position.set(0,40,-60);rg.rotation.x=1.3;S.add(rg);crowd(8,0,-4,4,["#ecf0f1","#7ee0ff"],.3);return "未来の都市。空には軌道リングが光る。";},
-    stadium(e){sky("#7ab8e8","#e8f0f8");light();ground("#5f8a46");const st=new THREE.Mesh(new THREE.CylinderGeometry(22,20,8,40,1,true,0,Math.PI*1.4),M("#b9b3a6",{side:THREE.DoubleSide}));st.position.set(0,4,-10);root.add(st);crowd(40,0,-10,14,["#c0392b","#2e86de","#f1c40f","#27ae60","#ecf0f1"],.3);flag(0,-24,"#ffffff",8);return "";},
+    stadium(e){sky("#7ab8e8","#e8f0f8");light();ground("#5f8a46");const F2=["#c0392b","#2e86de","#f1c40f","#27ae60","#fff"],SP=[...Array(420)].map(()=>[R(),R(),Math.floor(R()*5),R()*6]);S.userData.back=(g,W,H,t)=>{const x=W/2,y=H*.66;["#8f98a6","#a9b1bd","#c3c9d2"].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,W*(.78-i*.07),H*(.44-i*.09),0,Math.PI,0);g.fill();});
+        SP.forEach(([u,v,c,o])=>{const a=Math.PI*(1+u),k=.62+v*.34;g.fillStyle=F2[c];g.beginPath();g.arc(x+Math.cos(a)*W*.78*(.82+v*.17),y+Math.sin(a)*H*.44*k-Math.max(0,Math.sin(t*3+o+u*9))*H*.012,H*.009,0,7);g.fill();});g.fillStyle="#6aa552";g.beginPath();g.ellipse(x,y,W*.63,H*.24,0,Math.PI,0);g.fill();};crowd(40,0,-10,14,["#c0392b","#2e86de","#f1c40f","#27ae60","#ecf0f1"],.3);flag(0,-24,"#ffffff",8);return "";},
   };
-  // ---- 表示器（1つのWebGLを使い回す） ----
-  let renderer=null,cam,cur=null,run=false,t0=0,host=null,ang=0;
+  // ---- 表示器 ----
+  let cam,cur=null,run=false,t0=0,host=null,ang=0;
   function build(scene,spec){S=scene;root=new THREE.Group();S.add(root);anims=[];seed=7+[...(spec.title||"x")].reduce((a,c)=>a+c.charCodeAt(0),0)%997;
     const k=classify(spec);const hist=k.era!=null;
-    TOD=hist?["day","day","dusk","night","dawn","day"][Math.floor(R()*6)]:"day";WX=hist?(R()<.12?"rain":R()<.06?"snow":R()<.05?"fog":"clear"):"clear";
+    TOD=hist&&k.era!==6&&k.s!=="moon"?["day","day","dusk","night","dawn","day"][Math.floor(R()*6)]:"day";WX=hist&&k.era!==6&&k.s!=="moon"?(R()<.12?"rain":R()<.06?"snow":R()<.05?"fog":"clear"):"clear";
     let note="";try{note=(SCN[k.s]||SCN.town)(k.s in SCN&&["town","assembly","market","temple","battle","voyage","workshop","launch","nuke","pyramid","wall","plague","volcano","train","plane","lab","stadium","future"].includes(k.s)?{era:k.era??5,region:spec.region,flags:k.flags,t:spec.title}:k.k)||"";}catch(e){console.error(e);}
     if(hist){try{const txt=(spec.title||"")+" "+(spec.desc||"");PROPS.forEach(([re,f])=>{if(re.test(txt))f();});weather();
         const ys=spec.y<0?"紀元前"+(-Math.round(spec.y)).toLocaleString()+"年":Math.floor(spec.y)+"年";sign(spec.title||"",ys);}catch(e){console.error(e);}}
-    else if(spec.title){try{const ys=spec.y< -1e8?(-spec.y/1e8).toFixed(1)+"億年前":spec.y< -1e4?Math.round(-spec.y/1e4).toLocaleString()+"万年前":"";sign(spec.title,ys);}catch(e){}}
+    else if(spec.title&&k.s!=="space"){try{const ys=spec.y< -1e8?(-spec.y/1e8).toFixed(1)+"億年前":spec.y< -1e4?Math.round(-spec.y/1e4).toLocaleString()+"万年前":"";sign(spec.title,ys);}catch(e){}}
     if(!note&&k.era!=null)note=["先史の暮らし","古代","中世","近世","近代","現代","未来（想定）"][k.era]+"の人々の目線で描いた想像図。";
     return {anims,note:note+(hist?({dawn:"（夜明け）",dusk:"（夕暮れ）",night:"（夜）",day:""}[TOD]+({rain:"雨",snow:"雪",fog:"霧",clear:""}[WX])):""),kind:k.s,space:k.s==="space",yaw:(R()-.5)*1.2};}
-  function mount(div,spec){if(!div)return;if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));cam=new THREE.PerspectiveCamera(60,1,.1,600);}
-    host=div;div.innerHTML="";div.appendChild(renderer.domElement);const sc=new THREE.Scene();const r=build(sc,spec);cur={sc,r};const cap=document.createElement("div");cap.className="ev3dcap";cap.textContent="👤 "+(r.note||"人の目線で見た想像図");div.appendChild(cap);
-    const w=div.clientWidth||320,h=div.clientHeight||200;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();t0=performance.now();ang=0;
-    let dr=null;renderer.domElement.onpointerdown=e=>{dr=[e.clientX,e.clientY];};renderer.domElement.onpointermove=e=>{if(dr!=null){ang-=(e.clientX-dr[0])*.006;pitch=Math.max(-.6,Math.min(.9,pitch+(e.clientY-dr[1])*.004));dr=[e.clientX,e.clientY];held=true;}};renderer.domElement.onpointerup=()=>dr=null;
-    renderer.domElement.onwheel=e=>{e.preventDefault();fov=Math.max(25,Math.min(80,fov*(e.deltaY>0?1.08:.92)));held=true;};pitch=0;fov=60;held=false;
-    const rb=document.createElement("button");rb.className="ev3dreset";rb.textContent="↺ 視点を戻す";rb.onclick=()=>{ang=0;pitch=0;fov=60;held=false;t0=performance.now();};div.appendChild(rb);
+  function mount(div,spec){if(!div)return;host=div;div.innerHTML="";const cv=document.createElement("canvas");cv.setAttribute("role","img");cv.setAttribute("aria-label",(spec.title||"出来事")+"の想像図");div.appendChild(cv);
+    const sc=new THREE.Scene(),r=build(sc,spec);cam=cam||new THREE.PerspectiveCamera(60,1,.1,600);cur={sc,r,cv,g:cv.getContext("2d")};const cap=document.createElement("div");cap.className="ev3dcap";cap.textContent=r.note||"人の目線で見た想像図";div.appendChild(cap);
+    t0=performance.now();ang=0;let dr=null;cv.onpointerdown=e=>{dr=e.clientX;};cv.onpointermove=e=>{if(dr!=null){ang=Math.max(-5,Math.min(5,ang-(e.clientX-dr)*.015));dr=e.clientX;}};cv.onpointerup=cv.onpointerleave=()=>dr=null;
     if(!run){run=true;requestAnimationFrame(loop);}}
-  let pitch=0,fov=60,held=false;
-  function loop(now){if(!cur||!host||!host.isConnected||host.offsetParent===null){run=false;return;}requestAnimationFrame(loop);const t=(now-t0)/1000;cur.r.anims.forEach(f=>f(t));
-    const a=ang+(cur.r.yaw||0)+(held?0:Math.sin(t*.12)*.5);if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix();}cam.position.set(0,1.6,4);cam.lookAt(Math.sin(a)*10,(cur.r.space?4:2.2)+pitch*10,4-Math.cos(a)*10);renderer.render(cur.sc,cam);}
+  // 視点は正面のまま、横へゆっくり動かす（手前と奥がずれて動く、紙芝居の見え方）
+  const still=matchMedia("(prefers-reduced-motion: reduce)");
+  function look(c,r,t,off){const x=(still.matches?0:Math.sin(t*.16)*1.3)+(off||0);c.position.set(x,1.6,4);c.lookAt(x,r.space?4:2.3,-6);}
+  let lt=0;function loop(now){if(!cur||!host||!host.isConnected||host.offsetParent===null){run=false;return;}requestAnimationFrame(loop);if(now-lt<40)return;lt=now;const t=(now-t0)/1000,{cv,g,sc,r}=cur,w=host.clientWidth||320,h=host.clientHeight||200,d=Math.min(2,devicePixelRatio||1);
+    if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}r.anims.forEach(f=>f(t));look(cam,r,t,ang);FLAT.paint(g,sc,cam,cv.width,cv.height,t);}
   const GEN=new Set(["town","market","workshop","temple","battle","voyage","assembly"]);
   function isSpecial(spec){const k=classify(spec);const txt=(spec.title||"")+" "+(spec.desc||"");
     if(k.era!=null)return !GEN.has(k.s)||PROPS.some(([re,,weak])=>!weak&&re.test(txt));
     if(k.s==="ocean"&&k.k==="life")return /生命|細菌|LUCA|シアノ|ストロマト|共通祖先/.test(txt);if(k.s==="space"&&k.k==="stars")return /星/.test(txt);return true;}
-  return {classify,build,mount,isSpecial};
+  return {classify,build,mount,isSpecial,look};
 })();

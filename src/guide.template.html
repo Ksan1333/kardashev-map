@@ -1335,14 +1335,14 @@ __UI3CSS__
 
   <!-- ② 年表 -->
   <section class="view" id="v-timeline">
-    <div class="view-head"><h2 id="tlhead">宇宙年表</h2><p class="lead">宇宙・地球史・世界史の3つの年表。出来事（点）を押すと、説明とその場面の3Dが出ます。</p>
+    <div class="view-head"><h2 id="tlhead">宇宙年表</h2><p class="lead">宇宙・地球史・世界史の3つの年表。出来事（点）を押すと、説明とその場面の絵が出ます。</p>
       <details class="vh-more" id="tlmore"><summary>見方と操作</summary><p>宇宙・地球史・世界史の3つの年表を切り替えられます。宇宙と地球史はGitHubのブランチのように、枝分かれ（分岐）と合流で表示。点線は仮説や予測です。ホイール（スマホは2本指のピンチ）でズーム、ドラッグで横に移動、線や点を押すと詳細。図の上のバーの −・＋・全体 でも拡大縮小できます。</p></details></div>
     <div class="ui-seg" id="tlswitch" role="group" aria-label="年表の切り替え"><button data-m="cosmos">宇宙<small>138億年＋未来</small></button><button data-m="earth">地球史<small>46億年＋未来</small></button><button data-m="hist">世界史<small>30万年</small></button></div>
-    <details class="thdock" id="thdock"><summary>🎬 3Dシアター（地球全体の映像で通し再生） <small>開くと再生プレーヤーが出ます。年表の点を押すと、その出来事の3Dが詳細パネルに出ます</small></summary>
+    <details class="thdock" id="thdock"><summary>歴史シアター（宇宙の誕生から未来まで通し再生） <small>開くと再生プレーヤーが出ます。年表の点を押すと、その出来事の挿絵が詳細パネルに出ます</small></summary>
 <div class="ui-stage" data-fs="1" data-wheel="#thstage">
-      <div class="ui-bar"><div class="ui-opts"><span class="ui-stat">ドラッグで視点を回せます</span></div><div class="ui-tools"><button type="button" data-wheel-dir="1" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-wheel-dir="-1" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" id="threset">視点を戻す</button></div></div>
+      <div class="ui-bar"><div class="ui-opts"><span class="ui-stat">ドラッグで見る向きを変えられます</span></div><div class="ui-tools"><button type="button" data-wheel-dir="1" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-wheel-dir="-1" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" id="threset">視点を戻す</button></div></div>
       <div class="thwrap ui-fig">
-      <div class="thstage" id="thstage" aria-label="歴史シアターの3D表示"></div>
+      <div class="thstage" id="thstage" aria-label="歴史シアターのアニメーション"></div>
       <div class="thphase" id="thphase"></div><div class="thpaleo" id="thpaleo"></div>
       <div class="thcap" id="thcap"></div><div class="thpiplab" id="thpiplab">👤 人の目線</div>
       <ol class="thlog" id="thlog" aria-label="直前の出来事"></ol>
@@ -1363,7 +1363,7 @@ __UI3CSS__
       <p class="note">横軸は区間ごとに縮尺を変えています（古い時代ほど縮めて表示）。✕は大量絶滅。大陸の系譜の古い部分（30億年以上前）は証拠が少なく、議論があります。</p></div>
     <div id="tlw-hist" class="tlpane" hidden>
       <div class="ui-seg" id="histsw" role="group" aria-label="世界史の表示"><button data-hv="branch">ブランチ（文明の系譜）</button><button data-hv="grid">表（地域×時代）</button></div>
-      <div id="hist-branch"><div class="bgrow"><div id="bg-hist" class="bghost"></div></div><p class="note">文明や国家が分かれ、合流していく流れを枝で表示。点は出来事（押すと3Dと説明）。横軸は時代ごとに縮尺を変えています。国家の系譜は代表的なものに絞った簡略図です。</p></div>
+      <div id="hist-branch"><div class="bgrow"><div id="bg-hist" class="bghost"></div></div><p class="note">文明や国家が分かれ、合流していく流れを枝で表示。点は出来事（押すと挿絵と説明）。横軸は時代ごとに縮尺を変えています。国家の系譜は代表的なものに絞った簡略図です。</p></div>
       <div id="hist-grid" hidden>
     <div class="panel">
       <div class="gauge-head" style="margin-bottom:10px"><b>人類史30万年を1日に縮めると</b><span>0:00に現生人類が登場、24:00が現在</span></div>
@@ -1527,12 +1527,14 @@ __UI3CSS__
 <nav class="tabbar" id="tabbar" aria-label="ページ"></nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>/* WebGL が使えない端末では three.js を使わないことにする（3D以外のページは動かす） */
+<script>window.THREE_M=window.THREE;/* WebGL が使えない端末では three.js を使わないことにする（3D以外のページは動かす） */
 (()=>{let ok=false;try{const c=document.createElement("canvas"),g=c.getContext("webgl2")||c.getContext("webgl");ok=!!g;const x=g&&g.getExtension("WEBGL_lose_context");if(x)x.loseContext();}catch(e){}if(!ok)window.THREE=undefined;})();</script>
 <script>
 window.KMODE="all";
 const EARTHPATH = __EARTHPATH__;
 __PALEO__
+__FLAT2D__
+__TOON__
 __SCENE3D__
 __SPACE3D__
 </script>

@@ -14,7 +14,7 @@ const S3D=(()=>{
   function ctex(key,w,h,draw,rep=[1,1]){if(!texC[key]){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;texC[key]=t;}const t=texC[key].clone();t.needsUpdate=true;t.repeat.set(...rep);return t;}
   const facade=(lit)=>(g,w,h)=>{g.fillStyle=lit?"#000":"#ffffff";g.fillRect(0,0,w,h);for(let y=6;y<h;y+=16)for(let x=4;x<w;x+=12){if(lit){g.fillStyle=Math.random()<.55?"#ffd58a":"#000";}else g.fillStyle="#3a4252";g.fillRect(x,y,7,9);}
     if(!lit){g.fillStyle="rgba(0,0,0,.08)";for(let y=0;y<h;y+=16)g.fillRect(0,y,w,2);}};
-  const groundTex=()=>ctex("ground",256,256,(g,w,h)=>{g.fillStyle="#fff";g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=200+Math.random()*55|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*5,2+Math.random()*5);}},[8,8]);
+  const groundTex=()=>ctex("ground",256,256,(g,w,h)=>{g.fillStyle="#fff";g.fillRect(0,0,w,h);g.fillStyle="#efefef";for(let i=0;i<9;i++){const x=Math.random()*w,y=Math.random()*h,a=14+Math.random()*26;[-w,0,w].forEach(p=>[-h,0,h].forEach(q=>{g.beginPath();g.ellipse(x+p,y+q,a,a*.45,0,0,7);g.fill();}));}},[3,3]);
   const stoneTex=()=>ctex("stone",128,128,(g,w,h)=>{g.fillStyle="#fff";g.fillRect(0,0,w,h);g.strokeStyle="rgba(0,0,0,.18)";for(let y=0;y<h;y+=8){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();for(let x=(y/8%2)*8;x<w;x+=16){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+8);g.stroke();}}},[6,6]);
   const winMat=()=>{const m=mat("#2a2f3a",{emissive:"#ffcf7a",emissiveIntensity:0});winMats.push(m);return m;};
 
@@ -55,7 +55,7 @@ const S3D=(()=>{
     const g=shape==="disk"?new THREE.CircleGeometry(w,48,0,Math.PI*2):new THREE.PlaneGeometry(w,d,Math.max(2,Math.round(w/1.5)),Math.max(2,Math.round(d/1.5)));
     const p=new THREE.Mesh(g,m);p.rotation.x=-Math.PI/2;p.position.set(x,y,z);p.receiveShadow=true;root.add(p);
     const pos=g.attributes.position, base=pos.array.slice();
-    anims.push(t=>{for(let i=0;i<pos.count;i++){const X=base[i*3],Y=base[i*3+1];pos.setZ(i,Math.sin(X*.35+t*1.2)*.09+Math.cos(Y*.3+t*.9)*.09+Math.sin(X*1.3-Y*1.1+t*2.1)*.025);}pos.needsUpdate=true;g.computeVertexNormals();});
+    anims.push(t=>{for(let i=0;i<pos.count;i++){const X=base[i*3],Y=base[i*3+1];pos.setZ(i,.03+Math.sin(X*.35+t*1.2)*.022+Math.cos(Y*.3+t*.9)*.022+Math.sin(X*1.3-Y*1.1+t*2.1)*.006);}pos.needsUpdate=true;g.computeVertexNormals();});
     return p;}
   function mtn(x,z,rad,h,m,capM,ry=0,capF=.32){const p1=R()*6,p2=R()*6,p3=R()*6;
     const f=(th,y)=>1+.2*Math.sin(3*th+p1+y*.35)+.12*Math.sin(7*th+p2-y*.6)+.06*Math.sin(13*th+p3+y);

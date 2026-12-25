@@ -235,3 +235,12 @@ footer,.foot{color:var(--muted)}
 @media (min-width:768px) and (max-width:1099px){.jr-txt{width:43%}.jr h2{font-size:34px}.jr-st div:nth-child(-n+2) dd{font-size:18px}}
 /* 100vw はスクロールバーの幅を含むので、帯がはみ出した分は切る（clip は固定の時代バーに影響しない） */
 .main{overflow-x:clip}
+/* 2D調の場面の枠と文字（2026-12-25） */
+.thbar2{background:#fff}.tbph{fill:#1b2130!important;font-weight:700}.tbl{fill:#1b2130!important}.tbtip{fill:#fff!important}
+.thphase{color:#fff}.thphase b{border-radius:4px;background:#fff;color:#1b2130}.thpaleo{color:#fff;text-shadow:none}
+.thcap{background:#fff;border:0;border-radius:6px;backdrop-filter:none;-webkit-backdrop-filter:none}.thcap h3{color:#1b2130}.thcap p{color:#3a4254}.thcap .thy{color:#b9301c}.thcap .pill{background:#eef0f3;color:#1b2130}.thcap .chip{border-color:#b9bec8}
+.thlog li,.thlog li:first-child{background:#fff;color:#1b2130;border:0;border-radius:5px}.thlog li .num{color:#5c6474}.thlog li:not(:first-child){opacity:.82}
+.thpiplab{background:#fff;color:#1b2130;border-radius:4px 4px 0 0;font-weight:700}
+.ev3d{background:#e8f0f8;border-radius:6px}.ev3dcap{background:#fff;color:#1b2130;padding:7px 10px;font-size:12.5px}
+.c3d,.ebc3d{background:#2a2270}
+.spscene,#mcscene{background:#2a2270}
