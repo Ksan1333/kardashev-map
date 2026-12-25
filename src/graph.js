@@ -51,9 +51,15 @@
     F.forEach(f=>{f.nodes.forEach(n=>{if(n.d0===undefined)n.d0=n.d;n.d=(typeof n.d0==="number"&&n.d0>Y)?null:n.d0;});const bs=f.nodes.filter(n=>n.b<=Y).map(n=>n.b);f.start=bs.length?Math.min(...bs):Y;});}
   applyEra();build();
 
+  GTREE.init({svg:document.getElementById("gsvg"),era:ERA,status,inv:n=>!!INVD[(FV[0]||F[0]).key+":"+n.id],end:()=>showFut?END:2026,short:fyShort,years:n=>fyShort(n.b)+(typeof n.d==="number"?"〜"+fyShort(n.d):""),
+    zoomed:(z,a,b)=>{document.getElementById("gzoom").textContent=`×${z.toFixed(1)}　名前 ${a}/${b}`;}});
   // ビュー状態
   const cv=document.getElementById("gcanvas"), svg=document.getElementById("gsvg"), panel=document.getElementById("gpanel");
   let vw=0,vh=0,kx=1,ky=1,tx=0,ty=0,fit={kx:1,ky:1}, sel=null, raf=0;
+  // 形：tree＝下から上へ伸びる木（既定。graphtree.js）／line＝横並びの線
+  let SHAPE=(()=>{try{return localStorage.getItem("treeShape")}catch(e){return null}})()||"tree", grown="";
+  const T=()=>SHAPE==="tree";
+  function treeSet(){const f=FV[0];if(!f||vw<50)return false;GTREE.size(vw,vh);GTREE.set(f,lanes.filter(L=>L.t==="node").map(L=>L.n),X0);return true;}
   const sx=y=>X0(Math.min(y,YE()))*kx+tx, syL=i=>(i*RH+RH/2)*ky+ty+AX;
   function measure(){const r=cv.getBoundingClientRect();if(r.width<50)return false;vw=r.width;vh=r.height;fit.kx=(vw-150)/W0;fit.ky=(vh-AX-10)/H0;}
   function fitRange(a,b){const l=vw<600?18:40,r=vw<600?16:60;kx=(vw-l-r)/(X0(b)-X0(a));tx=l-X0(a)*kx;}
@@ -63,9 +69,9 @@
     const minTy=vh-AX-H0*ky-40, maxTy=40; ty=Math.min(Math.max(ty,Math.min(minTy,maxTy)),Math.max(minTy,maxTy));}
   // 最初の表示：上から順に、名前が読める高さで並べる
   const READ=()=>(vw<600?30:27)/RH;
-  function fitAll(){if(measure()===false)return;ky=Math.max(fit.ky,READ());ty=0;const f=FV[0];if(!f){viewRange(-3500,6000);clamp();draw();return;}const bs=f.nodes.filter(n=>showFut||n.b<=2026.5).map(n=>n.b).sort((a,b)=>a-b);const lo=Math.max(Y0,bs[Math.min(bs.length-1,showFut?0:Math.floor(bs.length*.02))]);fitRange(Math.min(lo,-500),YE());clamp();ty=6;draw();}
-  function fitFull(){if(measure()===false)return;ky=fit.ky;ty=0;fitRange(Y0,YE());clamp();draw();}
-  const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render();});};
+  function fitAll(){if(measure()===false)return;if(T()){if(!treeSet())return;GTREE.select(null);GTREE.home();const g=FV[0].key+showFut;if(grown!==g){grown=g;GTREE.grow(1500);}return;}ky=Math.max(fit.ky,READ());ty=0;const f=FV[0];if(!f){viewRange(-3500,6000);clamp();draw();return;}const bs=f.nodes.filter(n=>showFut||n.b<=2026.5).map(n=>n.b).sort((a,b)=>a-b);const lo=Math.max(Y0,bs[Math.min(bs.length-1,showFut?0:Math.floor(bs.length*.02))]);fitRange(Math.min(lo,-500),YE());clamp();ty=6;draw();}
+  function fitFull(){if(measure()===false)return;if(T()){GTREE.stop();GTREE.fit();return;}ky=fit.ky;ty=0;fitRange(Y0,YE());clamp();draw();}
+  const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(T()){GTREE.select(sel&&FV[0]&&sel.f===FV[0].key?sel.id:null);}else render();});};
 
   function curve(x0,y0,x1,y1,col,w,dash,op){
     const dx=Math.max(8,Math.min(22,(x1-x0)*.9));
@@ -164,12 +170,14 @@
 
   // ズーム・パン
   function zoomAt(cx,cy,fx,fy2){
+    if(T()){GTREE.stop();GTREE.zoomAt(cx,cy,fx);return;}
     const wx=(cx-tx)/kx, wy=(cy-AX-ty)/ky;
     kx*=fx; ky*=fy2; clamp();
     tx=cx-wx*kx; ty=cy-AX-wy*ky; clamp(); draw();
   }
   cv.addEventListener("wheel",e=>{
     e.preventDefault(); const r=cv.getBoundingClientRect(), cx=e.clientX-r.left, cy=e.clientY-r.top;
+    if(e.shiftKey&&T()){const p=GTREE.pos();GTREE.moveTo(p[0]-(e.deltaY||e.deltaX),p[1]);return;}
     if(e.shiftKey){tx-=(e.deltaY||e.deltaX);clamp();draw();return;}
     const f=Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018));
     if(e.altKey) zoomAt(cx,cy,f,1); else zoomAt(cx,cy,f,f);
@@ -179,7 +187,7 @@
   cv.addEventListener("pointerdown",e=>{
     if(e.target.closest(".gtools,.gpanel"))return;
     cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(ptrs.size===1){drag={x:e.clientX,y:e.clientY,tx,ty};moved=0;}
+    if(ptrs.size===1){drag={x:e.clientX,y:e.clientY,tx,ty,p:GTREE.pos()};moved=0;}
     if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};drag=null;}
   });
   cv.addEventListener("pointermove",e=>{
@@ -187,7 +195,7 @@
     if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=cv.getBoundingClientRect();
       zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,d/pinch.d,d/pinch.d);pinch.d=d;moved=99;return;}
     if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
-      tx=drag.tx+dx;ty=drag.ty+dy;clamp();draw();cv.classList.add("dragging");}
+      if(T()){if(moved>=5)GTREE.moveTo(drag.p[0]+dx,drag.p[1]+dy);}else{tx=drag.tx+dx;ty=drag.ty+dy;clamp();draw();}cv.classList.add("dragging");}
   });
   const up=e=>{
     if(!ptrs.has(e.pointerId))return; ptrs.delete(e.pointerId); cv.classList.remove("dragging");
@@ -204,6 +212,7 @@
   cv.addEventListener("keydown",e=>{
     if(e.target!==cv)return; const c=[vw/2,vh/2];
     if(e.key==="+"||e.key==="="){zoomAt(...c,1.4,1.4);} else if(e.key==="-"){zoomAt(...c,1/1.4,1/1.4);}
+    else if(T()&&/^Arrow/.test(e.key)){const p=GTREE.pos(),d={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];if(!d)return;GTREE.moveTo(p[0]+d[0],p[1]+d[1]);}
     else if(e.key==="ArrowLeft"){tx+=60;clamp();draw();} else if(e.key==="ArrowRight"){tx-=60;clamp();draw();}
     else if(e.key==="ArrowUp"){ty+=60;clamp();draw();} else if(e.key==="ArrowDown"){ty-=60;clamp();draw();}
     else return; e.preventDefault();
@@ -215,15 +224,19 @@
   {const bt=document.getElementById("gz-scale");const lab=()=>{if(bt)bt.textContent=SCALE==="era"?"目盛り：時代ごと":"目盛り：実際の年数";};lab();
     if(bt)bt.onclick=()=>{const ya=Yof((120-tx)/kx),yb=Yof((vw-30-tx)/kx);SCALE=SCALE==="era"?"real":"era";try{localStorage.setItem("treeScale",SCALE)}catch(e){}mkSeg();measure();viewRange(ya,yb);clamp();lab();draw();};}
   document.getElementById("gz-mod").onclick=()=>{viewRange(1750,YE());clamp();draw();};
-  document.getElementById("gz-read").onclick=()=>{const f=(24/RH)/ky;zoomAt(vw/2,vh/2,Math.max(f,1),f);};
+  document.getElementById("gz-read").onclick=()=>{if(T()){GTREE.read();return;}const f=(24/RH)/ky;zoomAt(vw/2,vh/2,Math.max(f,1),f);};
+  document.getElementById("gz-grow").onclick=()=>{GTREE.fit();GTREE.grow(9000);};
+  {const bt=document.getElementById("gz-shape"),lab=()=>{bt.textContent=T()?"形：木":"形：横の線";document.getElementById("v-lineage").dataset.shape=SHAPE;};lab();
+    bt.onclick=()=>{const k=sel;SHAPE=T()?"line":"tree";try{localStorage.setItem("treeShape",SHAPE)}catch(e){}lab();GTREE.stop();fitAll();if(k)select(k.f,k.id,true);};}
   document.getElementById("gdead").addEventListener("change",e=>{showDead=e.target.checked;
     if(sel&&!showDead&&typeof byKey[sel.f].map[sel.id].d==="number"){sel=null;closePanel();}
-    build();measure();clamp();draw();});
+    build();measure();if(T())fitAll();else{clamp();draw();}});
 
   const futBox=document.getElementById("gfut");
-  function setFut(v){showFut=v;futBox.checked=v;build();measure();}
+  function setFut(v){showFut=v;futBox.checked=v;build();measure();if(T())treeSet();}
   futBox.addEventListener("change",()=>{futAuto=false;setFut(futBox.checked);if(sel&&!laneOf[sel.f+":"+sel.id]){sel=null;closePanel();}fitAll();});
   function focusLane(i,year){
+    if(T()){GTREE.select(sel.id,true);return;}
     const want=26/RH; if(ky<want){const f=want/ky;ky*=f;kx*=f;}
     clamp(); ty=(vh-AX)/2-(i*RH+RH/2)*ky; tx=vw*.3-X0(year)*kx; clamp(); draw();
   }
@@ -232,7 +245,7 @@
   function renderChips(){chips.innerHTML=F.map(f=>`<button class="chip" data-k="${f.key}" aria-pressed="${only.has(f.key)}"><span class="dot" style="background:${f.color}"></span>${f.name}</button>`).join("");}
   renderChips();
   function setOnly(s){if(!s.size)return;only=s;try{localStorage.setItem("treeField",[...s][0]);}catch(e){}renderChips();if(sel&&only.size&&!only.has(sel.f)){sel=null;closePanel();}build();fitAll();// 図に重なる幅では、分野を選んだだけでは詳細を出さない（幹の線を押すと出る）
-    if(matchMedia("(min-width: 1280px)").matches)fieldInfo([...only][0]);else{sel=null;closePanel();draw();}}
+    if(!T()&&matchMedia("(min-width: 1280px)").matches)fieldInfo([...only][0]);else{sel=null;closePanel();draw();}}
   function zoomField(key){const f=byKey[key];if(!f)return;measure();
     const n=f.last-f.lane+1; ky=Math.max((vh-AX-30)/(n*RH),14/RH); kx=Math.max(fit.kx,kx); clamp();
     ty=-(f.lane*RH)*ky+10; tx=110-X0(-300000)*kx; clamp(); fieldInfo(f.key); draw();}
@@ -297,6 +310,6 @@
     const b=e.target.closest("button[data-id]"); if(b) select(b.dataset.f,b.dataset.id,true);
   });
 
-  new ResizeObserver(()=>{const first=!vw, wasFitY=ky<=fit.ky*1.02, kk=kx/Math.max(1,vw), tt=tx/Math.max(1,vw);if(measure()===false)return;if(first)fitAll();else{kx=kk*vw;tx=tt*vw;if(wasFitY){ky=fit.ky;}clamp();draw();}}).observe(cv);
+  new ResizeObserver(()=>{const first=!vw, wasFitY=ky<=fit.ky*1.02, kk=kx/Math.max(1,vw), tt=tx/Math.max(1,vw);if(measure()===false)return;if(first)fitAll();else if(T()){GTREE.size(vw,vh);GTREE.refit();draw();}else{kx=kk*vw;tx=tt*vw;if(wasFitY){ky=fit.ky;}clamp();draw();}}).observe(cv);
   window.addEventListener("k-year",()=>{applyEra();const fut=typeof window.KYEAR==="number"&&window.KYEAR>2026;if(fut&&!showFut){futAuto=true;showFut=futBox.checked=true;}else if(!fut&&futAuto){futAuto=false;showFut=futBox.checked=false;}build();fitAll();});
 })();

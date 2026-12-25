@@ -1467,12 +1467,12 @@ __UI3CSS__
 
   <!-- ⑧ 系統樹 -->
   <section class="view" id="v-lineage">
-    <div class="view-head"><h2>系統樹（分野ごと）</h2><p class="lead">分野を1つ選ぶと、その分野の系譜（誕生・分岐・合流・消滅）を時間軸で表示。要素を押すと詳細が出ます。</p>
-      <details class="vh-more"><summary>見方と操作</summary><p>分野を1つ選ぶと、その分野だけの系統樹を独立した時間軸で表示する（分野どうしは混ぜない）。2026年より先（点線）は「近未来〜Type IVの想定」で、【協調】【分断】【加速】【再建】【宇宙】の5つの世界線と、SFノートの構想（【SF】）に分かれて並ぶ。消えた要素は後継に合流（マージ）する。ホイール・ピンチでズーム、ドラッグで移動、ダブルクリックで拡大。図の上のバーで、期間（文明以降・近現代・全体）と目盛り（時代ごと・実際の年数）を切り替えられます。</p></details></div>
+    <div class="view-head"><h2>系統樹（分野ごと）</h2><p class="lead">分野を1つ選ぶと、その分野の歩みが1本の木になります。根元が昔、こずえが今。実や点を押すと詳細が出ます。</p>
+      <details class="vh-more"><summary>見方と操作</summary><p>縦が時代で、下から上へ進みます。枝が太いほど、その先で生まれた要素が多いことを表します。葉は今も使われている要素、黄色い葉は衰退中、葉のない灰色の枝は消えた要素、金の実は暮らしを変えた発明です。縦の目盛りは、要素が多い時代ほど広く取ってあります。名前は重ならない分だけ出し、拡大すると増えます。要素を押すと、根元からのつながりと、合流した先（点線）が出ます。「▶ 育つ様子」で年代順に伸びる様子を再生し、「形」で横に並べた線の図に切り替えられます。2026年より先（青緑の葉）は「近未来〜Type IVの想定」で、【協調】【分断】【加速】【再建】【宇宙】の5つの世界線と、SFノートの構想（【SF】）に分かれて並ぶ。ホイール・ピンチでズーム、ドラッグで移動、ダブルクリックで拡大。</p></details></div>
     <div class="ui-filter"><span class="ui-flab">分野</span><div class="chips" id="gchips"></div></div>
     <div class="gwrap">
       <div class="ui-stage" data-fs="1">
-        <div class="ui-bar"><div class="ui-opts"><button type="button" id="gz-civ" title="文明の誕生以降を表示">文明以降</button><button type="button" id="gz-mod" title="産業革命以降を表示">近現代</button><button type="button" id="gz-read" title="名前が読める大きさにする">名前の大きさに</button><span class="ui-sep"></span><button type="button" id="gz-scale" title="時間軸の目盛りを切り替え（時代ごとに幅をそろえる／実際の年数どおり）">目盛り：時代ごと</button><label class="ui-check"><input type="checkbox" id="gfut"> 未来（もしも）</label><label class="ui-check"><input type="checkbox" id="gdead" checked> 消えた要素</label></div><div class="ui-tools"><span class="ui-stat num" id="gzoom"></span><button type="button" id="gz-out" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" id="gz-in" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" id="gz-fit" title="30万年すべてを表示">全体</button></div></div>
+        <div class="ui-bar"><div class="ui-opts"><button type="button" id="gz-grow" title="根元から今まで、年代順に育つ様子を再生する">▶ 育つ様子</button><button type="button" id="gz-civ" title="文明の誕生以降を表示">文明以降</button><button type="button" id="gz-mod" title="産業革命以降を表示">近現代</button><button type="button" id="gz-read" title="名前が読める大きさにする">名前の大きさに</button><span class="ui-sep"></span><button type="button" id="gz-shape" title="木の形と、横に並べた線を切り替える">形：木</button><button type="button" id="gz-scale" title="時間軸の目盛りを切り替え（時代ごとに幅をそろえる／実際の年数どおり）">目盛り：時代ごと</button><label class="ui-check"><input type="checkbox" id="gfut"> 未来（もしも）</label><label class="ui-check"><input type="checkbox" id="gdead" checked> 消えた要素</label></div><div class="ui-tools"><span class="ui-stat num" id="gzoom"></span><button type="button" id="gz-out" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" id="gz-in" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" id="gz-fit" title="すべてを表示">全体</button></div></div>
         <div class="gcanvas ui-fig" id="gcanvas" tabindex="0" aria-label="系統樹のキャンバス。ホイールまたはピンチでズーム、ドラッグで移動">
           <svg id="gsvg" role="img" aria-label="全分野の系統樹"></svg>
           <div class="ghint" id="ghint" hidden></div>
@@ -1480,7 +1480,16 @@ __UI3CSS__
       </div>
       <aside class="gpanel detail" id="gpanel" aria-live="polite" hidden></aside>
     </div>
-    <div class="legend">
+    <div class="legend lg-tree">
+      <b class="ui-leglab">凡例</b>
+      <span><i class="lf" style="background:#4f9a45"></i>今も現役</span>
+      <span><i class="lf" style="background:#d99a2b"></i>衰退中</span>
+      <span><i style="background:#b3aca6"></i>消滅（葉のない枝）</span>
+      <span><i class="lf" style="background:#5fb8a6"></i>未来（もしも）</span>
+      <span><i class="fr"></i>暮らしを変えた発明</span>
+      <span><i style="background:#96643f;height:9px"></i>太い枝＝その先の要素が多い</span>
+    </div>
+    <div class="legend lg-line">
       <b class="ui-leglab">凡例</b>
       <span><i style="background:var(--accent)"></i>現役のブランチ</span>
       <span><i style="background:linear-gradient(90deg,var(--accent),transparent)"></i>衰退中</span>
@@ -1710,6 +1719,7 @@ __GITNAV__
 __SPACEVIEW__
 __PLANETMAP__
 
+__GRAPHTREE__
 __GRAPHJS__
 __EV3D__
 __THEATER__

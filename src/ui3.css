@@ -244,3 +244,9 @@ footer,.foot{color:var(--muted)}
 .ev3d{background:#e8f0f8;border-radius:6px}.ev3dcap{background:#fff;color:#1b2130;padding:7px 10px;font-size:12.5px}
 .c3d,.ebc3d{background:#2a2270}
 .spscene,#mcscene{background:#2a2270}
+
+/* 系統樹（木の形） */
+#v-lineage[data-shape="tree"] :is(#gz-civ,#gz-mod,#gz-scale,.lg-line),#v-lineage[data-shape="line"] :is(#gz-grow,.lg-tree){display:none}
+.lg-tree .lf{width:16px;height:10px;border-radius:0 100% 0 100%}.lg-tree .fr{width:13px;height:13px;border-radius:50%;background:#f2b51d;border:1.6px solid #3b2a20}
+#v-lineage[data-shape="tree"] .g-hit{cursor:pointer}
+@media (min-width:900px){#v-lineage[data-shape="tree"] .gcanvas{height:min(84vh,980px)}}

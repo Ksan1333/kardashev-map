@@ -16,6 +16,7 @@ const r={
   "__TREEADD3__":"treeadd3.js",
   "__FUTMAP__":"futmap.js",
   "__LAYOUT__":"layout.js",
+  "__GRAPHTREE__":"graphtree.js",
   "__GRAPHJS__":"graph.js",
   "__PALEO__":"paleo.js",
   "__PLATES__":"plates.json",
