@@ -269,7 +269,7 @@
   document.getElementById("gz-read").onclick=()=>{if(T()){GTREE.read();return;}const f=(24/RH)/ky;zoomAt(vw/2,vh/2,Math.max(f,1),f);};
   document.getElementById("gz-grow").onclick=()=>{if(!GTREE.has())return;GTREE.home();GTREE.grow(ALL()?12000:9000);};
   load.addEventListener("click",e=>{if(e.target.closest("#gretry"))showTree();});
-  {const bt=document.getElementById("gz-shape"),lab=()=>{bt.textContent=T()?"形：木":"形：横の線";document.getElementById("gz-read").textContent=T()?"葉の名前を読む":"名前の大きさに";document.getElementById("v-lineage").dataset.shape=SHAPE;};lab();
+  {const bt=document.getElementById("gz-shape"),lab=()=>{bt.textContent=T()?"形：木":"形：横の線";document.getElementById("gz-read").innerHTML=T()?'<span class="lg">葉の名前を読む</span><span class="mn">名前</span>':"名前の大きさに";document.getElementById("v-lineage").dataset.shape=SHAPE;};lab();
     bt.onclick=()=>{const k=sel;SHAPE=T()?"line":"tree";try{localStorage.setItem("treeShape",SHAPE)}catch(e){}lab();GTREE.stop();say("");tok++;fitAll();if(k)select(k.f,k.id,true);};}
   document.getElementById("gdead").addEventListener("change",e=>{showDead=e.target.checked;
     if(sel&&!showDead&&typeof byKey[sel.f].map[sel.id].d==="number"){sel=null;closePanel();}

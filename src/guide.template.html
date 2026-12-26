@@ -5,12 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
-<meta name="description" content="宇宙誕生からType I〜IIIの「もしもの」未来文明までを、ひとつの時代スライダーで行き来できるインタラクティブ・ガイドブック。">
+<meta name="description" content="138億年前の宇宙の誕生から、銀河をまるごと使う未来の文明まで。年表・世界地図・系統樹・宇宙とミクロの図を、ひとつの時代スライダーで行き来できる図鑑です。">
 <title>カルダシェフ文明マップ</title>
+<link rel="canonical" href="https://map.ksan1333.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="カルダシェフ文明マップ">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://map.ksan1333.com/">
+<meta property="og:title" content="カルダシェフ文明マップ">
+<meta property="og:description" content="138億年前の宇宙の誕生から、銀河をまるごと使う未来の文明まで。時代を動かして見る、宇宙と人類の図鑑。">
+<meta property="og:image" content="https://map.ksan1333.com/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="地球と、文明の段階（いまの地球・惑星文明・恒星文明・銀河文明・超銀河団）">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='1024' height='1024'%3E%3Crect width='100' height='100' rx='22' fill='%23100D28'/%3E%3Cpath d='M0 22 Q0 0 22 0 H40 L0 40 Z' fill='%23FFD23F'/%3E%3Cpath d='M53.0 52.0L53.5 52.7L53.8 53.6L53.9 54.7L53.7 55.8L53.2 57.0L52.3 58.0L51.2 59.0L49.8 59.6L48.1 60.0L46.3 60.0L44.5 59.6L42.7 58.7L41.0 57.4L39.5 55.7L38.4 53.7L37.7 51.3L37.6 48.7L37.9 46.1L38.9 43.4L40.5 41.0L42.6 38.8L45.2 37.0L48.2 35.8L51.5 35.1L55.0 35.2L58.5 36.0L61.8 37.6L64.9 39.9L67.6 42.8L69.6 46.3L70.9 50.3L71.4 54.5L71.0 58.9L69.8 63.2L67.6 67.3L64.5 71.0M47.0 52.0L46.5 51.3L46.2 50.4L46.1 49.3L46.3 48.2L46.8 47.0L47.7 46.0L48.8 45.0L50.2 44.4L51.9 44.0L53.7 44.0L55.5 44.4L57.3 45.3L59.0 46.6L60.5 48.3L61.6 50.3L62.3 52.7L62.4 55.3L62.1 57.9L61.1 60.6L59.5 63.0L57.4 65.2L54.8 67.0L51.8 68.2L48.5 68.9L45.0 68.8L41.5 68.0L38.2 66.4L35.1 64.1L32.4 61.2L30.4 57.7L29.1 53.7L28.6 49.5L29.0 45.1L30.2 40.8L32.4 36.7L35.5 33.0' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M46 52a4 4 0 1 0 8 0a4 4 0 1 0 -8 0' fill='%23fff'/%3E%3Ccircle cx='80' cy='80' r='12' fill='%23D1D5DB' stroke='%23100D28' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
 <style>
 /* 単一テーマ（夜空）。上段＝文明レベル、下段＝7つのビュー。全レベルで同じビュー構成を使い回す */
 :root{
@@ -1268,7 +1282,7 @@ __UI3CSS__
   <h1 class="sr-only">カルダシェフ文明マップ</h1>
   <header class="topbar" id="topbar">
     <a class="brand" href="#overview" aria-label="全体マップへ"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="4" fill="#9b7112"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#4178ca" stroke-width="1.8"/><circle cx="16" cy="16" r="13" fill="none" stroke="#8958d5" stroke-width="1.8" opacity=".8"/><circle cx="24.5" cy="16" r="2.2" fill="#4178ca"/><circle cx="7.4" cy="10.6" r="1.7" fill="#8958d5"/></svg></a>
-    <button type="button" class="erachip" id="erachip" aria-haspopup="dialog" aria-controls="eradock" aria-label="時代を選ぶ"><i class="edot k-now" data-era-dot></i><span class="ec-when" data-era-when>2025年（現在）</span><span class="ec-type" data-era-type>Type 0</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button type="button" class="erachip" id="erachip" aria-haspopup="dialog" aria-controls="eradock" aria-label="時代を選ぶ"><i class="edot k-now" data-era-dot></i><span class="ec-when" data-era-when>2026年（現在）</span><span class="ec-type" data-era-type>Type 0</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <button type="button" class="ibtn" data-act="search" aria-label="全体を検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button type="button" class="ibtn" data-act="help" aria-label="使い方"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.5"/><circle cx="12" cy="16.9" r=".6"/></svg></button>
   </header>
@@ -1279,7 +1293,7 @@ __UI3CSS__
     <div class="ed-bar">
       <button type="button" class="ed-now" id="edNow" aria-expanded="false" aria-controls="edPop" title="時代の一覧を開く">
         <i class="edot k-now" data-era-dot></i>
-        <span class="ed-txt"><span class="ed-when num" data-era-when>2025年（現在）</span><b class="ed-name" data-era-name>現在の地球</b></span>
+        <span class="ed-txt"><span class="ed-when num" data-era-when>2026年（現在）</span><b class="ed-name" data-era-name>現在の地球</b></span>
         <span class="ed-type" data-era-type>Type 0</span>
         <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
@@ -1302,9 +1316,9 @@ __UI3CSS__
   <section class="view" id="v-overview">
     <div class="jr" id="jr">
       <canvas id="jrcv" role="img" aria-label="地球から太陽系、近くの恒星、天の川銀河、超銀河団へと引いていく図。選んだ文明の段階に合わせて視野が変わる"></canvas>
-      <div class="jr-txt" id="kcard" aria-live="polite"></div>
+      <div class="jr-txt" id="kcard" aria-live="polite">__NOWCARD__</div>
       <div class="jr-ctl">
-        <div class="jr-tabs" id="jrtabs" role="group" aria-label="文明の段階"></div>
+        <div class="jr-tabs" id="jrtabs" role="group" aria-label="文明の段階">__NOWTABS__</div>
         <div class="jr-zoom"><button type="button" class="jr-tour" id="jrtour" aria-pressed="false">Type IIIまで旅する</button><label for="jrk">ズーム</label><input type="range" id="jrk" step="0.005" aria-label="文明の段階（K）。右へ動かすほど広い範囲を映す"></div>
       </div>
     </div>
@@ -1326,6 +1340,8 @@ __UI3CSS__
       <div class="ui-seg" role="tablist" aria-label="文明タイプ"><button data-t="t1">Type I 惑星</button><button data-t="t2">Type II 恒星</button><button data-t="t3">Type III 銀河</button></div><div class="tgbody"></div></div>
   </section>
 
+  <script>/* はじめに入口を見せる。ほかのページへの # なら、読み込みが終わるまでその旨を出す */if(!location.hash||location.hash==="#overview")document.getElementById("v-overview").classList.add("on");else document.currentScript.insertAdjacentHTML("beforebegin",'<p class="boot" id="boot">読み込んでいます…</p>');</script>
+
   <!-- ② 年表 -->
   <section class="view" id="v-timeline">
     <div class="view-head"><h2 id="tlhead">宇宙年表</h2><p class="lead">宇宙・地球史・世界史の3つの年表。上から下へ、古い順に読めます。出来事を押すと、くわしい説明が出ます。</p>
@@ -1341,15 +1357,11 @@ __UI3CSS__
     <div id="tlw-hist" class="tlpane" hidden>
       <div id="hist-branch"><div class="bgrow"><div id="bg-hist" class="bghost"></div></div><p class="note">文明や国家が分かれ、合流していく流れを枝で表示。点は出来事（押すと挿絵と説明）。横軸は時代ごとに縮尺を変えています。国家の系譜は代表的なものに絞った簡略図です。</p></div>
       <div id="hist-grid" hidden>
-    <div class="panel">
-      <div class="gauge-head" style="margin-bottom:10px"><b>人類史30万年を1日に縮めると</b><span>0:00に現生人類が登場、24:00が現在</span></div>
-      <div class="scale">
-        <div><b>23:02</b><span>農耕の始まり（約1万2000年前）</span></div>
-        <div><b>23:36</b><span>文字の発明（約5000年前）</span></div>
-        <div><b>23:58:48</b><span>産業革命（約250年前）</span></div>
-        <div><b>23:59:50</b><span>Webの公開（1991年）</span></div>
-      </div>
-    </div>
+    <section class="oneday"><h3>人類史30万年を1日に縮めると</h3>
+      <div class="od-day" role="img" aria-label="1日の帯。0時から23時2分までは狩りと採集、残りの58分が農耕のあと"><span>狩りと採集の暮らし　0:00〜23:02</span><i></i></div>
+      <div class="od-ax num"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+      <p>最後の1時間（23:00〜24:00）を広げると</p>
+      <ol><li style="--c:#6f8f2c"><b class="num">23:02</b><span>農耕の始まり<small>約1万2000年前</small></span><i><u style="left:4.0%"></u></i></li><li style="--c:#c77a1c"><b class="num">23:36</b><span>文字の発明<small>約5000年前</small></span><i><u style="left:59.92%"></u></i></li><li style="--c:#c04a5e"><b class="num">23:50</b><span>ローマ帝国<small>約2000年前</small></span><i><u style="left:83.92%"></u></i></li><li style="--c:#1f7fa0"><b class="num">23:57</b><span>大航海時代<small>約530年前</small></span><i><u style="left:95.68%"></u></i></li><li style="--c:#d9412b"><b class="num">23:58:48</b><span>産業革命<small>約250年前</small></span><i><u style="left:98.01%"></u></i></li><li style="--c:#2b4c9b"><b class="num">23:59:50</b><span>Webの公開<small>1991年</small></span><i><u style="left:99.71%"></u></i></li></ol></section>
     <div class="ui-filter"><span class="ui-flab">地域</span><div class="chips" id="tlregions"></div></div>
     <div class="ui-stage" data-fs="1">
       <div class="ui-bar"><div class="ui-opts"><span class="ui-stat" id="whcount"></span></div><div class="ui-tools whtools"><span id="whzoom" class="ui-stat num">100%</span><button type="button" id="whz-out" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" id="whz-in" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" id="whz-reset" title="100%に戻す">元の大きさ</button></div></div>
@@ -1447,7 +1459,7 @@ __UI3CSS__
     <div class="ui-filter mcpick"><span class="ui-flab">見るもの</span><div class="mclist" id="mclist"></div></div>
     <div class="spwrap mcwrap">
       <div class="ui-stage" data-fs="1">
-        <div class="ui-bar"><div class="ui-opts"><button type="button" id="mc-out">◀ 大きな世界へ</button><button type="button" id="mc-in">小さな世界へ ▶</button></div><div class="ui-tools"><button type="button" data-wheel-dir="1" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-wheel-dir="-1" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" class="ui-dockbtn" data-dock="mcinfo" title="詳細パネルを開く／閉じる">詳細</button></div></div>
+        <div class="ui-bar"><div class="ui-opts"><button type="button" id="mc-out">◀ <span class="lg">大きな世界へ</span><span class="mn">大きく</span></button><button type="button" id="mc-in"><span class="lg">小さな世界へ</span><span class="mn">小さく</span> ▶</button></div><div class="ui-tools"><button type="button" data-wheel-dir="1" aria-label="縮小" title="縮小"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-wheel-dir="-1" aria-label="拡大" title="拡大"><svg class="ui-zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" class="ui-dockbtn" data-dock="mcinfo" title="詳細パネルを開く／閉じる">詳細</button></div></div>
         <div id="mcscene" class="spscene ui-fig"><div id="mcfade" class="spfade"></div></div>
       </div>
       <aside id="mcinfo" class="panel spinfo"></aside>
@@ -1524,6 +1536,7 @@ __UI3CSS__
     <summary>数値の扱いと出典</summary>
     <p>数値は概数。K値は2025年の世界の総エネルギー供給「600 EJ超」を秒あたりに換算（約1.9×10¹³ W）してセーガンの式に当てはめたもの。Type I＝10¹⁶ W、Type II＝10²⁶ W、Type III＝10³⁶ W。</p>
     <p>主な出典：Energy Institute「Statistical Review of World Energy 2026」／SIPRI（2026年4月、軍事費）／UCDP・ウプサラ大学（2026年6月、紛争）／FAOほか「SOFI 2026」（飢餓・食料）／ITU「Facts and Figures 2025」（インターネット）／UN Tourism（2026年1月、観光）／UNESCO世界遺産委員会（2026年7月）／日本動画協会「アニメ産業レポート2025」／NASA（アルテミスII、ボイジャー1号）／国連「World Population Prospects 2024」。スケール解説など（地球大全の出典は、地球大全の各章の終わり）：WMO（2025年の気温、2026年1月）／NOAA マウナロア観測所（CO₂）／SIPRI Yearbook 2026（核弾頭）／IUCNレッドリスト（2025年10月）／NASA Exoplanet Archive（系外惑星）／Ethnologue 2025（言語）／Pew Research Center（2020年の宗教人口）／KeepTrack・CelesTrak（衛星数、2026年10月）。上記以外の一般的な数値（言語数、識字率、穀物生産など）は国際機関の公表値をもとにした概数です。</p>
+    <p>入口の地球と昔の世界地図：海岸線は Natural Earth、陸の色は NASA「Blue Marble」を図鑑の色に塗り直したもの、街の灯りは GeoNames（CC BY 4.0）の人口の多い街です。昔の大陸の形は PALEOMAP（Scotese 2016、CC BY 4.0）をなめらかにしたもので、気候の色は緯度からの推定です。</p>
     </details>
   </footer>
 </main>
@@ -1537,6 +1550,7 @@ __UI3CSS__
 window.KMODE="all";
 const EARTHPATH = __EARTHPATH__;
 __PALEO__
+__GLOBE__
 __FLAT2D__
 __TOON__
 __SPACE3D__
@@ -1544,6 +1558,7 @@ __SPACE3D__
 <script>
 const MAP = __MAPDATA__;
 const COUNTRIES = __COUNTRIES__;
+__COUNTRYJA__
 
 __TREEDATA__
 __TREEADD__
@@ -1590,7 +1605,7 @@ const FIELDS = [
   sym:["送電網","太陽光パネル","リチウムイオン電池","原子力発電所"]},
  {id:"space",area:"f",t:"宇宙",v:"約320回",l:"軌道への打ち上げ（2025年、過去最多）",
   lead:"人類は地球低軌道に常駐し、2026年4月には54年ぶりに人を月の近くまで送った。無人の探査機は太陽系の外を進んでいる。",
-  stats:[["約320回","軌道打ち上げ（2025年）"],["40万6771km","人が到達した最遠点（アルテミスII、2026年）"],["1光日","ボイジャー1号が11月18日に到達予定"]],
+  stats:[["約320回","軌道打ち上げ（2025年）"],["40万6771km","人が到達した最遠点（アルテミスII、2026年）"],["1光日","ボイジャー1号の距離（2026年11月18日に到達。人工物で初めて）"]],
   pts:["SpaceX1社で世界の打ち上げの約半分","再使用ロケットで打ち上げ費用が下がった","常時有人の宇宙ステーションは2つ（ISS・天宮）","アルテミスIIIは2027年に地球を回る試験飛行、月面着陸の再開は2028年の予定（アルテミスIV）"],
   sym:["ISS","再使用ロケット","宇宙望遠鏡","衛星コンステレーション"]},
  {id:"medicine",area:"g",t:"医療",v:"約73歳",l:"世界の平均寿命。1900年の約32歳から倍以上に",
@@ -1643,7 +1658,7 @@ const SPACE = [
  ["火星（最接近時）",5.46e7,"探査車が走行中。人はまだ行っていない","robot"],
  ["木星",6.3e8,"探査機が周回観測","robot"],
  ["冥王星",5.9e9,"ニューホライズンズが2015年に通過","robot"],
- ["ボイジャー1号",2.59e10,"約259億km＝1光日（11月18日到達予定）","robot"],
+ ["ボイジャー1号",2.59e10,"約259億km＝1光日（2026年11月18日に到達）","robot"],
  ["プロキシマ・ケンタウリ",4.0e13,"最も近い恒星（4.24光年）。未到達","none"],
 ];
 
@@ -1675,6 +1690,7 @@ function show(){
   // 地球大全は #earth-book（表紙）と #eb-…（章・見出し・検索）
   const id = (h==="earth-book"||h.startsWith("eb-")) ? "earth-book" : (VIEWS.some(v=>v[0]===h)||h==="world-map"||h==="micro") ? h : "overview";
   document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on", s.id==="v-"+id));
+  document.getElementById("boot")?.remove();
   window.KSHELL&&KSHELL.onView(id);
   if(id==="earth-book"&&window.EBVIEW) EBVIEW.route(h);
 }

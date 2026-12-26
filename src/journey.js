@@ -27,21 +27,6 @@
   const pp=i=>{const p=PL[i];return [Math.cos(p[4])*p[1]*AU,Math.sin(p[4])*p[1]*AU*SQ];};
   const SUN=[0,0],EARTH=pp(2),GAL=[-2.1e20,-1.0e20];
   const phone=matchMedia("(max-width: 767px)");let wide=true,W=0,H=0,dpr=1,cx=0,cy=0,K=.73,idx=NOWI,tw=null,vis=true,on=false,raf=0;
-  // ---- 地球（正射投影）。地図は PALEOMAP の格子を明るい色に塗り直す ----
-  const ER=130,ED=ER*2,ec=document.createElement("canvas");ec.width=ec.height=ED;const eg=ec.getContext("2d"),eimg=eg.createImageData(ED,ED);
-  const maps={};let lonlat=null;
-  function tex(ma){if(maps[ma])return maps[ma];if(typeof PALEO==="undefined")return null;const c=document.createElement("canvas");
-    PALEO.render(ma,c,undefined,null,null);const x=c.getContext("2d").getImageData(0,0,c.width,c.height),d=x.data;const land=[];let h=0;
-    for(let p=0;p<d.length;p+=4){const [r,gg,b]=[d[p],d[p+1],d[p+2]],sea=b>r+18&&b>gg-6;let o;
-      if(sea){const f=Math.min(1,Math.max(0,(b-90)/110));o=[30+f*70,120+f*62,196+f*28];}
-      else if(r>205&&gg>210)o=[247,251,253];else {const dry=Math.min(1,Math.max(0,(r-88)/50));o=[88+dry*140,164+dry*22,84+dry*22];if(ma>3000)o=[176,140,110];}
-      d[p]=o[0];d[p+1]=o[1];d[p+2]=o[2];if(!sea&&r<200&&((h=Math.sin(p*12.9898)*43758.5453,h-Math.floor(h))<.021)){const la=1.5708-Math.floor(p/4/c.width)/c.height*3.1416;if(la>-1.05&&la<1.13&&(la<.95||p%3===0))land.push([((p/4)%c.width)/c.width*6.283-3.1416,la,(p*7919%997)/997]);}}
-    return maps[ma]={d,w:c.width,h:c.height,land};}
-  function sphere(T,rot){if(!lonlat){lonlat=new Float32Array(ED*ED*3).fill(9);for(let y=0;y<ED;y++)for(let x=0;x<ED;x++){const X=(x+.5-ER)/ER,Y=(y+.5-ER)/ER,r2=X*X+Y*Y;if(r2>1)continue;const Z=Math.sqrt(1-r2),t=.32,Y2=Y*Math.cos(t)-Z*Math.sin(t),Z2=Y*Math.sin(t)+Z*Math.cos(t);const q=(y*ED+x)*3;
-      lonlat[q]=Math.atan2(X,Z2);lonlat[q+1]=(Math.asin(Math.max(-1,Math.min(1,Y2)))/Math.PI+.5);const l=X*-.5+Y*-.55+Z*.67;lonlat[q+2]=l>.12?1.04:l>-.18?.84:.62;}}
-    const o=eimg.data;for(let i=0;i<ED*ED;i++){const a=lonlat[i*3];if(a===9){o[i*4+3]=0;continue;}let u=((a+rot)/6.28318+.5)%1;if(u<0)u++;const s=lonlat[i*3+2],p=(Math.min(T.h-1,lonlat[i*3+1]*T.h|0)*T.w+(u*T.w|0))*4;
-      o[i*4]=T.d[p]*s;o[i*4+1]=T.d[p+1]*s;o[i*4+2]=T.d[p+2]*(s<1?s+.05:s);o[i*4+3]=255;}
-    eg.putImageData(eimg,0,0);}
   const disc=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
   function ball(x,y,r,c){disc(x,y,r,c);if(r<4)return;g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();g.fillStyle="rgba(30,20,60,.22)";g.beginPath();g.arc(x,y,r*1.02,0,7);g.arc(x-r*.42,y-r*.42,r*1.18,0,7,true);g.fill("evenodd");g.restore();}
   let boxes=[];
@@ -56,16 +41,19 @@
     q.globalAlpha=1;const d=q.createRadialGradient(0,0,0,0,0,340);d.addColorStop(0,"rgba(255,205,130,.55)");d.addColorStop(.5,"rgba(176,140,230,.26)");d.addColorStop(1,"rgba(140,120,230,0)");q.fillStyle=d;q.beginPath();q.arc(0,0,340,0,7);q.fill();const c=q.createRadialGradient(0,0,0,0,0,120);c.addColorStop(0,"#fff6da");c.addColorStop(.35,"#ffd98a");c.addColorStop(1,"rgba(255,190,90,0)");q.fillStyle=c;q.beginPath();q.arc(0,0,120,0,7);q.fill();}
   function galaxy(x,y,r,rot,al){g.save();g.globalAlpha=al;g.translate(x,y);g.scale(1,.58);g.rotate(rot);g.drawImage(gs,-r,-r,r*2,r*2);g.restore();g.globalAlpha=1;}
 
+  // ---- 地球（海岸線・陸の色・街は globe.js）。日本が見える向きから回り始める ----
+  const TILT=.42;
+  function sat(x,y,z,a){g.save();g.translate(x,y);g.rotate(a);g.lineWidth=1.2;g.strokeStyle="#1b2130";g.fillStyle="#3f62c9";[-1,1].forEach(q=>{g.beginPath();g.rect(q>0?z*.75:-z*2.35,-z*.5,z*1.6,z);g.fill();g.stroke();g.beginPath();g.moveTo(q*z*1.55,-z*.5);g.lineTo(q*z*1.55,z*.5);g.stroke();});g.fillStyle="#fff";g.beginPath();g.rect(-z*.7,-z*.7,z*1.4,z*1.4);g.fill();g.stroke();g.restore();}
   function drawEarth(x,y,r,t,k,ma){if(x+r*2<0||x-r*2>W||y+r*2<0||y-r*2>H)return;if(r<14){ball(x,y,r,"#2f86d6");return;}
-    const T=tex(ma||0),rot=1.75-t*.045;disc(x,y,r*1.05,"rgba(255,255,255,.55)");
-    if(T){sphere(T,rot);g.imageSmoothingQuality="high";g.drawImage(ec,x-r,y-r,r*2,r*2);}else ball(x,y,r,"#2f86d6");
-    if(ma||!T)return;
-    // 人のエネルギー：街の灯り → 惑星全体の電力網
-    const lit=k<.35?.02:k<.73?.05+sm(.35,.73,k)*.33:.38+sm(.73,1,k)*.62,n=Math.floor(T.land.length*lit),pts=[];
-    for(let i=0;i<T.land.length&&pts.length<n;i++){const [lo,la,b]=T.land[(i*37)%T.land.length],a=lo-rot,cl=Math.cos(la);const X=cl*Math.sin(a),Z0=cl*Math.cos(a),Y0=-Math.sin(la),Y=Y0*Math.cos(.32)+Z0*Math.sin(.32),Z=-Y0*Math.sin(.32)+Z0*Math.cos(.32);pts.push(Z>.08?[x+X*r,y+Y*r,b]:null);}
-    if(k>.82){g.strokeStyle=`rgba(226,92,20,${sm(.82,1,k)*.55})`;g.lineWidth=1.2;g.beginPath();let pv=null;pts.forEach(p=>{if(p&&pv&&Math.hypot(p[0]-pv[0],p[1]-pv[1])<r*.5){g.moveTo(pv[0],pv[1]);g.lineTo(p[0],p[1]);}if(p)pv=p;});g.stroke();}
-    pts.forEach(p=>{if(!p)return;const q=1.3+p[2]*1.5;disc(p[0],p[1],q+1,"#d9480f");disc(p[0],p[1],q,"#ffdf5e");});
-    if(k>=.65){const ns=Math.floor(8+sm(.65,1,k)*46);for(let i=0;i<ns;i++){const a=i*2.4+t*.18*(1+i%3*.3),o=r*(1.13+(i%4)*.05),inc=.32+(i%5)*.13,X=Math.cos(a)*o,Y=Math.sin(a)*o*inc;if(Math.sin(a)<0&&Math.hypot(X,Y)<r)continue;g.fillStyle="#1b2130";g.fillRect(x+X-5,y+Y-1.5,10,3);g.fillStyle="#fff";g.fillRect(x+X-2.2,y+Y-2.6,4.4,5.2);g.strokeStyle="#1b2130";g.lineWidth=1;g.strokeRect(x+X-2.2,y+Y-2.6,4.4,5.2);}}
+    const rot=2.62-t*.045;disc(x,y,r*1.05,"rgba(255,255,255,.6)");
+    GLOBE.draw(g,x,y,r,{rot,tilt:TILT,ma:ma||0});
+    if(ma)return;
+    // 人のエネルギー：実際の街（人口の多い順）の灯り → 惑星全体の電力網
+    const lit=k<.32?0:k<.73?.02+sm(.35,.73,k)*.38:.4+sm(.73,1,k)*.6,pts=GLOBE.lights(Math.floor(1100*lit),rot,TILT,x,y,r),z=Math.min(1.15,Math.max(.62,r/215));
+    if(k>.82){g.strokeStyle=`rgba(226,92,20,${sm(.82,1,k)*.55})`;g.lineWidth=1.2;g.beginPath();pts.forEach((p,i)=>{if(!p||!i)return;let b=null,d=r*.42;for(let j=0;j<i&&j<90;j++){const q=pts[j];if(!q)continue;const e=Math.hypot(p[0]-q[0],p[1]-q[1]);if(e<d){d=e;b=q;}}if(b){g.moveTo(b[0],b[1]);g.lineTo(p[0],p[1]);}});g.stroke();}
+    // 夜の側はぼうっと光らせ、昼の側は小さな点にする
+    for(let i=pts.length-1;i>=0;i--){const p=pts[i];if(!p)continue;const q=(1.15+1.75*Math.max(0,1-p[3]/420))*z;if(p[2]<.14){disc(p[0],p[1],q*2.6,p[2]<-.2?"rgba(255,206,84,.34)":"rgba(255,206,84,.22)");disc(p[0],p[1],q,"#ffe989");}else{disc(p[0],p[1],q+.9,"#c9480d");disc(p[0],p[1],q,"#ffdf5e");}}
+    if(k>=.65){const ns=Math.floor(5+sm(.65,1,k)*34);for(let i=0;i<ns;i++){const a=i*2.4+t*.18*(1+i%3*.3),o=r*(1.14+(i%4)*.05),inc=.32+(i%5)*.13,X=Math.cos(a)*o,Y=Math.sin(a)*o*inc;if(Math.sin(a)<0&&Math.hypot(X,Y)<r+4)continue;sat(x+X,y+Y,Math.max(2.6,r*.0165),(i%5-2)*.22);}}
     if(k>=.84){const a=sm(.84,1,k),rx=r*1.42,ry=r*.3;g.globalAlpha=a;g.lineWidth=Math.max(3,r*.035);g.strokeStyle="#d9412b";g.beginPath();g.ellipse(x,y,rx,ry,-.16,0.12,Math.PI-.12);g.stroke();
       [.6,1.35,2.2].forEach(b=>{const px=x+Math.cos(-.16)*Math.cos(b)*rx-Math.sin(-.16)*Math.sin(b)*ry,py=y+Math.sin(-.16)*Math.cos(b)*rx+Math.cos(-.16)*Math.sin(b)*ry;disc(px,py,r*.045,"#fff");g.lineWidth=2;g.strokeStyle="#1b2130";g.stroke();});g.globalAlpha=1;tag("軌道リング",x-r*1.12,y+r*.62,a);}
   }
@@ -116,11 +104,12 @@
   // ---- 動き：視野の桁数に合わせた時間で、一定の速さに見えるように引いていく ----
   const U=k=>L10(span(k))+k*1.6;const inv=u=>{let a=kmin,b=kmax;for(let i=0;i<32;i++){const m=(a+b)/2;U(m)<u?a=m:b=m;}return (a+b)/2;};
   function fly(k){k=Math.max(kmin,Math.min(kmax,k));if(still.matches||!on){K=k;tw=null;paint();return;}const a=U(K),b=U(k);if(Math.abs(a-b)<.001){K=k;return;}tw={a,b,k,t0:performance.now(),d:Math.min(4200,900+Math.abs(b-a)*300)};}
-  let last=0;function loop(now){raf=0;if(!on)return;if(tw){const f=Math.min(1,(now-tw.t0)/tw.d),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;K=inv(tw.a+(tw.b-tw.a)*e);if(f>=1){K=tw.k;tw=null;}range.value=K;theme();}
-    if(tw||now-last>42){last=now;draw(now/1000);}if(!still.matches||tw)raf=requestAnimationFrame(loop);}
+  let last=0,gap=42,ema=5;function loop(now){raf=0;if(!on)return;if(tw){const f=Math.min(1,(now-tw.t0)/tw.d),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;K=inv(tw.a+(tw.b-tw.a)*e);if(f>=1){K=tw.k;tw=null;}range.value=K;theme();}
+    if(tw||now-last>gap){last=now;const a=performance.now();draw(now/1000);const d=performance.now()-a;ema+=(d-ema)*.1;gap=ema>16?100:ema>9?66:42;}if(!still.matches||tw)raf=requestAnimationFrame(loop);}
   const paint=()=>{if(on)draw(still.matches?4:performance.now()/1000);};
   const sync=()=>{const v=(!location.hash||location.hash==="#overview")&&vis&&!document.hidden;if(v&&!on){on=true;if(!raf)raf=requestAnimationFrame(loop);}else if(!v)on=false;if(!v&&(location.hash&&location.hash!=="#overview"))stop();};
   function theme(){box.classList.toggle("night",night(K));box.style.setProperty("--jg",`rgb(${S[idx][8]==="pre"&&!tw?"42,34,112":ground(K)})`);}
+  GLOBE.ready(()=>paint());
   new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);wide=!phone.matches;cx=wide?W*.7:W/2;cy=wide?H*.44:H*.49;paint();}).observe(cv);
   new IntersectionObserver(e=>{vis=e[0].isIntersecting;sync();}).observe(cv);
   document.addEventListener("visibilitychange",sync);window.addEventListener("hashchange",sync);

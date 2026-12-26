@@ -27,14 +27,14 @@
   window.ERA_FOG=(c,Y)=>{const [inh,civ]=OV[c.c3]||SUB[c.sub]||[-1e5,1500];return Y<inh?2:Y<civ?1:0;};
   // 各ビューの上に「いつの時点か」の帯
   const MSG={
-    "world-map":"もやの濃い地域＝まだ人類が住んでいない／薄い地域＝まだ国家や文明がない（国境は現在のもの）。その時代にまだないランドマークは隠しています。",
-    "space-map":"その時代に知られていなかった天体や、まだない人工衛星は隠しています。"};
+    "world-map":k=>k==="pre"?"この時代の陸と海の形です。国やランドマークはまだありません。":k==="future"?"国境は現在のものです。「もしも」の施設は、できていると想定した年になると地図に出ます。":"もやの濃い地域＝まだ人類が住んでいない／薄い地域＝まだ国家や文明がない（国境は現在のもの）。その時代にまだないランドマークは隠しています。",
+    "space-map":k=>k==="future"?"「もしも」の宇宙都市や宇宙船は、できていると想定した年になると出ます。":"その時代に知られていなかった天体や、まだない人工衛星は隠しています。"};
   const bars={};
   Object.keys(MSG).forEach(id=>{const sec=document.getElementById("v-"+id);if(!sec)return;const b=document.createElement("div");b.className="erabar";b.hidden=true;const h=sec.querySelector(".view-head");(h||sec.firstChild).after(b);bars[id]=b;});
   const yfmt=y=>y< -1e8?(-y/1e8).toFixed(1).replace(/\.0$/,"")+"億年前":y< -1e4?Math.round(-y/1e4).toLocaleString()+"万年前":y<0?"紀元前"+(-y).toLocaleString()+"年":y>1e9?"":y+"年";
   function upd(){const E=window.KERA;if(!E)return;const now=E.now;
     Object.entries(bars).forEach(([id,b])=>{b.hidden=now||E.kind==="future"&&window.KYEAR>1e9;if(b.hidden)return;
-      b.innerHTML=`<span class="erapill ${E.kind}">${E.when}</span><b>「${E.name}」の時点</b><span class="eramsg">${MSG[id]}</span><span class="erabtns"><button class="chip" data-now="1">現在に戻す</button><button class="chip" data-top="1">時代を変える</button></span>`;});}
+      b.innerHTML=`<span class="erapill ${E.kind}">${E.when}</span><b>「${E.name}」の時点</b><span class="eramsg">${MSG[id](E.kind)}</span><span class="erabtns"><button class="chip" data-now="1">現在に戻す</button><button class="chip" data-top="1">時代を変える</button></span>`;});}
   document.addEventListener("click",e=>{if(e.target.closest(".erabar [data-top]")){if(window.KSHELL)KSHELL.openEra();else window.scrollTo({top:0,behavior:"smooth"});}if(e.target.closest(".erabar [data-now]"))window.KSETK&&window.KSETK(.73);});
   window.addEventListener("k-year",upd);
   // 宇宙マップ：時代が変わったら今のスケールを作り直す

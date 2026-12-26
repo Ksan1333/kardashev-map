@@ -323,7 +323,7 @@ __SPACEPLANET__
         const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([SW,lmc]),new THREE.LineDashedMaterial({color:red,dashSize:3,gapSize:2,transparent:true,opacity:.6}));l.computeLineDistances();scene.add(l);}
       if(smc)mk("t3smc","小マゼラン雲の前哨基地",smc.clone().add(V(0,6,0)),30,"大マゼラン雲の先にある、さらに小さな銀河。","約20万光年");}}
   function t3Local(AP){const Y=YR();
-    if(Y>=50000)mk("t3merger","アンドロメダとの衝突への備え",AP.clone().multiplyScalar(.35).add(V(0,25,0)),60,"約45億年後、天の川銀河とアンドロメダ銀河は衝突・合体すると予測されている（実際の予測）。恒星どうしはほとんどぶつからないが、銀河の形は大きく変わる。","約45億年後");
+    if(Y>=50000)mk("t3merger","アンドロメダとの衝突への備え",AP.clone().multiplyScalar(.35).add(V(0,25,0)),60,"天の川銀河とアンドロメダ銀河が100億年以内に合体する確率は五分五分（2025年の研究）。合体しても恒星どうしはほとんどぶつからないが、銀河の形は大きく変わる。","数十億年以上先");
     if(Y>=1e6){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),AP]),new THREE.LineDashedMaterial({color:red,dashSize:8,gapSize:6,transparent:true,opacity:.7}));l.computeLineDistances();scene.add(l);
       const sh=sprite("#ffd27a",4,1);scene.add(sh);anims.push(t=>sh.position.copy(AP).multiplyScalar((t*.01)%1));
       mk("t3andro","アンドロメダへの銀河間移民船",AP.clone().multiplyScalar(.5).add(V(0,8,0)),80,"約250万光年の旅。光速の10%でも約2500万年かかる。船の中で何十万世代も暮らすか、意識を情報にして送るか（もしも）。","約250万光年");
@@ -394,7 +394,7 @@ __SPACEPLANET__
      ["t4sculptor","ちょうこくしつ座矮小銀河ゲート",P(287.5,-83.2,29),.9,"天の川銀河を回る小さな楕円体銀河。","約29万光年"],
      ["t4fornax","ろ座矮小銀河ゲート",P(237.1,-65.7,46),.9,"6つの球状星団をもつ小さな銀河。","約46万光年"],
      ["t4council","局部銀河群の評議会",AP.clone().multiplyScalar(.5).add(V(0,-18,0)),2.2,"80以上の銀河の文明の代表が、ゲートを通って集まる。銀河ごとに何百万年も別々に進化した文明どうしの話し合い。","二大銀河の間"],
-     ["t4milkomeda","銀河合体の準備（ミルコメダ計画）",AP.clone().multiplyScalar(.5),2.5,"約45億年後に天の川銀河とアンドロメダ銀河は合体する（実際の予測）。その日に向けて、恒星系の配置や通信網を何億年もかけて組み直す。","二大銀河の間"],
+     ["t4milkomeda","銀河合体の準備（ミルコメダ計画）",AP.clone().multiplyScalar(.5),2.5,"天の川銀河とアンドロメダ銀河は、100億年以内に五分五分の確率で合体する（2025年の研究）。その日に備えて、恒星系の配置や通信網を何億年もかけて組み直す。","二大銀河の間"],
      ["t4trade","銀河間交易ハブ",AP.clone().multiplyScalar(.3).add(V(12,6,0)),2,"銀河ごとに違う資源や技術、文化をやりとりする市場。","二大銀河の間"],
      ["t4dark","ダークマター地図局",V(-40,-30,20),1.6,"見えないダークマターの分布を、ゲートで送り込んだ観測機で立体的に測る。宇宙の物質の約85%はまだ正体不明。","局部銀河群"],
      ["t4lgedge","局部銀河群の外縁ゲート",V(-120,20,-80),2.5,"局部銀河群から、おとめ座銀河団などラニアケアの他の場所へ向かう出口。","局部銀河群の外側"]]);
@@ -529,7 +529,7 @@ __SPACEPLANET__
       if(T2(2700))t2Kuiper();const kbn=new THREE.Object3D();kbn.position.set(-420,0,0);scene.add(kbn);obj("kuiper","カイパーベルト",kbn,250,"海王星の外側に広がる氷の小天体の帯。","30〜50天文単位");
       const vo=(id,nm,dir,dist,d)=>{const end=dir.clone().normalize().multiplyScalar(dist);const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(52,0,0),end]),new THREE.LineBasicMaterial({color:"#7fb2ff",transparent:true,opacity:.7}));scene.add(l);
         const m=sphere(4,new THREE.MeshBasicMaterial({color:"#7fb2ff"}),10);m.position.copy(end);scene.add(m);m.add(sprite("#7fb2ff",30,.6));obj(id,nm,m,120,d,(dist/10).toFixed(0)+"天文単位");};
-      vo("voyager1","ボイジャー1号",V(.4,.6,.7),1690,"1977年打ち上げ。人工物で最も遠くにある。2026年11月18日に地球から1光日に達する予定。");
+      vo("voyager1","ボイジャー1号",V(.4,.6,.7),1690,"1977年打ち上げ。人工物で最も遠くにある。2026年11月18日に、地球から1光日（光で1日かかる距離）に達した。");
       vo("voyager2","ボイジャー2号",V(.5,-.55,-.65),1420,"天王星と海王星を訪れた唯一の探査機。");if(T2(2250))t1OuterEnd();if(T4())t4Outer();
     }},
    {id:"helio",name:"太陽圏とオールトの雲",unit:"1目盛＝1万5000億km（100天文単位）",desc:"太陽風が届く範囲（太陽圏）の外は恒星間空間。その外側を、彗星のふるさとオールトの雲が数万天文単位にわたって包む（存在は推定）。",dist:2400,min:3,max:5000,
@@ -600,7 +600,7 @@ __SPACEPLANET__
       const mw=new THREE.Object3D();mw.position.set(0,30,0);scene.add(mw);obj("mw","天の川銀河",mw,150,"夜空の天の川は、この円盤を内側から見た姿。","直径約10万光年");
       [["lmc","大マゼラン雲",SUNW.clone().add(gal(280.5,-32.9).multiplyScalar(160)),6],["smc","小マゼラン雲",SUNW.clone().add(gal(302.8,-44.3).multiplyScalar(200)),4]].forEach(([id,nm,p,s])=>{const pts=[];for(let i=0;i<2500;i++)pts.push(p.x+(R()-.5)*s*2,p.y+(R()-.5)*s,p.z+(R()-.5)*s*2);scene.add(points(pts,"#cfe0ff",.6,.8));const n=new THREE.Object3D();n.position.copy(p);scene.add(n);obj(id,nm,n,40,"天の川銀河を回る小さな伴銀河。南半球で肉眼で見える。",id==="lmc"?"約16万光年":"約20万光年");});if(T3())t3GalX();if(T4())t4Gal();
     }},
-   {id:"local",name:"局部銀河群",unit:"1目盛＝1万光年",desc:"天の川銀河とアンドロメダ銀河を中心とする、80以上の銀河の集まり。約45億年後、二つの銀河は衝突・合体すると予測されている。",dist:520,min:6,max:1200,
+   {id:"local",name:"局部銀河群",unit:"1目盛＝1万光年",desc:"天の川銀河とアンドロメダ銀河を中心とする、80以上の銀河の集まり。二つの銀河が100億年以内に合体する確率は五分五分（2025年の研究）。",dist:520,min:6,max:1200,
     build(){scene.add(new THREE.AmbientLight("#fff",1));const SPEC2={mw:{type:"barred",arms:4,minor:1,pitch:.24,bulge:.11,c1:"#ffe0b0",c2:"#c8d6ff",seed:4},an:{type:"spiral",arms:2,pitch:.22,bulge:.13,ring:.62,c1:"#ffe2b8",c2:"#c8d4ff",c3:"#ff7aa0"},tr:{type:"flocculent",arms:2,pitch:.35,bulge:.06,c1:"#ffe8d0",c2:"#bcd0ff"}};
       const gal=(cx,tilt,r,n,col,rot)=>{const sp=r===5?SPEC2.mw:r===11?SPEC2.an:SPEC2.tr;const g=new THREE.Group();g.add(galFX({...sp,size:r*2,gain:1.7,ring:0}));g.add(galStars({...sp,size:r*2,n:Math.round(n*.5),ps:r*.012}));g.position.copy(cx);g.rotation.set(tilt,0,rot);scene.add(g);return g;};
       const mw=gal(V(0,0,0),.2,5,8000,"#dfe8ff",0);obj("mw","天の川銀河",mw,30,"私たちの銀河。","—");

@@ -4,7 +4,7 @@
 
 6つのページがあり、6番目の「地球大全」は、地球の外から来た知的存在のための「この世のしくみ」の読みもの（<!-- eb-count -->序＋11部・68章<!-- /eb-count -->）です。
 
-**▶ 公開ページ：https://ksan1333.github.io/kardashev-map/** ／ **地球大全：https://ksan1333.github.io/kardashev-map/#earth-book**
+**▶ 公開ページ：https://map.ksan1333.com/** ／ **地球大全：https://map.ksan1333.com/#earth-book**
 
 ## できること
 
@@ -108,7 +108,9 @@ EB.add({id:"religion",ic:"🛐",t:"信仰と宗教",       // id は全章で重
 index.html        文明マップ（ビルド済みの1ファイル。GitHub Pages で公開。地球大全もこの中）
 earth.html        前の地球大全の URL を index.html の同じ場所へ送るだけのページ
 land.js           世界地図の3Dの風景（ビルド済み。3Dの枠が画面に入ったときに読む）
-build.js          src/ の部品を index.html と land.js にまとめ、earth.html を作るスクリプト
+data/shapes.js    国の形（ビルド済み。世界地図を開いたときに読む）
+ogp.png・icon-180.png  リンクを共有したときの画像と、ホーム画面のアイコン
+build.js          src/ の部品を index.html・land.js・data/shapes.js にまとめ、earth.html を作るスクリプト
 data/
   leaf-<分野>.js        系統樹の葉（題名と年）。系統樹を開いたとき・検索したときに読む
   note-<分野>.js        葉の短い説明。葉を押したときに読む
@@ -151,10 +153,11 @@ node build.js            # index.html・land.js・earth.html（転送）を作�
 node build.js --local    # index.local.html と earth.local.html を作る（node_modules/three を使うオフライン確認用）
 ```
 
-`src/` を編集したら `node build.js` を実行して、`index.html`・`land.js`・`earth.html` も一緒にコミットしてください。`*.local.html` はコミットしません。
+`src/` を編集したら `node build.js` を実行して、`index.html`・`land.js`・`data/shapes.js`・`earth.html` も一緒にコミットしてください。`*.local.html` はコミットしません。
 
 ## データと出典
 
+- 入口の地球（`src/globe.js`、データは `tools/globe/make_globe.py` で作る `src/globedata.json`）：Natural Earth 1:50m（パブリックドメイン）、NASA Blue Marble（パブリックドメイン）、GeoNames（CC BY 4.0）
 - 古地理（大陸移動）：PALEOMAP（Scotese 2016、Scotese & Wright 2018、CC BY 4.0）を2°格子に変換して使用。5.4億年より前はプレート回転による大まかな推定です。
 - 地形（グランドキャニオン）：米国地質調査所（USGS）3DEP の標高データ（1秒≒30m、パブリックドメイン）。エベレストは主な峰・尾根・氷河の位置と標高から推定した地形です。
 - 3D描画：[three.js](https://threejs.org/) r128（MIT License、cdnjs から読み込み）

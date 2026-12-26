@@ -78,5 +78,5 @@ const PALEO=(function(){
       d[p*4]=r;d[p*4+1]=gg;d[p*4+2]=b;d[p*4+3]=255;}
     out.width=W;out.height=H;g.putImageData(img,0,0);return out;}
   const label=ma=>(ma<=540?"":"推定・")+(ma<=0?"現在":ma<=25?"ほぼ現在の配置":ma<=120?"大西洋が広がっていく":ma<=180?"パンゲアの分裂":ma<=300?"超大陸パンゲア":ma<=480?"ゴンドワナ大陸とローレンシア":ma<=650?"大陸がばらばらに":ma<=1200?"超大陸ロディニア":ma<=2000?"超大陸ヌーナ（コロンビア）":"小さな原始大陸")+(ma<=540?"":"");
-  return {render,qAt,label,NAMES,PL,W,H};
+  return {render,qAt,label,NAMES,PL,W,H,grid};
 })();

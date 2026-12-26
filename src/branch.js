@@ -28,8 +28,8 @@ function BranchGraph(host,D,panel){
     let g=[];
     // 時代の帯
     D.bands.forEach(([a,b,n,col])=>{const x1=sx(a),x2=sx(b);if(x2<0||x1>w)return;g.push(`<rect x="${x1}" y="0" width="${x2-x1}" height="${h}" fill="${col}" opacity=".35"/><text x="${Math.max(x1,0)+6}" y="16" class="bgband">${Math.min(x2,w)-Math.max(x1,0)>n.length*13+12?n:""}</text>`);});
-    (D.bands2||[]).forEach(([a,b,n],i)=>{const x1=sx(a),x2=sx(b);if(x2-x1>34)g.push(`<rect x="${x1}" y="22" width="${x2-x1}" height="16" fill="${i%2?"#1b21300e":"#1b213019"}"/><text x="${(x1+x2)/2}" y="34" text-anchor="middle" class="bgband2">${n}</text>`);});
-    let lastX=-1e9;D.ticks.forEach(([t,l])=>{const x=sx(t);if(x<-40||x>w+40)return;if(x-lastX<l.length*12+10)return;lastX=x;g.push(`<line x1="${x}" x2="${x}" y1="42" y2="${h}" class="bgtick"/><text x="${x}" y="56" text-anchor="middle" class="bgtl">${l}</text>`);});
+    (D.bands2||[]).forEach(([a,b,n],i)=>{const x1=sx(a),x2=sx(b);if(x2-x1>34)g.push(`<rect x="${x1}" y="22" width="${x2-x1}" height="16" fill="${i%2?"#1b21300e":"#1b213019"}"/>${x2-x1>n.length*11.5+6?`<text x="${(x1+x2)/2}" y="34" text-anchor="middle" class="bgband2">${n}</text>`:""}`);});
+    let lastX=-1e9;D.ticks.forEach(([t,l])=>{const x=sx(t);if(x<-2||x>w+2)return;if(x-lastX<l.length*12+10)return;lastX=x;g.push(`<line x1="${x}" x2="${x}" y1="42" y2="${h}" class="bgtick"/>${(q=>`<text x="${q}" y="56" text-anchor="middle" class="bgtl">${l}</text>`)(Math.max(l.length*6+3,Math.min(w-l.length*6-3,x)))}`);});
     (D.marks||[]).forEach(([t,l])=>{if(c!==null&&t>c)return;const x=sx(t);g.push(`<line x1="${x}" x2="${x}" y1="62" y2="${h}" class="bgmark"/><text x="${x+3}" y="70" class="bgml">${k>1.6?l:"✕"}</text>`);});
     const yOf=l=>TOP+l.row*RH+RH/2;
     let con=[],lines=[],labs=[];
@@ -44,8 +44,8 @@ function BranchGraph(host,D,panel){
       let lastR=-1e9;(l.ev||[]).forEach((ev,i)=>{const [t,n,d]=ev;if(c!==null&&t>c)return;const x=sx(t);if(x<-20||x>w+20)return;
         lines.push(`<circle cx="${x}" cy="${y}" r="5" fill="#ffffff" stroke="${l.col}" stroke-width="2.4" class="bge" data-l="${l.id}" data-e="${i}"><title>${n}</title></circle>`);
         if(x>lastR){labs.push(`<text x="${x+7}" y="${y+19}" class="bgev" data-l="${l.id}" data-e="${i}">${n}</text>`);lastR=x+12+n.length*12.5;}});});
-    {const m=markY();if(m!==null&&m!==undefined){const x=sx(m);if(x>0&&x<w)g.push(`<line x1="${x}" x2="${x}" y1="0" y2="${h}" stroke="#8958d5" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/><text x="${x+6}" y="${TOP+14}" class="bgcut">◀ スライダーの時代</text>`);}}
-    if(D.now!==undefined){const x=sx(D.now);g.push(`<line x1="${x}" x2="${x}" y1="42" y2="${h}" stroke="#9b7112" stroke-width="1.6" stroke-dasharray="4 3"/>`);}
+    {const m=window.KERA&&window.KERA.now?null:markY();if(m!==null&&m!==undefined){const x=sx(m);if(x>0&&x<w)g.push(`<line x1="${x}" x2="${x}" y1="0" y2="${h}" stroke="#8958d5" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/><text x="${x+6}" y="${TOP+14}" class="bgcut">◀ スライダーの時代</text>`);}}
+    if(D.now!==undefined){const x=sx(D.now);g.push(`<line x1="${x}" x2="${x}" y1="42" y2="${h}" stroke="#9b7112" stroke-width="1.6" stroke-dasharray="4 3"/>`);if(x>0&&x<w&&!D.ticks.some(t=>t[1]==="現在"))labs.unshift(`<text x="${x+5}" y="${TOP+2}" class="bgnow">現在</text>`);}
     svg.innerHTML=g.join("")+con.join("")+lines.join("")+labs.join("");
     if(zl)zl.textContent="×"+k.toFixed(1);
   }
@@ -62,8 +62,8 @@ function BranchGraph(host,D,panel){
       ${l.ev&&l.ev.length?`<h4>主な出来事</h4><div class="whnav">${l.ev.map((x,i)=>`<button class="linkbtn" data-l="${l.id}" data-e="${i}"><span class="num">${fmt(x[0])}</span>　${x[1]}</button>`).join("")}</div>`:""}`;
     panel.hidden=false;panel.scrollTop=0;
     if(yrs<=2026&&window.THX)THX.quiet(yrs,D.unit==="yr"&&e?e[1]:undefined);}
-  function fmt(t){if(D.unit==="yr"){if(t< -10000)return "約"+Math.round(-t/1e4)+"万年前";if(t<0)return "紀元前"+Math.round(-t).toLocaleString()+"年";return (t>=10000?"西暦約"+Math.round(t/1e4).toLocaleString()+"万年":Math.floor(t)+"年")+(t>2026.5?"（もしも）":"");}
-    if(D.unit==="ma"){if(t===0)return "現在";const a=Math.abs(t);const s=a>=100?(a/100).toFixed(a>=1000?0:1).replace(/\.0$/,"")+"億年":a>=1?Math.round(a*100).toLocaleString()+"万年":Math.round(a*1e6).toLocaleString()+"年";return s+(t<0?"前":"後");}
+  function fmt(t){if(D.unit==="yr"){if(t< -10000)return "約"+(-t>=1e5?Math.round(-t/1e4):+(-t/1e4).toFixed(1))+"万年前";if(t<0)return "紀元前"+Math.round(-t).toLocaleString()+"年";return (t>=10000?"西暦約"+Math.round(t/1e4).toLocaleString()+"万年":Math.floor(t)+"年")+(t>2027?"（もしも）":"");}
+    if(D.unit==="ma"){if(t===0)return "現在";const a=Math.abs(t);const s=a>=100?(a/100).toFixed(1).replace(/\.0$/,"")+"億年":a>=1?Math.round(a*100).toLocaleString()+"万年":Math.round(a*1e6).toLocaleString()+"年";return s+(t<0?"前":"後");}
     if(t< -43)return "ビッグバン以前";const sec=10**t,yr=sec/3.156e7;
     if(sec<1){const n=String(Math.round(t));return "10"+n.split("").map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹⁻"["0123456789-".indexOf(c)]).join("")+"秒後";}if(yr<1)return sec<3600?Math.round(sec)+"秒後":Math.round(sec/86400)+"日後";
     if(yr<1e4)return Math.round(yr).toLocaleString()+"年後";if(yr<1e8)return Math.round(yr/1e4).toLocaleString()+"万年後";if(yr<1e12)return (yr/1e8).toFixed(yr<1e10?1:0).replace(/\.0$/,"")+"億年後";if(yr<1e16)return Math.round(yr/1e12)+"兆年後";return "10の"+Math.round(Math.log10(yr))+"乗年後";}
