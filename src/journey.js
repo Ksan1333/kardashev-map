@@ -26,7 +26,7 @@
   const AU=1.496e11,SQ=.4,PL=[["水星",.39,3,"#8d8378",1.1],["金星",.72,5,"#e9a94a",3.6],["地球",1,6,"#2f86d6",5.7],["火星",1.52,4.5,"#d0512b",2.5],["木星",5.2,13,"#c98a55",.5],["土星",9.5,11,"#e2bd74",3.9],["天王星",19.2,8,"#5fb9c4",5.6],["海王星",30,8,"#3f62c9",2.3]];
   const pp=i=>{const p=PL[i];return [Math.cos(p[4])*p[1]*AU,Math.sin(p[4])*p[1]*AU*SQ];};
   const SUN=[0,0],EARTH=pp(2),GAL=[-2.1e20,-1.0e20];
-  const phone=matchMedia("(max-width: 767px)");let wide=true,W=0,H=0,dpr=1,cx=0,cy=0,K=.73,idx=NOWI,tw=null,vis=true,on=false,raf=0;
+  const phone=matchMedia("(max-width: 767px)");let wide=true,W=0,H=0,dpr=1,cx=0,cy=0,txR=0,K=.73,idx=NOWI,tw=null,vis=true,on=false,raf=0;
   const disc=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
   function ball(x,y,r,c){disc(x,y,r,c);if(r<4)return;g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();g.fillStyle="rgba(30,20,60,.22)";g.beginPath();g.arc(x,y,r*1.02,0,7);g.arc(x-r*.42,y-r*.42,r*1.18,0,7,true);g.fill("evenodd");g.restore();}
   let boxes=[];
@@ -53,7 +53,7 @@
     if(k>.82){g.strokeStyle=`rgba(226,92,20,${sm(.82,1,k)*.55})`;g.lineWidth=1.2;g.beginPath();pts.forEach((p,i)=>{if(!p||!i)return;let b=null,d=r*.42;for(let j=0;j<i&&j<90;j++){const q=pts[j];if(!q)continue;const e=Math.hypot(p[0]-q[0],p[1]-q[1]);if(e<d){d=e;b=q;}}if(b){g.moveTo(b[0],b[1]);g.lineTo(p[0],p[1]);}});g.stroke();}
     // 夜の側はぼうっと光らせ、昼の側は小さな点にする
     for(let i=pts.length-1;i>=0;i--){const p=pts[i];if(!p)continue;const q=(1.15+1.75*Math.max(0,1-p[3]/420))*z;if(p[2]<.14){disc(p[0],p[1],q*2.6,p[2]<-.2?"rgba(255,206,84,.34)":"rgba(255,206,84,.22)");disc(p[0],p[1],q,"#ffe989");}else{disc(p[0],p[1],q+.9,"#c9480d");disc(p[0],p[1],q,"#ffdf5e");}}
-    if(k>=.65){const ns=Math.floor(5+sm(.65,1,k)*34);for(let i=0;i<ns;i++){const a=i*2.4+t*.18*(1+i%3*.3),o=r*(1.14+(i%4)*.05),inc=.32+(i%5)*.13,X=Math.cos(a)*o,Y=Math.sin(a)*o*inc;if(Math.sin(a)<0&&Math.hypot(X,Y)<r+4)continue;sat(x+X,y+Y,Math.max(2.6,r*.0165),(i%5-2)*.22);}}
+    if(k>=.65){const ns=Math.floor(5+sm(.65,1,k)*34);for(let i=0;i<ns;i++){const a=i*2.4+t*.18*(1+i%3*.3),o=r*(1.14+(i%4)*.05),inc=.32+(i%5)*.13,X=Math.cos(a)*o,Y=Math.sin(a)*o*inc;if(Math.sin(a)<0&&Math.hypot(X,Y)<r+4||x+X<txR)continue;sat(x+X,y+Y,Math.max(2.6,r*.0165),(i%5-2)*.22);}}
     if(k>=.84){const a=sm(.84,1,k),rx=r*1.42,ry=r*.3;g.globalAlpha=a;g.lineWidth=Math.max(3,r*.035);g.strokeStyle="#d9412b";g.beginPath();g.ellipse(x,y,rx,ry,-.16,0.12,Math.PI-.12);g.stroke();
       [.6,1.35,2.2].forEach(b=>{const px=x+Math.cos(-.16)*Math.cos(b)*rx-Math.sin(-.16)*Math.sin(b)*ry,py=y+Math.sin(-.16)*Math.cos(b)*rx+Math.cos(-.16)*Math.sin(b)*ry;disc(px,py,r*.045,"#fff");g.lineWidth=2;g.strokeStyle="#1b2130";g.stroke();});g.globalAlpha=1;tag("軌道リング",x-r*1.12,y+r*.62,a);}
   }
@@ -110,7 +110,7 @@
   const sync=()=>{const v=(!location.hash||location.hash==="#overview")&&vis&&!document.hidden;if(v&&!on){on=true;if(!raf)raf=requestAnimationFrame(loop);}else if(!v)on=false;if(!v&&(location.hash&&location.hash!=="#overview"))stop();};
   function theme(){box.classList.toggle("night",night(K));box.style.setProperty("--jg",`rgb(${S[idx][8]==="pre"&&!tw?"42,34,112":ground(K)})`);}
   GLOBE.ready(()=>paint());
-  new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);wide=!phone.matches;cx=wide?W*.7:W/2;cy=wide?H*.44:H*.49;paint();}).observe(cv);
+  new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);wide=!phone.matches;txR=wide&&$("kcard")?$("kcard").getBoundingClientRect().right-r.left+14:0;/* 衛星を文字に重ねない */cx=wide?W*.7:W/2;cy=wide?H*.44:H*.49;paint();}).observe(cv);
   new IntersectionObserver(e=>{vis=e[0].isIntersecting;sync();}).observe(cv);
   document.addEventListener("visibilitychange",sync);window.addEventListener("hashchange",sync);
   // ---- 操作 ----
