@@ -118,25 +118,12 @@ body.t1 .whev[data-fut="1"]{border-style:dashed}
 .whpanel.bgpanel{position:fixed;right:24px;top:110px;width:min(380px,90vw);max-height:calc(100vh - 140px);overflow:auto;z-index:30;box-shadow:0 12px 40px #1b21301f}
 .subh{margin:22px 0 10px;font-size:16px}.cshapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .cshape{border:1px solid var(--line);border-radius:12px;padding:12px;background:#1b213005}.cshape svg{width:120px;height:80px;display:block}.cshape b{display:block;margin:4px 0}.cshape p{font-size:12.5px;color:var(--muted);margin:0;line-height:1.6}
-.lforces{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.lforce{border:1px solid var(--line);border-left:4px solid var(--fc);border-radius:12px;padding:14px;background:#1b213005}.lfh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.lfh b{font-size:17px;color:var(--fc)}.lfh span{font-size:12px;color:var(--muted)}
-.lfbar{height:6px;border-radius:3px;background:#1b213010;margin:10px 0}.lfbar i{display:block;height:100%;border-radius:3px;background:var(--fc)}.lforce p{font-size:13px;line-height:1.7;color:#373d4c;margin:8px 0 0}
-.lforce dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12.5px;margin:0}.lforce dt{color:var(--muted)}
-.lformulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.lformula{border:1px solid var(--line);border-radius:12px;padding:14px;background:#1b213005}
-.lfm{font:500 19px "Times New Roman",serif;font-style:italic;color:var(--accent);padding:10px 0 12px;line-height:1.5;word-break:break-word}.lformula b{display:block}.lwho{font-size:12px;color:var(--muted)}.lformula p{font-size:13px;line-height:1.7;color:#373d4c;margin:6px 0 0}
 .ltable{border-collapse:collapse;width:100%;font-size:13.5px}.ltable th,.ltable td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}.ltable th{font-weight:600;width:28%}
-.lpgrid{display:grid;grid-template-columns:2fr 2fr 1fr 1fr;gap:14px}.lpcol h4{margin:0 0 8px;font-size:13px;color:var(--muted)}.lp2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lp1{display:grid;gap:8px}
-.lpart{position:relative;text-align:left;border:1px solid var(--line);border-top:3px solid var(--pc);border-radius:10px;background:#1b213007;padding:8px 10px;color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:1px;font-family:var(--font-body)}
-.lpart:hover{background:#1b213012}.lps{font:700 22px "Times New Roman",serif;color:var(--pc)}.lpn{font-size:12px;font-weight:600}.lpm,.lpq{font-size:10.5px;color:var(--muted)}.lpart.off,.pt.off{opacity:.25;filter:grayscale(1)}
 .ptwrap{overflow-x:auto;padding-bottom:6px;container-type:inline-size}.ptable{display:grid;grid-template-columns:repeat(18,minmax(52px,1fr));grid-template-rows:repeat(7,auto) 14px repeat(2,auto);gap:3px;min-width:980px}
 .pt{border:0;border-radius:6px;background:color-mix(in srgb,var(--ec) 22%,#ffffff);border-top:2px solid var(--ec);color:var(--text);padding:4px 3px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1;font-family:var(--font-body)}
 .pt:hover{background:color-mix(in srgb,var(--ec) 45%,#ffffff)}.pt b{font-size:16px}.ptz{font-size:9.5px;color:var(--muted);align-self:flex-start}.ptn{font-size:9.5px;color:#373d4c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ptgap{font-size:10px;color:var(--muted);display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:6px}
 .ptlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin:0 0 10px}.ptlegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.ptbig{display:flex;align-items:baseline;gap:10px}.ptbig span{color:var(--muted)}.ptbig b{font-size:44px;font-family:"Times New Roman",serif}
-.lmols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.lmol{text-align:left;border:1px solid var(--line);border-radius:10px;background:#1b213005;padding:10px 12px;color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:2px;font-family:var(--font-body)}
-.lmol:hover{background:#1b213010}.lmol span{color:var(--accent);font-size:13px}.lmol small{font-size:11.5px;color:var(--muted);line-height:1.5}
-@media (max-width:900px){.lpgrid{grid-template-columns:1fr 1fr}}
 .spwrap.mcwrap{grid-template-columns:200px 1fr 300px}.mclist{display:flex;flex-direction:column;gap:4px;max-height:560px;overflow-y:auto;padding-right:4px}
 .mclist button{text-align:left;border:1px solid var(--line);border-radius:8px;background:#1b213005;color:var(--text);padding:6px 9px;cursor:pointer;font-family:var(--font-body);display:flex;flex-direction:column}
 .mclist button small{font-size:10.5px;color:var(--muted)}.mclist button[aria-pressed="true"]{background:var(--accent);color:#ffffff;border-color:var(--accent)}.mclist button[aria-pressed="true"] small{color:#f3f1ec}
@@ -149,13 +136,10 @@ body.t1 .whev[data-fut="1"]{border-style:dashed}
 .thlinks{margin-top:8px;pointer-events:auto}.thcap .chip{pointer-events:auto}
 .thgo{align-self:flex-start}
 .c3d{display:block;width:100%;aspect-ratio:36/22;border-radius:9px;background:#ffffff;margin-bottom:10px}.c3d.sm{margin:-2px 0 6px;border-radius:6px}
-.lmol .c3d{margin-bottom:6px}
 .ctabs{display:flex;gap:2px;align-items:flex-end;border-bottom:1px solid #cfd1d5;overflow-x:auto;padding:0 6px;scrollbar-width:thin}
 .ctabs button{font:600 13px var(--font-body);color:var(--muted);background:#1b213007;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:9px 18px;cursor:pointer;white-space:nowrap;position:relative;top:1px}
 .ctabs button:hover{background:#1b213012;color:var(--text)}.ctabs button[aria-selected="true"]{background:#fbfcff;color:var(--text);border-color:#cfd1d5;padding-top:11px}
 .ctabbody{background:#fbfcff;border:1px solid #cfd1d5;border-top:0;border-radius:0 0 14px 14px;padding:18px}.ltab[hidden]{display:none}
-.lunsolved{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.lun{border:1px solid var(--line);border-radius:12px;padding:12px;background:#1b213005}
-.lun .lunc{font-size:11px;font-weight:700;color:var(--muted)}.lun b{display:block;font-size:15px;margin:2px 0 4px}.lun p{font-size:12.5px;line-height:1.65;color:#373d4c;margin:0 0 6px}.lun .lunst{font-size:11.5px;color:var(--accent)}.lunh{grid-column:1/-1;margin:8px 0 0;font-size:14px}
 .thbar2{display:block;width:100%;border:1px solid var(--line);border-radius:10px;background:#0a0f1f;cursor:grab;touch-action:none;user-select:none}
 .thbarhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:4px}.thbz{display:flex;gap:4px}.thbz button{font:600 12px var(--font-body);color:var(--text);background:#1b21300b;border:1px solid var(--line);border-radius:7px;padding:3px 9px;cursor:pointer}
 .tbph{font-size:10.5px;fill:#cfd7ea;font-weight:700}.tbl{font-size:10.5px;fill:#cbd3e6}.tbtip{font-size:11px;fill:#fff}.tbev{cursor:pointer}
@@ -907,7 +891,7 @@ body.fs-on{overflow:hidden}
   body.dock-push .toast{left:calc(50% + var(--sideW)/2 - var(--dockW)/2)}
   #mapbox{min-height:300px;height:clamp(300px,calc(var(--stw,1130px) * .52),min(64vh,620px))}
 }
-@media (min-width:1280px) and (max-width:1499px){body.dock-push .loc,body.dock-push .pmrow{grid-template-columns:minmax(0,1fr)}body.dock-push .lpgrid{grid-template-columns:1fr 1fr}}
+@media (min-width:1280px) and (max-width:1499px){body.dock-push .loc,body.dock-push .pmrow{grid-template-columns:minmax(0,1fr)}}
 @keyframes dockin{from{transform:translateX(28px);opacity:0}}
 .toast{bottom:24px;left:calc(50% + var(--sideW)/2);font-size:13.5px}
 
@@ -923,7 +907,7 @@ body.fs-on{overflow:hidden}
 .hxfs{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--line-2);border-radius:5px;font-size:12px}
 
 /* ---- 全体の説明文を読みやすい大きさに（13px以上） ---- */
-.whhint,.ccount,.dayhint,.spbarhead,.thbarhead,.whcount,.sphint,.pmhead span,.cshape p,.lun p,.spshd,.tgbody p,.tgbody li,.slot p,.card p{font-size:13px!important}
+.whhint,.ccount,.dayhint,.spbarhead,.thbarhead,.whcount,.sphint,.pmhead span,.cshape p,.spshd,.tgbody p,.tgbody li,.slot p,.card p{font-size:13px!important}
 .lvbody li,.lvbody p,.lvmyth dt,.lvmyth dd{font-size:13px!important}
 .lvmore summary{font-size:13px}
 
@@ -1051,7 +1035,6 @@ body.fs-on{overflow:hidden}
   .mnode .v{font-size:15.5px}
   .mnode .t{font-size:14px}
   /* 宇宙の法則 */
-  .lpgrid{grid-template-columns:1fr}
   .ctabbody{padding:14px}
   /* 詳細：画面の下から出るシート（PCの右パネルと同じ中身・同じ閉じ方） */
   .dsheet{position:fixed;left:0;right:0;bottom:calc(var(--tabH) + var(--sab));z-index:320;max-height:min(64svh,calc(100svh - var(--stickyH) - var(--tabH) - var(--sab) - 18px));border:1px solid var(--line-2);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -14px 40px #1b213025;transition:max-height .28s ease}
@@ -1507,11 +1490,11 @@ __UI3CSS__
   </section>
   <section class="view" id="v-laws">
     <div class="view-head"><h2>宇宙の法則</h2><p class="lead">宇宙を動かす4つの力、素粒子、118の元素、分子、公式、定数、未解決問題。</p>
-      <details class="vh-more"><summary>見方と操作</summary><p>宇宙を動かす4つの力、主な公式と定数、物質のいちばん小さな部品（素粒子）、118の元素、身近な分子。元素・素粒子・分子を押すと説明が出て、「ミクロの世界」で3Dモデルを見られます。</p></details></div>
+      <details class="vh-more"><summary>見方と操作</summary><p>宇宙を動かす4つの力、主な公式と定数、物質のいちばん小さな部品（素粒子）、118の元素、身近な分子。元素・素粒子・分子を押すとくわしい説明が出て、そこから「ミクロの世界」へも行けます。公式の文字の色は、絵の中の色とそろえてあります。</p></details></div>
     <div class="ui-seg" id="ltabs" role="tablist" aria-label="宇宙の法則の切り替え"><button data-t="forces">4つの力</button><button data-t="parts">素粒子</button><button data-t="pt">周期表</button><button data-t="mols">分子</button><button data-t="formulas">公式</button><button data-t="consts">物理定数</button><button data-t="unsolved">未解決問題</button></div>
     <div class="ctabbody">
-    <div class="ltab" data-t="forces"><div class="lforces" id="lforces"></div></div>
-    <div class="ltab" data-t="parts"><p class="note" style="margin-top:0">物質を作る粒子（クオーク・レプトン）と、力を伝える粒子。スライダーの時代にまだ見つかっていない粒子は暗く表示します。</p><div id="lparts"></div></div>
+    <div class="ltab" data-t="forces"><div class="lforces" id="lforces"></div><div class="lfscale" id="lfscale"></div></div>
+    <div class="ltab" data-t="parts"><div id="lparts"></div></div>
     <div class="ltab" data-t="pt"><p class="note" id="ptcount" style="margin-top:0"></p><div class="ptlegend" id="ptlegend"></div><div class="ptwrap"><div class="ptable" id="ptable"></div></div></div>
     <div class="ltab" data-t="mols"><div class="lmols" id="lmols"></div></div>
     <div class="ltab" data-t="formulas"><div class="lformulas" id="lformulas"></div></div>
@@ -1725,6 +1708,11 @@ __PLATE__
 __PLATELIFE__
 __PLATEBODY__
 __PLATETIME__
+__PLATESCI__
+__PLATESCIB__
+__PLATESCIC__
+__PLATESCID__
+__PLATESCIE__
 __EVPARTS__
 __EVPARTS2__
 __EVSCENE__
@@ -1745,7 +1733,7 @@ __LAWS3D__
 __LAWS__
 window.EBIDX=__EBINDEX__;
 __LVINFO__
-__MICRO3D__
+__MICRO__
 __SEARCH__
 __SHELL__
 __EBCORE__

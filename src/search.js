@@ -10,6 +10,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>`);
   const sx=$("sx"),q=$("sxq"),res=$("sxres"),fil=$("sxfil"),hx=$("hx");
   // ---- 正規化（カタカナ→ひらがな、全角→半角、小文字） ----
+  const plain=s=>String(s).replace(/<[^>]+>/g,"");
   const norm=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s・,，、。「」『』"']/g,"");
   const KIND={view:["🧭","ページ"],book:["📘","地球大全"],era:["⏳","時代"],field:["🗂","分野"],hist:["🏛","世界史"],tl:["🌌","宇宙・地球史"],tree:["🌳","系統樹"],leaf:["🍃","系統樹の葉"],country:["🏳","国・地域"],place:["📍","ランドマーク"],space:["🔭","宇宙"],micro:["🔬","ミクロ"],life:["🧬","生き物"],law:["⚛","法則・元素"]};
   const FIL=[["all","すべて",null],["ev","出来事",["hist","tl","era"]],["tree","系統樹・分野",["tree","field"]],["leaf","系統樹の葉",["leaf"]],["geo","国・場所",["country","place"]],["sp","宇宙",["space"]],["mi","ミクロ・生き物",["micro","life"]],["law","法則・元素",["law"]],["book","地球大全・ページ",["book","view"]]];
@@ -69,9 +70,9 @@
     T(()=>ELEMENTS.forEach(e=>add("law",`${e.ja}（${e.sym}）`,`元素・原子番号${e.Z}・${(ECAT[e.cat]||[""])[0]}`,`${e.sym} 元素${e.Z}`,()=>go.law("pt",`#ptable [data-z="${e.Z}"]`))));
     T(()=>PARTICLES.forEach(p=>add("law",`${p[1]}（${p[0]}）`,`素粒子・${PCAT[p[2]][0]}・${p[4]}`,p[6],()=>go.law("parts",`#lparts [data-p="${p[0]}"]`))));
     T(()=>MOLS.forEach(m=>add("law",m[1],`分子・${m[2]}`,m[3],()=>go.law("mols",`#lmols [data-m="${m[0]}"]`))));
-    T(()=>FORCES.forEach((f,i)=>add("law",f[0],"宇宙の4つの力",`${f[3]} ${f[4]}`,()=>go.law("forces",null,["#lforces .lforce",i]))));
-    T(()=>FORMULAS.forEach((f,i)=>add("law",f[0],`公式・${f[2]}`,`${f[1]} ${f[3]}`,()=>go.law("formulas",null,["#lformulas .lformula",i]))));
-    T(()=>CONSTS.forEach((c,i)=>add("law",c[0],`物理定数・${c[1]}`,c[2],()=>go.law("consts",null,["#lconsts tr",i]))));
+    T(()=>FORCES.forEach((f,i)=>add("law",f[0],"宇宙の4つの力",`${f[4]} ${f[5]} ${f[8]}`,()=>go.law("forces",null,["#lforces .lforce",i]))));
+    T(()=>FORMULAS.forEach((f,i)=>add("law",f[0],`公式・${f[2]}`,`${plain(f[1])} ${f[3]}`,()=>go.law("formulas",null,["#lformulas .lformula",i]))));
+    T(()=>CONSTS.forEach((c,i)=>add("law",c[0],`物理定数・${plain(c[1])}`,c[2]+" "+c[3],()=>go.law("consts",null,["#lconsts tr",i]))));
     T(()=>UNSOLVED.forEach((u,i)=>add("law",u[1],`未解決問題・${u[0]}`,`${u[2]} ${u[3]||""}`,()=>go.law("unsolved",null,["#lunsolved .lun",i]))));
   }
   function search(str){if(!IDX)build();const toks=norm(str).length?String(str).normalize("NFKC").toLowerCase().split(/\s+/).map(norm).filter(Boolean):[];

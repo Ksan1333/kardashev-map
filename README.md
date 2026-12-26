@@ -100,6 +100,8 @@ EB.add({id:"religion",ic:"🛐",t:"信仰と宗教",       // id は全章で重
 
 明るい図鑑。白い地に大きな図を置き、ページごとに「巻」の色を1色もつ（全体＝朱 `#d9412b`、年表＝藍 `#2b4c9b`、宇宙・地球・ミクロ＝紫 `#4b3a8f`、系統樹＝緑 `#2a7a4b`、法則＝黄 `#f2b51d`、地球大全＝青緑 `#12758f`）。左のメニューは本の背で、いまのページの背だけが右へ飛び出して題になる（「見方と操作」もそこ。1099px以下は細い1行の題）。動く場面は2D調でそろえる（濃い藍 `#2a2270` か明るい地に、平らな色・影は2〜3段・細い輪郭線）。法則カード・歴史シアター・出来事の挿絵は 2D の描画（`flat2d.js`）、宇宙・ミクロは回せる3Dのまま `toon.js` が2D調に塗る（重い端末では輪郭線だけ自動でやめる）。世界地図の風景だけは例外で、実際の眺めに近い3D（`land_*.js`）で描く。色・部品は `src/ui3.css` にまとめてあり（`guide.template.html` の `<style>` の最後に入る）、見た目を直すときはまずここを直す。図の線や文字の色は、白地で読める濃さにする（`INK()` が明るすぎる色を濃くする）。
 
+図案（`plate*.js`）の動きは SMIL で書き、`PLATE.play()` が、画面に見えている絵だけを1秒30コマまでで進める。「宇宙の法則」の公式は、式の文字の色と絵の中の色（力＝赤、質量や電気＝青、距離や加速度＝緑、エネルギー＝橙、波＝紫）をそろえる。
+
 系統樹は、下から上へ伸びる木（`graphtree.js`）。高さが時代で、そのとき生きている枝をすき間なく左右に並べる。子の枝は親のすぐ隣で生まれ、あとから生まれた枝に押されて外へ広がる。葉は種類ごとの枝に、その年の高さで付く（年の数が多いほど横に茂り、よく話題になるものほど枝の近く）。節目は点と名前で、緑の葉＝現役・黄の葉＝衰退中・灰色の枝＝消滅・青緑の葉＝未来・金の実＝暮らしを変えた発明。空・枝・葉は canvas、名前と目盛りは SVG。名前は重ならない分だけ出し、拡大すると増える。葉のデータは `data/` から必要な分野だけ読む。年表は、狭い画面では文字が重ならない幅まで広げて始まり、「全体」で1画面に収まる。
 
 ## ファイル構成
@@ -133,14 +135,14 @@ src/
 |---|---|
 | 画面の枠 | `shell.js`（左のメニュー・下のタブ・時代のシート・詳細パネル（PCは右・スマホは下）・図の操作バーの全画面と −／＋・ピンチ操作）`layout.js` |
 | 入口のズームの旅 | `journey.js`（K の値から視野の大きさを決め、天体を実際の距離の比で描く。大きさは誇張） |
-| 図案 | `plate.js`（切手の枠・網点・部位名の置き方）`plate_life.js`（生き物）`plate_body.js`（体・細胞・分子・微生物）`plate_time.js`（宇宙・地球史の挿絵）`ev_parts.js` `ev_parts2.js`（出来事の絵の部品 約450種）`ev_scene.js`（世界史481件の絵。1行＝1件）`ev_lane.js`（年表の枝と歴史シアターの絵） |
+| 図案 | `plate.js`（切手の枠・網点・部位名の置き方）`plate_life.js`（生き物）`plate_body.js`（体・細胞・分子・微生物）`plate_time.js`（宇宙・地球史の挿絵）`plate_sci.js`（分子）`plate_sci_b.js`（物質・原子・原子核・クオーク・量子）`plate_sci_c.js`（ひも・次元・プランク長・情報）`plate_sci_d.js`（素粒子・4つの力・公式）`plate_sci_e.js`（未解決問題）`ev_parts.js` `ev_parts2.js`（出来事の絵の部品 約450種）`ev_scene.js`（世界史481件の絵。1行＝1件）`ev_lane.js`（年表の枝と歴史シアターの絵） |
 | 見た目 | `ui3.css`・`flat2d.js`（場面を平らな2Dで描く。WebGL 不要）・`toon.js`（3Dの場面を2D調に塗る） |
 | 時代スライダー・時代連動 | `kslider.js` `era.js` `eradata.js` `typeguide.js` |
 | 年表・シアター | `tlstory.js`（読む年表の章と出来事）`branch.js` `branchdata.js` `histbranch.js` `newviews.js` `worldhist*.js` `theater.js` |
-| 宇宙・地図・ミクロ | `space3d.js`（`spacefx.js` 星雲・銀河・恒星のシェーダー、`spaceplanet.js` 惑星と断面、`spacebr.js` 分岐、`planetmap.js` サイドバーに出す惑星の地図）`gitnav.js` `spaceview.js` `worldmap.js` `paleo.js` `micro3d.js`（生き物〜生体分子は `plate.js` の切手の図案、分子より先は3D）`microx.js`（体と器官・細胞の中・生体分子・物質・プランク長より下） `levelinfo.js` |
+| 宇宙・地図・ミクロ | `space3d.js`（`spacefx.js` 星雲・銀河・恒星のシェーダー、`spaceplanet.js` 惑星と断面、`spacebr.js` 分岐、`planetmap.js` サイドバーに出す惑星の地図）`gitnav.js` `spaceview.js` `worldmap.js` `paleo.js` `micro.js`（ミクロの段階の移動・一覧・説明。絵はすべて図案） `levelinfo.js` |
 | 世界地図の風景 | `land_core.js`（空・日差し・影・水・天気・カメラ）`land_kit.js`（形・模様・木・人・乗り物の部品）`land_a.js` `land_b.js` `land_c.js`（実在の30か所）`land_d.js`（「もしも」の10か所）`land_biome.js`（国ごとの眺め） |
 | 系統樹 | `graph.js`（操作・詳細・横の線の図）`graphtree.js`（木の形の配置と描画） `treedata.js` `treeadd*.js` |
-| 法則・検索 | `laws.js` `laws3d.js` `microdata.js` `search.js`（地球大全の章と見出しも検索できる） |
+| 法則・検索 | `laws.js` `microdata.js` `search.js`（地球大全の章と見出しも検索できる） |
 | 地球大全 | `ebview.js` `eb_core.js` `eb_p*.js`（立体図は宇宙の法則と同じ `laws3d.js`、分子は `microdata.js`） |
 | 未来（もしも） | `type1data.js` `t2data.js` `t3data.js` `t1pins.json` `futacad.js`（Type I・IIの学問150）`futtree.js`（文化・政治・国家・戦争・経済 各50） |
 
