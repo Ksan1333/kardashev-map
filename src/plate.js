@@ -74,8 +74,8 @@ window.PLATE=(()=>{
   const art=id=>{const D=DEF[id];return`<rect width="400" height="320" fill="${col(D.bg)}"/>${D.fn(A)}`;};
   // 部位の名前：切手の中に収め、額面・消印・名前とぶつからない位置へ少し動かす
   const wd=(t,fs)=>[...t].reduce((q,c)=>q+(c.charCodeAt(0)>255?fs:fs*.6),0);
-  function place(D,fs,nmW){const B=nmW>0?[[16,268,28+nmW,304]]:[],lab=typeof D.lab==="function"?D.lab():D.lab;return(lab||[]).map(([t,x,y,px,py])=>{const end=x<px,w=wd(t,fs);let x0=end?x-w:x;x0=Math.max(21,Math.min(379-w,x0));if(nmW>0&&y<48&&x0+w>255)y=52;for(let i=0;i<8;i++){const h=B.find(b=>x0<b[2]&&x0+w>b[0]&&y-fs<b[3]&&y+3>b[1]);if(!h)break;y=h[1]>200?h[1]-4:h[3]+fs+2;}B.push([x0-3,y-fs-1,x0+w+3,y+4]);return{t,x:x0,y,w,px,py};});}
-  const labels=(L,fs)=>L.map(q=>{const cx=q.px<q.x?q.x-3:q.px>q.x+q.w?q.x+q.w+3:q.px,cy=q.px<q.x||q.px>q.x+q.w?q.y-fs*.35:q.py>q.y?q.y+4:q.y-fs-1;return`<path d="M${cx},${cy}L${q.px},${q.py}" stroke="#fffdf6" stroke-width="3.2"/><path d="M${cx},${cy}L${q.px},${q.py}" stroke="#1d2340" stroke-width="1.3"/><circle cx="${q.px}" cy="${q.py}" r="2.6" fill="#1d2340" stroke="#fffdf6" stroke-width="1"/><text x="${q.x}" y="${q.y}" class="pl-lb" font-size="${fs}">${esc(q.t)}</text>`;}).join("");
+  function place(D,fs,nmW){const B=nmW>0?[[16,268,28+nmW,304]]:[],lab=typeof D.lab==="function"?D.lab():D.lab;return(lab||[]).map(([t,x,y,px,py,an])=>{const end=an?an==="e":x<px,w=wd(t,fs);let x0=end?x-w:x;x0=Math.max(21,Math.min(379-w,x0));if(nmW>0&&y<48&&x0+w>255)y=52;for(let i=0;i<8;i++){const h=B.find(b=>x0<b[2]&&x0+w>b[0]&&y-fs<b[3]&&y+3>b[1]);if(!h)break;y=h[1]>200?h[1]-4:h[3]+fs+2;}B.push([x0-3,y-fs-1,x0+w+3,y+4]);return{t,x:x0,y,w,px,py};});}
+  const labels=(L,fs)=>L.map(q=>{if(q.px==null||q.px==="")return`<text x="${q.x}" y="${q.y}" class="pl-lb" font-size="${fs}">${esc(q.t)}</text>`;const cx=q.px<q.x?q.x-3:q.px>q.x+q.w?q.x+q.w+3:q.px,cy=q.px<q.x||q.px>q.x+q.w?q.y-fs*.35:q.py>q.y?q.y+4:q.y-fs-1;return`<path d="M${cx},${cy}L${q.px},${q.py}" stroke="#fffdf6" stroke-width="3.2"/><path d="M${cx},${cy}L${q.px},${q.py}" stroke="#1d2340" stroke-width="1.3"/><circle cx="${q.px}" cy="${q.py}" r="2.6" fill="#1d2340" stroke="#fffdf6" stroke-width="1"/><text x="${q.x}" y="${q.y}" class="pl-lb" font-size="${fs}">${esc(q.t)}</text>`;}).join("");
   // 消印：名前や部位名のない角に押す
   const mark=(L,nmW)=>[[54,52,0],[330,262,1]].find(([x,y])=>!L.some(q=>q.x<x+(x<200?84:40)&&q.x+q.w>x-(x<200?38:84)&&q.y-11<y+36&&q.y+3>y-36)&&!(x<200&&y>200&&nmW>0&&y>250));
   // 切手1枚。o={name,size,kind,fs}
@@ -90,6 +90,8 @@ window.PLATE=(()=>{
   const thumb=(id,cut)=>quiet(()=>DEF[id]?own(`<svg viewBox="15 15 370 290" class="pl-th" aria-hidden="true"${cut?' preserveAspectRatio="xMidYMid slice"':""}><defs>${HT}</defs>${art(id)}</svg>`):"");
   // 小さい画像（表の中など、数が多い所で使う。1枚の絵として扱うので軽い）
   const IMG={},img=(id,vb="15 45 370 222")=>DEF[id]?IMG[id+vb]??=quiet(()=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" font-family="sans-serif"><defs>${HT}</defs>${art(id)}</svg>`)):"";
+  // ほかの絵を部品として入れる
+  const raw=(id,x,y,s=1)=>DEF[id]?`<g transform="translate(${x},${y}) scale(${s})">${DEF[id].fn(A)}</g>`:"";
   const alias=(id,from)=>{if(DEF[from]&&!DEF[id])DEF[id]=DEF[from];};
-  return{A,add,alias,img,stamp,thumb,pic,play,has:id=>!!DEF[id],ids:()=>Object.keys(DEF)};
+  return{A,add,alias,raw,img,stamp,thumb,pic,play,has:id=>!!DEF[id],ids:()=>Object.keys(DEF)};
 })();

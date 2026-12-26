@@ -27,7 +27,7 @@
     const tree=(typeof TREE!=="undefined")?TREE.flatMap(f=>f.nodes.filter(n=>Math.abs(n[3]-yr)<=w).map(n=>[f.name,n[1],n[3]])).sort((a,b)=>Math.abs(a[2]-yr)-Math.abs(b[2]-yr)).slice(0,8):[];
     const q=encodeURIComponent(t.replace(/（.*?）/g,"").split(/[・と]/)[0]);
     const btn=x=>`<button class="linkbtn" data-id="${x.id}"><span class="num">${x[0]}</span>　${x[3]}</button>`;
-    panel.innerHTML=`<button class="gclose" data-close="1" aria-label="閉じる">×</button><div class="evpic">${EVPIC.html(EVPIC.hist(id))}</div><button class="chip thgo" data-th="${yr}" data-tt="${t}">🎬 地球の映像で通し再生</button>
+    panel.innerHTML=`<button class="gclose" data-close="1" aria-label="閉じる">×</button><div class="evpic">${EVPIC.html(EVPIC.hist(id))}</div><button class="chip thgo" data-th="${yr}" data-tt="${t}">▶ 地球の映像で通し再生</button>
       <div class="meta"><span class="pill" style="color:${RCOL[r]};border-color:${RCOL[r]}">${r}</span><span>${eraOf(yr)}</span></div>
       <div class="whdy num">${y}</div><h3>${t}</h3>${d?`<p>${d}</p>`:""}
       <div class="whtags">${tags.map(x=>`<span class="tag">${x}</span>`).join("")}</div>

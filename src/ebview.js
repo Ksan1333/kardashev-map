@@ -20,13 +20,15 @@ window.EBVIEW=(()=>{
 
   // ---- 検索の材料（本文の文字だけ） ----
   const IDX=chapters.map(c=>{const hs=[...c.h.matchAll(/<h4[^>]*>([\s\S]*?)<\/h4>/g)].map(m=>plain(m[1]));const t=plain(c.h);return {c,t,nt:norm(t),nti:norm(c.t+" "+(c.k||"")),hs,nhs:hs.map(norm)};});
-  const nTables=(chapters.map(c=>c.h).join("").match(/<table/g)||[]).length;
-  const nHeads=IDX.reduce((a,x)=>a+x.hs.length,0);
+  // 部の色と、章の扉絵（plate_book.js の bk|章のid）
+  const PC={intro:"#1b2130",number:"#2b62c9",matter:"#7347c9",cosmos:"#1d3f94",earth:"#12758f",life:"#1f7a4a",human:"#cf3a55",society:"#b9540f",culture:"#a33a86",tech:"#4d5b76",history:"#8a4f2d",now:"#b3283f"};
+  // 扉絵の小さい画像は、画面に近づいたものから作る
+  const seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;seen.unobserve(e.target);e.target.src=PLATE.img("bk|"+e.target.dataset.bk,"0 35 400 250");}),{rootMargin:"500px"});
   $("ebcount").textContent=`序＋${parts.length-1}部・${chapters.length}章`;
 
   // ---- 目次（「目次」ボタンで開く） ----
-  toc.innerHTML=`<a class="ebtoc-home" href="#earth-book" data-id=""><span aria-hidden="true">📘</span>表紙と全体の目次</a><div class="ebtocg">`+
-    parts.map(p=>`<div class="ebtoc-part"><div class="ebtoc-ph"><span aria-hidden="true">${p.ic}</span><small>${pLabel(p)}</small>${p.t}</div>${p.ch.map(c=>`<a class="ebtoc-ch" href="#eb-${c.id}" data-id="${c.id}"><span class="ebn">${c.n}</span><span>${c.t}</span></a>`).join("")}</div>`).join("")+`</div>`;
+  toc.innerHTML=`<a class="ebtoc-home" href="#earth-book" data-id="">表紙と、絵でたどる目次</a><div class="ebtocg">`+
+    parts.map(p=>`<div class="ebtoc-part" style="--pc:${PC[p.id]}"><div class="ebtoc-ph"><small>${pLabel(p)}</small>${p.t}</div>${p.ch.map(c=>`<a class="ebtoc-ch" href="#eb-${c.id}" data-id="${c.id}"><span class="ebn">${c.n}</span><span>${c.t}</span></a>`).join("")}</div>`).join("")+`</div>`;
   function openToc(){toc.hidden=false;tocb.setAttribute("aria-expanded","true");qres.hidden=true;const a=toc.querySelector("a.on");if(a)a.scrollIntoView({block:"nearest"});}
   function closeToc(){if(toc.hidden)return;toc.hidden=true;tocb.setAttribute("aria-expanded","false");}
   tocb.addEventListener("click",()=>toc.hidden?openToc():closeToc());
@@ -37,13 +39,14 @@ window.EBVIEW=(()=>{
   function cover(pid){
     const last=byId[store.get("eb:last")];
     main.innerHTML=`<section class="ebcover">
-      <div class="cv-hero"><div><h3 class="cv-title">この世のしくみを、順に<small>数と物質から、宇宙・地球・生命・人間・社会・文化・技術・歴史まで</small></h3>
+      <div class="cv-top"><div class="cv-pic">${PLATE.pic("bk|cover",{name:"月の上で地球大全を読む宇宙人"})}</div>
+        <div class="cv-txt"><h3 class="cv-title">この世のしくみを、順に</h3>
         <p class="eblead">地球の外から来た知的存在が「地球とは何か、人類とは何か」を理解するための手引きです。前の章の言葉を使って次の章を説明するので、はじめから順に読むと全体がつながります。</p>
-        <div class="cv-act"><a class="ebbtn pri" href="#eb-${chapters[0].id}">最初から読む</a>${last?`<a class="ebbtn" href="#eb-${last.id}">続きから：${esc(last.t)}</a>`:""}</div></div>
-        <div class="cv-stats"><div><b class="num">${parts.length-1}</b><small>部（＋序）</small></div><div><b class="num">${chapters.length}</b><small>章</small></div><div><b class="num">${nTables}</b><small>表</small></div><div><b class="num">${nHeads}</b><small>見出し</small></div></div></div>
-      <div class="cv-parts">${parts.map(p=>`<section class="cv-part" id="eb-part-${p.id}"><h3><span aria-hidden="true">${p.ic}</span><small>${pLabel(p)}</small>${p.t}</h3><p>${p.desc}</p><ol>${p.ch.map(c=>`<li><a href="#eb-${c.id}"><span class="ebn">${c.n}</span><span>${c.t}</span></a></li>`).join("")}</ol></section>`).join("")}</div>
+        <div class="cv-act"><a class="ebbtn pri" href="#eb-${chapters[0].id}">最初から読む</a>${last?`<a class="ebbtn" href="#eb-${last.id}">続きから：${esc(last.t)}</a>`:""}</div></div></div>
+      ${parts.map((p,i)=>`<section class="cv-part" id="eb-part-${p.id}" style="--pc:${PC[p.id]}"><header><b class="cv-no">${i||"序"}</b><h3>${p.t}</h3><p>${p.desc}</p></header><ol>${p.ch.map(c=>`<li><a href="#eb-${c.id}"><img data-bk="${c.id}" alt="" width="400" height="250" decoding="async"><span class="ebn">${c.n}</span><b>${c.t}</b></a></li>`).join("")}</ol></section>`).join("")}
       <p class="cv-foot">数字は概数です。年によって変わる数字には、年と出典を添えています（各章の終わりの「出典・注」）。2027年より後のことは予測や想像で、全体マップの「もしもの世界（Type I〜IV）」とつながっています。</p>
     </section>`;
+    PLATE.play(main);main.querySelectorAll("img[data-bk]").forEach(m=>seen.observe(m));
     side.innerHTML="";side.hidden=true;view.classList.remove("eb-reading");
     document.title="地球大全"+TITLE_TAIL;setOn("");curId=null;
     if(pid){const el=$("eb-part-"+pid);if(el){el.scrollIntoView({block:"start"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600);}}
@@ -53,14 +56,17 @@ window.EBVIEW=(()=>{
   let curId=null;
   function chapter(c,sec,terms){
     const p=pById[c.part],prev=chapters[c.n-1],next=chapters[c.n+1];
-    main.innerHTML=`<article class="ebch" data-id="${c.id}">
+    // 章のはじめの紹介文は、扉絵の横に置く
+    const ld=c.h.match(/^\s*<p class="eblead">[\s\S]*?<\/p>/),body=ld?c.h.slice(ld[0].length):c.h;
+    const pg=(x,cls,cap)=>`<a class="${cls}" href="#eb-${x.id}"><img src="${PLATE.img("bk|"+x.id,"0 35 400 250")}" alt="" width="400" height="250"><span><small>${cap}</small><b>${x.t}</b></span></a>`;
+    main.innerHTML=`<article class="ebch" data-id="${c.id}" style="--pc:${PC[p.id]}">
       <nav class="crumb" aria-label="現在地"><a href="#earth-book">地球大全</a><span aria-hidden="true">›</span><a href="#eb-part-${p.id}">${pLabel(p)} ${p.t}</a></nav>
-      <header class="ebch-h"><span class="ebic" aria-hidden="true">${c.ic}</span><div><small>第${c.n}章</small><h3>${c.t}</h3></div></header>
+      <header class="ebch-h"><div class="ebch-pic">${PLATE.pic("bk|"+c.id,{lab:13.5,name:c.t})}</div><div class="ebch-t"><small>第${c.n}章</small><h3>${c.t}</h3>${ld?ld[0]:""}</div></header>
       <ul class="outl" aria-label="この章の見出し"></ul>
-      ${c.c3d?`<canvas class="c3d ebc3d" data-k="${c.c3d}" data-hi="2" aria-label="${esc(c.t)}の立体図"></canvas>`:""}
-      <div class="ebbody">${c.h}</div>
-      <nav class="ebpager" aria-label="前後の章">${prev?`<a class="pv" href="#eb-${prev.id}"><small>← 前の章（第${prev.n}章）</small><b>${prev.t}</b></a>`:""}${next?`<a class="nx" href="#eb-${next.id}"><small>次の章（第${next.n}章） →</small><b>${next.t}</b></a>`:`<a class="nx" href="#earth-book"><small>おわり</small><b>表紙へ戻る</b></a>`}</nav>
+      <div class="ebbody">${body}</div>
+      <nav class="ebpager" aria-label="前後の章">${prev?pg(prev,"pv",`← 前の章（第${prev.n}章）`):""}${next?pg(next,"nx",`次の章（第${next.n}章） →`):`<a class="nx" href="#earth-book"><span><small>おわり</small><b>表紙へ戻る</b></span></a>`}</nav>
     </article>`;
+    main.querySelectorAll("[data-pl]").forEach(f=>f.insertAdjacentHTML("afterbegin",PLATE.pic(f.dataset.pl,{lab:13.5,name:f.textContent})));
     const hs=[...main.querySelectorAll(".ebbody h4")];
     hs.forEach((h,k)=>h.id=`eb-${c.id}.${k+1}`);
     const links=hs.map((h,k)=>`<a href="#eb-${c.id}.${k+1}">${esc(h.textContent)}</a>`);
@@ -72,7 +78,7 @@ window.EBVIEW=(()=>{
     if(terms&&terms.length)highlight(terms);
     const target=sec?document.getElementById(`eb-${c.id}.${sec}`):main.querySelector("mark.hit");
     if(target)target.scrollIntoView({block:terms&&!sec?"center":"start"});else toTop();
-    if(window.L3D&&main.querySelector("canvas.c3d"))L3D.scan(main);
+    PLATE.play(main);
     watchSections(hs);
   }
   // 章の題名が、上の固定の行（時代バー・地球大全の道具の行）のすぐ下に来る位置へ
@@ -101,7 +107,7 @@ window.EBVIEW=(()=>{
     if(!terms.length){qres.hidden=true;return;}
     sel=out.length?0:-1;closeToc();
     qres.innerHTML=`<div class="qh">「${esc(raw)}」— ${out.length}章で見つかりました${out.length>40?"（上位40件）":""}</div>`+out.slice(0,40).map((r,k)=>item(r,k,terms,sel)).join("")+
-      (out.length?`<a class="qall" href="#eb-q=${encodeURIComponent(raw.trim())}">結果をすべて本文の場所に並べて見る →</a>`:`<div class="qh">見つかりませんでした。言い方を変えるか、画面の上の🔍（<kbd>/</kbd>キー）で文明マップ全体から探してください。</div>`);
+      (out.length?`<a class="qall" href="#eb-q=${encodeURIComponent(raw.trim())}">結果をすべて本文の場所に並べて見る →</a>`:`<div class="qh">見つかりませんでした。言い方を変えるか、ページ全体の「検索」（<kbd>/</kbd>キー）で文明マップ全体から探してください。</div>`);
     qres.hidden=false;qres._terms=terms;
   }
   function results(raw){

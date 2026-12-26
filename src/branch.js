@@ -52,7 +52,7 @@ function BranchGraph(host,D,panel){
   function detail(l,ei){sel=l;render();const e=ei!=null?l.ev[ei]:null;
     const kidsL=(kids[l.id]||[]).map(x=>`<button class="linkbtn" data-l="${x.id}">${x.name}</button>`).join("");
     const T=e?e[0]:l.a,yrs=D.unit==="yr"?T:D.unit==="ma"?T*1e6:(T< -43?-13.8e9:Math.pow(10,T)/3.156e7-13.8e9);
-    panel.innerHTML=`<button class="gclose" data-close="1" aria-label="閉じる">×</button><div class="evpic">${EVPIC.html(picOf(l,ei))}</div>${true?`<button class="chip thgo" data-th="${yrs}"${D.unit==="yr"&&e?` data-tt="${e[1]}"`:""}>🎬 地球の映像で通し再生</button>`:""}
+    panel.innerHTML=`<button class="gclose" data-close="1" aria-label="閉じる">×</button><div class="evpic">${EVPIC.html(picOf(l,ei))}</div>${true?`<button class="chip thgo" data-th="${yrs}"${D.unit==="yr"&&e?` data-tt="${e[1]}"`:""}>▶ 地球の映像で通し再生</button>`:""}
       <div class="meta"><span class="pill" style="color:${l.col};border-color:${l.col}">${l.dash?"仮説・予測":"観測・定説"}</span></div>
       ${e?`<div class="whdy num">${fmt(e[0])}</div><h3>${e[1]}</h3>${e[2]?`<p>${e[2]}</p>`:""}<h4>所属するブランチ</h4>`:""}
       <h3 style="${e?"font-size:16px":""}">${l.name}</h3><div class="num" style="color:var(--muted);font-size:12px">${fmt(l.a)} 〜 ${l.b==null?"（つづく）":fmt(l.b)}</div><p>${l.desc||""}</p>

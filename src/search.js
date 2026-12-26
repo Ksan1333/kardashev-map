@@ -12,7 +12,9 @@
   // ---- 正規化（カタカナ→ひらがな、全角→半角、小文字） ----
   const plain=s=>String(s).replace(/<[^>]+>/g,"");
   const norm=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s・,，、。「」『』"']/g,"");
-  const KIND={view:["🧭","ページ"],book:["📘","地球大全"],era:["⏳","時代"],field:["🗂","分野"],hist:["🏛","世界史"],tl:["🌌","宇宙・地球史"],tree:["🌳","系統樹"],leaf:["🍃","系統樹の葉"],country:["🏳","国・地域"],place:["📍","ランドマーク"],space:["🔭","宇宙"],micro:["🔬","ミクロ"],life:["🧬","生き物"],law:["⚛","法則・元素"]};
+  // 絵のある物は絵、ない物は種類の名前を、結果の左に出す
+  const KIND={view:["ページ","ページ"],book:["大全","地球大全"],era:["時代","時代"],field:["分野","分野"],hist:["世界史","世界史"],tl:["宇宙史","宇宙・地球史"],tree:["系統樹","系統樹"],leaf:["葉","系統樹の葉"],country:["国","国・地域"],place:["名所","ランドマーク"],space:["宇宙","宇宙"],micro:["ミクロ","ミクロ"],life:["生き物","生き物"],law:["法則","法則・元素"]};
+  const pseen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;pseen.unobserve(e.target);e.target.src=PLATE.img(e.target.dataset.p,"0 35 400 250");}),{root:res,rootMargin:"120px"});
   const FIL=[["all","すべて",null],["ev","出来事",["hist","tl","era"]],["tree","系統樹・分野",["tree","field"]],["leaf","系統樹の葉",["leaf"]],["geo","国・場所",["country","place"]],["sp","宇宙",["space"]],["mi","ミクロ・生き物",["micro","life"]],["law","法則・元素",["law"]],["book","地球大全・ページ",["book","view"]]];
   let curF="all";
   // ---- 移動 ----
@@ -45,17 +47,17 @@
   // ---- 索引 ----
   let IDX=null;
   const fy=y=>typeof y!=="number"?"":y<=-10000?`約${Math.round(-y/1e4).toLocaleString()}万年前`:y<0?`紀元前${-y}年`:`${y}年`;
-  function build(){IDX=[];const add=(k,t,s,txt,fn,y)=>{const nt=norm(String(t).replace(/[\u{1F1E6}-\u{1F1FF}]/gu,""));IDX.push({k,t:String(t),s:s||"",nt,nb:norm(String(t).replace(/[\u{1F1E6}-\u{1F1FF}]/gu,"").replace(/（.*?）|\(.*?\)/g,"")),h:norm((t||"")+" "+(s||"")+" "+(txt||"")),fn,y});};
+  function build(){IDX=[];const add=(k,t,s,txt,fn,y,p)=>{const nt=norm(String(t).replace(/[\u{1F1E6}-\u{1F1FF}]/gu,""));IDX.push({k,t:String(t),s:s||"",nt,nb:norm(String(t).replace(/[\u{1F1E6}-\u{1F1FF}]/gu,"").replace(/（.*?）|\(.*?\)/g,"")),h:norm((t||"")+" "+(s||"")+" "+(txt||"")),fn,y,p});};
     const T=(f)=>{try{f();}catch(e){console.warn("search index",e);}};
     T(()=>[["overview","全体マップ","12分野の現在地・文明タイプ・ガイド"],["timeline","年表（宇宙・地球・世界史）","ブランチ表示の3つの年表と歴史シアター"],["space-map","宇宙","12段階の宇宙ズーム"],["world-map","世界地図","国・ランドマーク・世界遺産・3Dの風景"],["micro","ミクロの世界","細胞から超ひもまで11段階"],["lineage","系統樹","人間が調べ・発明し・楽しんだことを、16分野の枝と約16万枚の葉で見る木（未来は5つの世界線）"],["laws","宇宙の法則","4つの力・公式・素粒子・周期表・分子・未解決問題"],["earth-book","地球大全","宇宙人のための地球ガイド"]].forEach(([h,t,s])=>add("view",t,s,"",()=>go.view(h))));
     T(()=>{add("view","歴史シアター","宇宙の誕生から未来まで、絵と地球の動きで通し再生","シアター 映像 再生",()=>{goHash("timeline");later(()=>{const d=$("thdock");if(d){d.open=true;d.scrollIntoView({behavior:"smooth"});}});});});
     // 地球大全（⑥のページ）の章と見出し。押すとその章・見出しを開く（#eb-章 / #eb-章.番号）
-    T(()=>{const X=window.EBIDX;if(!X)return;X.c.forEach(([id,t,ic,pi,hs,k])=>{const P=X.p[pi]||["","",""];add("book",t,`${P[1]}の章`,hs.join(" ")+" "+(k||""),()=>go.book(id));hs.forEach((h,j)=>add("book",h,`「${t}」の見出し`,"",()=>go.book(id+"."+(j+1))));});});
+    T(()=>{const X=window.EBIDX;if(!X)return;X.c.forEach(([id,t,pi,hs,k])=>{const P=X.p[pi]||["",""];add("book",t,`${P[1]}の章`,hs.join(" ")+" "+(k||""),()=>go.book(id),null,"bk|"+id);hs.forEach((h,j)=>add("book",h,`「${t}」の見出し`,"",()=>go.book(id+"."+(j+1)),null,"bk|"+id));});});
     T(()=>[["t1","Type I 文明ガイド（惑星文明）"],["t2","Type II 文明ガイド（恒星文明）"],["t3","Type III 文明ガイド（銀河文明）"]].forEach(([k,t])=>add("view",t,"全体マップ・想定の世界","タイプ カルダシェフ 文明",()=>go.tg(k))));
     T(()=>(window.KSTAGES||[]).forEach((st,i)=>add("era",st[2],`時代（スライダー）・${st[1]}`,st[7]||"",()=>go.era(i))));
     T(()=>FIELDS.forEach(f=>add("field",f.t,`分野・${f.v}（${f.l}）`,f.lead+" "+f.pts.join(" "),()=>go.field(f.id))));
-    T(()=>WH.forEach((w,i)=>add("hist",w[3],`${w[0]}・${w[2]}`,(w[4]||"")+" "+(w[5]||[]).join(" "),()=>go.wh(i),w[1])));
-    T(()=>[["cosmos",COSMOS,"宇宙年表"],["earth",EARTH,"地球史年表"]].forEach(([m,D,lab])=>D.lanes.forEach(l=>{add("tl",l.name,`${lab}のブランチ`,l.desc||"",()=>go.tl(m,l.id));(l.ev||[]).forEach((e,j)=>add("tl",e[1],`${lab}・${l.name}`,e[2]||"",()=>go.tl(m,l.id,j)));})));
+    T(()=>WH.forEach((w,i)=>add("hist",w[3],`${w[0]}・${w[2]}`,(w[4]||"")+" "+(w[5]||[]).join(" "),()=>go.wh(i),w[1],"h:"+i)));
+    T(()=>[["cosmos",COSMOS,"宇宙年表"],["earth",EARTH,"地球史年表"]].forEach(([m,D,lab])=>D.lanes.forEach(l=>{add("tl",l.name,`${lab}のブランチ`,l.desc||"",()=>go.tl(m,l.id),null,EVPIC.lane(m,l.id));(l.ev||[]).forEach((e,j)=>add("tl",e[1],`${lab}・${l.name}`,e[2]||"",()=>go.tl(m,l.id,j),null,EVPIC.lane(m,l.id,j)));})));
     T(()=>TREE.forEach(f=>f.nodes.forEach(n=>add("tree",n[1],`${f.name}・${fy(n[3])}〜${n[3]>2026.5?"（"+TYP(n[3])+"）":""}`,n[6]||"",()=>go.tree(f.key,n[0],n[3]),n[3]))));
     T(()=>COUNTRIES.list.forEach(c=>add("country",`${c.flag||""} ${c.ja}`,`${c.reg}・${c.sub}${c.cap?"・首都 "+c.cap:""}`,`${c.en} ${(c.lang||[]).join(" ")} ${(c.cur||[]).join(" ")}`,()=>go.country(c.c3))));
     T(()=>MAP.pins.forEach(p=>add("place",p.name,`ランドマーク・${(CAT[p.cat]||["その他"])[0]}`,p.desc||"",()=>go.place(p.id))));
@@ -64,16 +66,16 @@
     T(()=>Object.entries(SPZ.BODY||{}).forEach(([k,B])=>{if(k==="earth")return;(B.feat||[]).forEach(([fid,nm,la,lo,d])=>add("space",nm,`${B.name}の地名（地図）`,d||"",()=>window.toPlanetMap&&window.toPlanetMap(k,fid)));add("space",B.name+"の地図",`宇宙のページ・${(B.feat||[]).length}地名`,B.desc||"",()=>window.toPlanetMap&&window.toPlanetMap(k));}));
     T(()=>(SPZ.ALL||[]).filter(L=>L.br).forEach(L=>add("space",L.name,"宇宙マップの分岐"+(L.fic||L.id==="mv"?"（空想）":""),L.desc||"",()=>go.brv(L.id))));
     T(()=>MICRO.LEVELS.forEach((L,i)=>{const d=window.LVINFO&&LVINFO[L.id];add("micro",L.name,`ミクロの段階・${L.scale}`,L.desc+(d?" "+d.f.map(x=>x.join(" ")).join(" ")+" "+d.p.join(" "):""),()=>go.micro(L.id));}));
-    T(()=>MICRO.LEVELS.filter(L=>["body","inc","biomol","matter","planck","bit","bottom"].includes(L.id)).forEach(L=>L.items().forEach(it=>add("micro",it.name,`ミクロ・${L.name}・${it.sub||""}`,"",()=>go.micro(L.id,it.id)))));
-    T(()=>ORGS.forEach(o=>add("life",o[1],`${o[2]}・${o[3]}`,`${o[4]} ${o[5]}`,()=>go.micro("life",o[0]))));
-    T(()=>{const lv=c=>c==="細胞"?"cell":c==="ウイルス"?"virus":"microbe";MICROS.forEach(m=>add("life",m[1],`ミクロ・${m[2]}・${m[3]}`,m[4]||"",()=>go.micro(lv(m[2]),m[0])));});
-    T(()=>ELEMENTS.forEach(e=>add("law",`${e.ja}（${e.sym}）`,`元素・原子番号${e.Z}・${(ECAT[e.cat]||[""])[0]}`,`${e.sym} 元素${e.Z}`,()=>go.law("pt",`#ptable [data-z="${e.Z}"]`))));
-    T(()=>PARTICLES.forEach(p=>add("law",`${p[1]}（${p[0]}）`,`素粒子・${PCAT[p[2]][0]}・${p[4]}`,p[6],()=>go.law("parts",`#lparts [data-p="${p[0]}"]`))));
-    T(()=>MOLS.forEach(m=>add("law",m[1],`分子・${m[2]}`,m[3],()=>go.law("mols",`#lmols [data-m="${m[0]}"]`))));
-    T(()=>FORCES.forEach((f,i)=>add("law",f[0],"宇宙の4つの力",`${f[4]} ${f[5]} ${f[8]}`,()=>go.law("forces",null,["#lforces .lforce",i]))));
-    T(()=>FORMULAS.forEach((f,i)=>add("law",f[0],`公式・${f[2]}`,`${plain(f[1])} ${f[3]}`,()=>go.law("formulas",null,["#lformulas .lformula",i]))));
+    T(()=>MICRO.LEVELS.filter(L=>["body","inc","biomol","matter","planck","bit","bottom"].includes(L.id)).forEach(L=>L.items().forEach(it=>add("micro",it.name,`ミクロ・${L.name}・${it.sub||""}`,"",()=>go.micro(L.id,it.id),null,MICRO.pic(L.id,it.id)))));
+    T(()=>ORGS.forEach(o=>add("life",o[1],`${o[2]}・${o[3]}`,`${o[4]} ${o[5]}`,()=>go.micro("life",o[0]),null,o[0])));
+    T(()=>{const lv=c=>c==="細胞"?"cell":c==="ウイルス"?"virus":"microbe";MICROS.forEach(m=>add("life",m[1],`ミクロ・${m[2]}・${m[3]}`,m[4]||"",()=>go.micro(lv(m[2]),m[0]),null,m[0]));});
+    T(()=>ELEMENTS.forEach(e=>add("law",`${e.ja}（${e.sym}）`,`元素・原子番号${e.Z}・${(ECAT[e.cat]||[""])[0]}`,`${e.sym} 元素${e.Z}`,()=>go.law("pt",`#ptable [data-z="${e.Z}"]`),null,"="+e.sym)));
+    T(()=>PARTICLES.forEach(p=>add("law",`${p[1]}（${p[0]}）`,`素粒子・${PCAT[p[2]][0]}・${p[4]}`,p[6],()=>go.law("parts",`#lparts [data-p="${p[0]}"]`),null,"pt|"+p[0])));
+    T(()=>MOLS.forEach(m=>add("law",m[1],`分子・${m[2]}`,m[3],()=>go.law("mols",`#lmols [data-m="${m[0]}"]`),null,"mol|"+m[0])));
+    T(()=>FORCES.forEach((f,i)=>add("law",f[0],"宇宙の4つの力",`${f[4]} ${f[5]} ${f[8]}`,()=>go.law("forces",null,["#lforces .lforce",i]),null,"fo|"+i)));
+    T(()=>FORMULAS.forEach((f,i)=>add("law",f[0],`公式・${f[2]}`,`${plain(f[1])} ${f[3]}`,()=>go.law("formulas",null,["#lformulas .lformula",i]),null,"fm|"+i)));
     T(()=>CONSTS.forEach((c,i)=>add("law",c[0],`物理定数・${plain(c[1])}`,c[2]+" "+c[3],()=>go.law("consts",null,["#lconsts tr",i]))));
-    T(()=>UNSOLVED.forEach((u,i)=>add("law",u[1],`未解決問題・${u[0]}`,`${u[2]} ${u[3]||""}`,()=>go.law("unsolved",null,["#lunsolved .lun",i]))));
+    T(()=>UNSOLVED.forEach((u,i)=>add("law",u[1],`未解決問題・${u[0]}`,`${u[2]} ${u[3]||""}`,()=>go.law("unsolved",null,["#lunsolved .lun",i]),null,"un|"+i)));
   }
   function search(str){if(!IDX)build();const toks=norm(str).length?String(str).normalize("NFKC").toLowerCase().split(/\s+/).map(norm).filter(Boolean):[];
     const allow=(FIL.find(f=>f[0]===curF)||FIL[0])[2];if(!toks.length)return [];const out=[];
@@ -91,7 +93,7 @@
     if(!str.trim()){res.innerHTML=`<div class="sxsug"><b>試しに検索：</b>${SUG.map(s=>`<button class="chip" data-s="${s}">${s}</button>`).join("")}</div>`;cur=[];$("sxcount").textContent=IDX?`索引 ${IDX.length.toLocaleString()}件＋系統樹の葉 ${(LEAF.count()+LEAF.count(null,1)).toLocaleString()}枚`:"";return;}
     needLeaves(str);cur=search(str);if(window.EBIDX)cur.push({k:"book",t:`「${str.trim()}」を地球大全の本文から探す`,s:"全章の本文を検索して、見つかった場所を並べる",fn:()=>{location.hash="eb-q="+encodeURIComponent(str.trim());}});ai=Math.min(ai,Math.max(0,cur.length-1));
     $("sxcount").textContent=`${cur.length>80?"80+":Math.max(0,cur.length-(window.EBIDX?1:0))}件${lst===1?"（系統樹の葉を読み込み中…）":""}`;
-    res.innerHTML=cur.length?cur.map((it,i)=>`<button class="sxr${i===ai?" on":""}" role="option" aria-selected="${i===ai}" data-i="${i}"><span class="sxk" title="${KIND[it.k][1]}">${KIND[it.k][0]}</span><span class="sxt"><b>${hl(it.t,str)}</b><small>${KIND[it.k][1]}・${esc(it.s)}</small></span><span class="sxgo">↵</span></button>`).join(""):`<div class="sxnone">「${esc(str)}」は見つかりませんでした。ひらがな・カタカナ・漢字を変えるか、短い言葉で試してください。</div>`;}
+    res.innerHTML=cur.length?cur.map((it,i)=>`<button class="sxr${i===ai?" on":""}" role="option" aria-selected="${i===ai}" data-i="${i}">${it.p&&PLATE.has(it.p)?`<img class="sxk" data-p="${it.p}" alt="" width="64" height="40">`:`<span class="sxk${it.p&&it.p[0]==="="?" el":""}">${it.p&&it.p[0]==="="?it.p.slice(1):KIND[it.k][0]}</span>`}<span class="sxt"><b>${hl(it.t,str)}</b><small>${it.p&&it.p[0]!=="="&&!it.s.startsWith(KIND[it.k][1])?KIND[it.k][1]+"・":""}${esc(it.s)}</small></span><span class="sxgo">↵</span></button>`).join(""):`<div class="sxnone">「${esc(str)}」は見つかりませんでした。ひらがな・カタカナ・漢字を変えるか、短い言葉で試してください。</div>`;res.querySelectorAll("img[data-p]").forEach(m=>pseen.observe(m));}
   function open(){sx.hidden=false;document.body.classList.add("sxopen");if(!IDX)build();q.select();render();setTimeout(()=>q.focus(),20);}
   function close(){sx.hidden=true;q.blur();document.body.classList.remove("sxopen");}
   function pick(i){const it=cur[i];if(!it)return;close();it.fn();}
@@ -108,7 +110,7 @@
     <ol class="hxsteps"><li><b>文明の段階を旅する</b>：全体マップの「I・II・III」のボタンか「ズーム」のつまみで、地球から太陽系・銀河へ引いていく図が動きます。「Type IIIまで旅する」を押すと自動で進みます。</li><li><b>時代を選ぶ</b>：画面上の「時代バー」（スマホは上の時代ボタン）で、宇宙誕生（138億年前）からType IV（約10億年後・構想）まで選べます。すべてのページがその時代の姿に変わります。つまみのドラッグ、‹ › ボタン、時代名を押して出る一覧のどれでも選べます。</li>
     <li><b>見方を選ぶ</b>：左のメニュー（スマホは画面下のタブ）で「全体マップ・年表・宇宙/地球/ミクロ・系統樹・宇宙の法則・地球大全」を切り替えます。</li>
     <li><b>図を動かす</b>：年表・系統樹・地図・3Dは、どのページでも図の上に同じ操作バーがあります。左がそのページの切り替え、右が −・＋・全体・<span class="hxfs">⤢</span>（全画面）。ドラッグで移動、ホイール（スマホは2本指のピンチ）でも拡大縮小できます。</li><li><b>詳細を読む</b>：出来事・国・要素などを押すと、PCでは画面の右、スマホでは画面の下に詳細パネルが出ます。× か Esc で閉じます（スマホは上下にスワイプで広げる／たたむ）。宇宙・ミクロの「いま見ているもの」は、図の操作バーの「詳細」で出す／しまうを切り替えます（しまうと図の下に出ます）。</li>
-    <li><b>なんでも検索</b>：🔍（<kbd>/</kbd>キー）で、出来事・国・元素・生き物・天体など約${(IDX||[]).length.toLocaleString()}件と、系統樹の葉約16万枚から探して、その場所へ飛べます。</li>
+    <li><b>なんでも検索</b>：「検索」（<kbd>/</kbd>キー）で、出来事・国・元素・生き物・天体など約${(IDX||[]).length.toLocaleString()}件と、系統樹の葉約16万枚から探して、その場所へ飛べます。</li>
     <li><b>地球の外から来た方へ</b>：まず「地球大全」（左のメニューの6番目、スマホは下のタブ）を読むと、地球と人類の全体像がつかめます。数・物質・宇宙・地球・生命・人間・社会・文化・技術・歴史を${window.EBIDX?EBIDX.c.length:""}章で説明しています。</li></ol>
     <h3 class="hx-kbd">キーボード</h3><table class="ltable hxkeys hx-kbd"><tbody>
     <tr><th><kbd>/</kbd> または <kbd>Ctrl</kbd>+<kbd>K</kbd></th><td>全体検索</td></tr><tr><th><kbd>1</kbd>〜<kbd>6</kbd></th><td>ページを切り替え（1＝全体マップ … 6＝地球大全）</td></tr><tr><th><kbd>←</kbd> <kbd>→</kbd>（地球大全）</th><td>前／次の章</td></tr>
@@ -133,6 +135,6 @@
   // ---- はじめての人へ ----
   let seen=false;try{seen=localStorage.getItem("kmap.hello")==="1";}catch(e){}
   const head=document.querySelector("#v-overview .view-head");
-  if(!seen&&head){head.insertAdjacentHTML("afterend",`<div class="hello" id="hello"><div><b>はじめての方へ</b><span>① <span class="pc-only">上の時代バー</span><span class="sp-only">上の時代ボタン</span>で、宇宙誕生〜Type IVまで時代を選ぶ　② <span class="pc-only">左のメニュー</span><span class="sp-only">下のタブ</span>でページを切り替える　③ 🔍（<kbd>/</kbd> キー）で何でも検索　─　地球の外から来た方は「地球大全」からどうぞ。</span></div><div class="hellob"><a class="chip" href="#earth-book" data-h="book">📘 地球大全を読む</a><button class="chip" data-h="help">使い方</button><button class="chip" data-h="x">閉じる</button></div></div>`);
+  if(!seen&&head){head.insertAdjacentHTML("afterend",`<div class="hello" id="hello"><div><b>はじめての方へ</b><span>① <span class="pc-only">上の時代バー</span><span class="sp-only">上の時代ボタン</span>で、宇宙誕生〜Type IVまで時代を選ぶ　② <span class="pc-only">左のメニュー</span><span class="sp-only">下のタブ</span>でページを切り替える　③ 「検索」（<kbd>/</kbd> キー）で何でも探す　─　地球の外から来た方は「地球大全」からどうぞ。</span></div><div class="hellob"><a class="chip" href="#earth-book" data-h="book">地球大全を読む</a><button class="chip" data-h="help">使い方</button><button class="chip" data-h="x">閉じる</button></div></div>`);
     $("hello").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;const k=b.dataset.h;if(k==="help")help();if(k==="x"){$("hello").remove();try{localStorage.setItem("kmap.hello","1");}catch(e){}}});}
 })();

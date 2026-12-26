@@ -119,7 +119,6 @@ section.view>.view-head .vh-more>p{font-size:14.5px;max-width:74em}
 
 /* 宇宙の法則 */
 .cshape{background:#fff;border-radius:6px}
-.c3d{background:#1f2459;border-radius:4px}.ebc3d{background:#1f2459}
 .pt{background:color-mix(in srgb,var(--ec) 20%,#fff);border-radius:4px;border-top-width:4px}.pt:hover{background:color-mix(in srgb,var(--ec) 45%,#fff)}.ptn{font-size:11px;color:var(--ink-2)}.ptz{font-size:11px}
 .whc{background:var(--tint)}
 
@@ -130,11 +129,10 @@ section.view>.view-head .vh-more>p{font-size:14.5px;max-width:74em}
 .eblead{color:var(--ink)!important;border-left:0;padding:0;font-size:18.5px!important;font-weight:500}
 .ebbody h4{color:var(--ink);font-size:22px;border-top:2px solid var(--ink);padding-top:12px;margin-top:38px}
 .ebbody h5,.ebt tbody th,.lvt th,.ebmono{color:#0f6076!important}
-.ebch-h .ebic{background:var(--tint);border:0;border-radius:6px}
 .ebnote{border:0;background:#fdf1cd;color:var(--ink);border-radius:6px}.ebnote.cool{background:#dff0f5;color:var(--ink)}.ebnote.warn{background:#fbe3de;color:var(--ink)}
 #v-earth-book .ltable thead th{background:var(--tint);color:var(--ink)}#v-earth-book .ltable{font-size:15px}.ebt td{color:var(--ink)}
 #v-earth-book mark{color:var(--ink);background:#ffe58a}#v-earth-book mark.hit{background:#ffcf3f;color:var(--ink);box-shadow:none}
-.ebcard,.ebfig,.ebpager a{background:#fff;border-radius:6px}
+
 .lvmyth dt{color:#b9301c}.lvmyth dd{color:#1f6b3f}.lvbody h5{color:var(--ink)}.lvmore{background:var(--tint);border:0;border-radius:6px}.lvmore summary{color:var(--ink)}.lvmore summary::after{color:var(--ink)}
 
 /* ① 入口：ズームの旅 */
@@ -236,7 +234,6 @@ footer,.foot{color:var(--muted)}
 .thphase{color:#fff}.thphase b{border-radius:4px;background:#fff;color:#1b2130}.thpaleo{color:#fff;text-shadow:none}
 .thcap{background:#fff;border:0;border-radius:6px;backdrop-filter:none;-webkit-backdrop-filter:none}.thcap h3{color:#1b2130}.thcap p{color:#3a4254}.thcap .thy{color:#b9301c}.thcap .pill{background:#eef0f3;color:#1b2130}.thcap .chip{border-color:#b9bec8}
 .thlog li,.thlog li:first-child{background:#fff;color:#1b2130;border:0;border-radius:5px}.thlog li .num{color:#5c6474}.thlog li:not(:first-child){opacity:.82}
-.c3d,.ebc3d{background:#2a2270}
 .spscene,#mcscene{background:#2a2270}
 
 /* 系統樹（木の形） */
@@ -406,3 +403,44 @@ footer,.foot{color:var(--muted)}
 .splab.note{pointer-events:none;font-weight:500;font-size:12.5px;color:#ffd98a;white-space:nowrap}.splab:hover,.splab.on{color:#ffc928}.splab.on i{border-color:#ffc928;background:#ffc928}
 @media (max-width:767px){.splab{font-size:12.5px}.splab.body{font-size:13px}}
 #spscene{background:#1d2350}
+/* 全体検索の結果：左に絵（ない物は種類の名前） */
+.sxk{width:64px;height:40px;border-radius:3px;background:var(--tint);color:var(--ink);font-size:13px;font-weight:700;line-height:1;object-fit:cover}.sxk.el{font:900 22px var(--font-num);background:#dff0f5}
+@media (max-width:767px){.sxfil{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,#0000);mask-image:linear-gradient(90deg,#000 88%,#0000)}.sxfil .chip{flex:none}}
+.sxr{border-radius:5px;gap:14px}.sxt b{font-size:15.5px;font-weight:700}.sxt small{font-size:13px;color:var(--ink-2)}
+/* 地球大全：表紙（絵でたどる目次）と、章のはじめの扉絵 */
+.cv-top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px clamp(20px,3vw,44px);align-items:center;margin-bottom:44px}
+.cv-pic,.ebch-pic{aspect-ratio:8/5;overflow:hidden;background:var(--tint)}.cv-pic svg,.ebch-pic svg{display:block;width:100%;height:100%}
+.cv-title{margin:0 0 12px;font:900 clamp(26px,3vw,38px)/1.25 var(--font-display);word-break:auto-phrase}
+.cv-act{display:flex;flex-wrap:wrap;gap:10px}
+.ebbtn{min-height:46px;padding:8px 20px;border-radius:5px;border:2px solid var(--ink);background:#fff;font-size:16px}.ebbtn.pri{background:var(--ink);border-color:var(--ink);color:#fff}.ebbtn:hover{border-color:#12758f;color:#12758f}.ebbtn.pri:hover{background:#12758f;color:#fff}
+.cv-part{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px 34px;border-top:2px solid var(--ink);padding:20px 0 42px;scroll-margin-top:calc(var(--ebtoolH) + 6px)}
+.cv-part header{position:sticky;top:calc(var(--stickyH) + var(--ebtoolH) + 18px);align-self:start}
+.cv-no{display:block;font:900 58px/1 var(--font-display);color:var(--pc)}
+.cv-part h3{margin:8px 0;font:900 23px/1.3 var(--font-display);word-break:auto-phrase}.cv-part header p{margin:0;font-size:14.5px;line-height:1.75;color:var(--ink-2)}
+.cv-part ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:22px 16px}
+.cv-part li a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 8px;align-items:baseline;color:var(--ink);text-decoration:none}
+.cv-part img{grid-column:1/-1;width:100%;height:auto;aspect-ratio:8/5;display:block;background:var(--tint)}.cv-part img:not([src]){visibility:hidden}
+.cv-part .ebn{color:var(--pc);font-size:16px;font-weight:700}.cv-part li b{font-size:15.5px;line-height:1.45;font-weight:700;word-break:auto-phrase}
+.cv-part li a:hover img,.ebpager a:hover img{outline:3px solid var(--pc)}.cv-part li a:hover b,.ebpager a:hover b{text-decoration:underline;text-underline-offset:3px}
+.cv-part.flash .cv-no{animation:cvf .8s 2 alternate}@keyframes cvf{50%{transform:scale(1.18)}}
+@media (min-width:768px){.ebt .nw{white-space:nowrap}}
+.cv-foot{margin:0;border-top:2px solid var(--ink);padding-top:14px;font-size:14px;color:var(--ink-2);line-height:1.8}
+.ebch-h{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px 28px;align-items:start;margin:0 0 28px}
+.ebch-t small{display:block;font:700 16px var(--font-num);color:var(--pc)}.ebch-t h3{margin:2px 0 12px;font:900 clamp(26px,2.7vw,35px)/1.28 var(--font-display);word-break:auto-phrase;text-wrap:balance}
+.ebch-t .eblead{font-size:16.5px!important;line-height:1.85!important;margin:0;font-weight:400}
+.ebpager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:46px 0 0;border-top:2px solid var(--ink);padding-top:18px}
+.ebpager a{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:center;color:var(--ink);text-decoration:none}.ebpager img{width:100%;height:auto;display:block}
+.ebpager .nx{grid-column:2;grid-template-columns:minmax(0,1fr) 128px;text-align:right}.ebpager .nx img{order:2}.ebpager small{display:block;font-size:14px;color:var(--ink-2)}.ebpager b{font-size:17px;line-height:1.4;word-break:auto-phrase}
+.ebtoc-ph{display:flex;align-items:baseline;gap:8px;padding:4px 8px 5px;margin-bottom:4px;border-bottom:2px solid var(--pc);font:900 15.5px var(--font-display);color:var(--ink)}.ebtoc-ph small{font:700 13.5px var(--font-num);color:var(--pc)}
+.ebmap svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+@media (max-width:1023px){.cv-part{grid-template-columns:minmax(0,1fr)}.cv-part header{position:static;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}.cv-no{font-size:46px}.cv-part h3{margin:0}.cv-part header p{grid-column:1/-1;margin-top:8px}}
+@media (max-width:767px){.cv-top,.ebch-h{grid-template-columns:minmax(0,1fr)}.cv-top{margin-bottom:32px}.cv-pic,.ebch-pic{margin:0 -16px}.cv-part{padding:16px 0 32px}.cv-part ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.cv-part li b{font-size:14.5px}
+  .ebpager{grid-template-columns:minmax(0,1fr)}.ebpager .nx{grid-column:1}.ebpager a,.ebpager .nx{grid-template-columns:112px minmax(0,1fr);text-align:left}.ebpager .nx img{order:0}}
+/* 章の本文の部品：箱で囲まず、線と余白で分ける */
+.ebcards{gap:20px 24px;margin:16px 0}.ebcard{padding:9px 0 0;border:0;border-top:2px solid var(--pc,var(--ink));border-radius:0;background:none}.ebcard b{font-size:16.5px}.ebcard p{font-size:15px!important;color:var(--ink)!important}
+.ebfig{margin:18px 0 26px;padding:0;border:0;border-radius:0;background:none}.ebfig svg{display:block;width:100%;aspect-ratio:8/5}.ebfig figcaption{text-align:left;font-size:14px;color:var(--ink-2)}
+.ebnums div,.ebscripts div{border:0;border-radius:0;background:var(--tint)}.ebnums b{color:var(--ink)}
+.ebflow{padding:0;border:0;border-radius:0;background:none;gap:8px 6px}.ebflow span{font-size:15.5px;background:var(--tint);padding:6px 12px}.ebflow i{color:var(--pc,var(--ink))}
+.ebbars{gap:9px;margin:14px 0 12px}.ebbar{font-size:15px}.ebbt{height:16px;border-radius:0;background:none}.ebbt i{border-radius:0;background:var(--pc)!important}.ebbn{color:var(--ink)}.ebbv{font-size:15px;font-weight:700}.ebbv small{font-weight:400;color:var(--ink-2)}
+.ebtl{border:0;border-radius:0;background:var(--tint)}.ebsrc{font-size:13.5px!important;color:var(--ink-2)!important}
+@media (max-width:767px){.ebfig svg{width:calc(100% + 32px);margin:0 -16px}}

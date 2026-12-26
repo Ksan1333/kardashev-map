@@ -30,9 +30,8 @@ const r={
   "__GLOBEDATA__":"globedata.json",
   "__PLATES__":"plates.json",
   "__PALEODEM__":"paleodem.json",
-  "__EVPARTS__":"ev_parts.js","__EVPARTS2__":"ev_parts2.js","__EVSCENE__":"ev_scene.js","__EVLANE__":"ev_lane.js",
+  "__EVPARTS__":"ev_parts.js","__EVPARTS2__":"ev_parts2.js","__EVSCENE__":"ev_scene.js","__EVLANE__":"ev_lane.js","__PLATEBOOK__":"plate_book.js",
   "__THEATER__":"theater.js",
-  "__LAWS3D__":"laws3d.js",
   "__LAWS__":"laws.js",
   "__LVINFO__":"levelinfo.js",
   "__SEARCH__":"search.js",
@@ -107,8 +106,10 @@ const strip=h=>h.replace(/<[^>]+>/g," ").replace(/&[a-z]+;/g," ").replace(/\s+/g
 const ids=new Set();EB.chapters.forEach(c=>{if(ids.has(c.id)||/[.\s]/.test(c.id))throw new Error("章のidが重複または不正: "+c.id);ids.add(c.id);});
 // 章どうしのリンク（EB.see）が、ある章を指しているか確かめる
 {const bad=[];EB.chapters.forEach(c=>{for(const m of c.h.matchAll(/class="ebsee" href="#eb-([^".]+)/g))if(!ids.has(m[1]))bad.push(c.id+"→"+m[1]);});if(bad.length)console.warn("地球大全：行き先のない章リンク",bad.join(", "));}
+// 扉絵（plate_book.js）のない章を知らせる
+{const pb=read("plate_book.js"),no=EB.chapters.filter(c=>!pb.includes(`add("${c.id}",`)).map(c=>c.id);if(no.length)console.warn("地球大全：扉絵のない章",no.join(", "));}
 // 文明マップの検索に渡す目次（部・章・見出し）
-const EBIDX={p:EB.parts.map(p=>[p.id,p.t,p.ic]),c:EB.chapters.map(c=>[c.id,c.t,c.ic,EB.parts.findIndex(p=>p.id===c.part),[...c.h.matchAll(/<h4[^>]*>([\s\S]*?)<\/h4>/g)].map(m=>strip(m[1])),c.k||""])};
+const EBIDX={p:EB.parts.map(p=>[p.id,p.t]),c:EB.chapters.map(c=>[c.id,c.t,EB.parts.findIndex(p=>p.id===c.part),[...c.h.matchAll(/<h4[^>]*>([\s\S]*?)<\/h4>/g)].map(m=>strip(m[1])),c.k||""])};
 t=t.split("__EBINDEX__").join(JSON.stringify(EBIDX));
 // 地球大全の部品・章・読む画面（⑥のページ）
 for(const [k,v] of Object.entries({"__EBCORE__":read("eb_core.js"),"__EBCH__":ebSrc,"__EBVIEW__":read("ebview.js")})){if(!t.includes(k))console.warn("missing placeholder",k);t=t.split(k).join(v);}

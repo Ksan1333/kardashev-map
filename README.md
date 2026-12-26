@@ -88,13 +88,15 @@
 `src/eb_pNN.js`（NN は部の番号。ファイル名の順に並ぶ）に書きます。
 
 ```js
-EB.part("culture","文化","🎨","部の説明");          // 部を始める
-EB.add({id:"religion",ic:"🛐",t:"信仰と宗教",       // id は全章で重ならないこと
-        k:"検索用の言葉",c3d:"un|cell",            // c3d は立体図（なくてよい）
+EB.part("culture","文化","部の説明");               // 部を始める
+EB.add({id:"religion",t:"信仰と宗教",               // id は全章で重ならないこと
+        k:"検索用の言葉",
         h:`<p class="eblead">…</p><h4>見出し</h4>${tbl([...],[...])}`});
 ```
 
 部品は `src/eb_core.js` にあります：`tbl`（表）、`bar`（棒グラフ）、`fig`（図）、`cards`、`flow`、`note`、`src`（出典）、`see("章のid","文字")`（ほかの章へ）、`map("timeline","文字")`（文明マップのほかのページへ）。`<h4>` が章の中の見出しになり、検索にも使われます。ビルドすると、id の重なりはエラーに、行き先のない `see()` は警告になります。
+
+章のはじめの `<p class="eblead">` は、扉絵の横に出ます。扉絵は `src/plate_book.js` に `add("章のid", …)` で1枚ずつ描き、表紙の目次と前後の章のボタンにも同じ絵が出ます（絵のない章はビルドで警告）。
 
 ## 見た目の決まり（UI 3.0、2026-12）
 
@@ -143,7 +145,7 @@ src/
 | 世界地図の風景 | `land_core.js`（空・日差し・影・水・天気・カメラ）`land_kit.js`（形・模様・木・人・乗り物の部品）`land_a.js` `land_b.js` `land_c.js`（実在の30か所）`land_d.js`（「もしも」の10か所）`land_biome.js`（国ごとの眺め） |
 | 系統樹 | `graph.js`（操作・詳細・横の線の図）`graphtree.js`（木の形の配置と描画） `treedata.js` `treeadd*.js` |
 | 法則・検索 | `laws.js` `microdata.js` `search.js`（地球大全の章と見出しも検索できる） |
-| 地球大全 | `ebview.js` `eb_core.js` `eb_p*.js`（立体図は宇宙の法則と同じ `laws3d.js`、分子は `microdata.js`） |
+| 地球大全 | `ebview.js` `eb_core.js` `eb_p*.js` `plate_book.js`（表紙と68章の扉絵） |
 | 未来（もしも） | `type1data.js` `t2data.js` `t3data.js` `t1pins.json` `futacad.js`（Type I・IIの学問150）`futtree.js`（文化・政治・国家・戦争・経済 各50） |
 
 ## ビルド

@@ -184,7 +184,7 @@ const MICRO=(function(){
   function stop(){running=false;}
   function open(kind,v){const i=LEVELS.findIndex(L=>L.id===kind);if(i<0)return;started=true;start();go(i,v);}
   window.addEventListener("hashchange",()=>{location.hash==="#micro"?start():stop();});if(location.hash==="#micro")start();
-  return {open,go,start,stop,LEVELS,zin,zout,get item(){return cur;},get level(){return LV;}};
+  return {open,go,start,stop,LEVELS,pic:key,zin,zout,get item(){return cur;},get level(){return LV;}};
 })();
 window.MICRO=MICRO;
 // 世界地図 ⇄ ミクロ
