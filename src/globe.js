@@ -86,12 +86,16 @@ const GLOBE=(()=>{
   // ---- 平らな世界地図（世界地図のページと同じナチュラルアース図法、1000×520） ----
   const NK=177.1665,ne=(lo,la)=>{const l=lo*R,p=la*R,a=p*p,b=a*a;return [500+NK*l*(.8707-.131979*a+b*(-.013791+b*(.003971*a-.001529*b))),260-NK*p*(1.007226+a*(.015085+b*(-.044475+.028874*a-.005916*b)))];};
   const NAMES={200:[["パンゲア",-8,24,1],["テチス海",72,2],["パンサラッサ海",-138,4]],3:[["約330万年前の石器",35.8,3.9,2],["約320万年前のルーシー",40.6,11.1,2],["約366万年前の足跡",35.2,-3.2,2]]};
+  // 海岸線を平面に広げる（日付変更線と極をまたぐ形は、つながるように直す）
+  const unroll=(ma,to)=>{const P=new Path2D();rings(ma).forEach(r=>{let q=[r[0]];for(let i=1;i<r.length;i++){let x=r[i][0];const p=q[i-1][0];while(x-p>180)x-=360;while(x-p<-180)x+=360;q.push([x,r[i][1]]);}
+      const n=q.length,dx=q[0][0]-q[n-1][0];if(Math.abs(dx)>180){const s=q[n-1][0]>q[0][0]?1:-1,pole=s>0?90:-90;q=q.concat([[q[0][0]+360*s,q[0][1]],[q[0][0]+360*s,pole],[q[0][0],pole]]);}
+      [-360,0,360].forEach(o=>{let any=q.some(p=>Math.abs(p[0]+o)<186);if(!any)return;q.forEach((p,i)=>{const a=to(p[0]+o,p[1]);i?P.lineTo(a[0],a[1]):P.moveTo(a[0],a[1]);});P.closePath();});});return P;};
+  const cvOf=t=>{const c=document.createElement("canvas");c.width=t.w;c.height=t.h;const h=c.getContext("2d");h.putImageData(new ImageData(new Uint8ClampedArray(t.d),t.w,t.h),0,0);return c;};
+  // 球に貼るための長方形の地図（宇宙のページの地球）
+  function sheet(cv){const w=cv.width,h=cv.height,g=cv.getContext("2d"),T=tex(0),S=sea(0),P=unroll(0,(lo,la)=>[(lo+180)/360*w,(90-la)/180*h]);g.fillStyle="#2f8ad6";g.fillRect(0,0,w,h);if(S)g.drawImage(cvOf(S),0,0,w,h);g.save();g.clip(P);g.fillStyle="#7ab86a";g.fillRect(0,0,w,h);if(T)g.drawImage(cvOf(T),0,0,w,h);g.restore();g.strokeStyle="rgba(24,58,74,.6)";g.lineWidth=w/1400;g.lineJoin="round";g.stroke(P);}
   function flat(cv,ma,vis){const S=2,F=1000/(vis||1000),g=cv.getContext("2d");cv.width=1000*S;cv.height=520*S;g.scale(S,S);
     const T=tex(ma),Q=sea(ma),edge=new Path2D();for(let i=0;i<=90;i++)edge.lineTo(...ne(-180,90-i*2));for(let i=0;i<=90;i++)edge.lineTo(...ne(180,-90+i*2));edge.closePath();
-    const P=new Path2D();rings(ma).forEach(r=>{let q=[r[0]];for(let i=1;i<r.length;i++){let x=r[i][0];const p=q[i-1][0];while(x-p>180)x-=360;while(x-p<-180)x+=360;q.push([x,r[i][1]]);}
-      const n=q.length,dx=q[0][0]-q[n-1][0];if(Math.abs(dx)>180){const s=q[n-1][0]>q[0][0]?1:-1,pole=s>0?90:-90;q=q.concat([[q[0][0]+360*s,q[0][1]],[q[0][0]+360*s,pole],[q[0][0],pole]]);}
-      [-360,0,360].forEach(o=>{let any=q.some(p=>Math.abs(p[0]+o)<186);if(!any)return;q.forEach((p,i)=>{const a=ne(p[0]+o,p[1]);i?P.lineTo(a[0],a[1]):P.moveTo(a[0],a[1]);});P.closePath();});});
-    const cvOf=t=>{const c=document.createElement("canvas");c.width=t.w;c.height=t.h;const h=c.getContext("2d");h.putImageData(new ImageData(new Uint8ClampedArray(t.d),t.w,t.h),0,0);return c;};
+    const P=unroll(ma,ne);
     // 同じ緯度では経度と x が比例するので、絵を1行ずつ横に伸ばして置く
     const rows=t=>{const c=cvOf(t);g.imageSmoothingEnabled=true;let la=90;for(let y=8;y<512;y+=.5){while(la>-90&&ne(0,la)[1]<y)la-=.05;const a=ne(-180,la)[0],b=ne(180,la)[0],sy=Math.min(t.h-1,Math.max(0,(90-la)/180*t.h|0));g.drawImage(c,0,sy,t.w,1,a,y-.25,b-a,1);}};
     g.save();g.fillStyle=ma>540?"#2c6f96":"#2f8ad6";g.fill(edge);g.clip(edge);if(Q)rows(Q);
@@ -101,5 +105,5 @@ const GLOBE=(()=>{
     const nm=NAMES[ma<4?3:Math.round(ma/5)*5]||[];nm.forEach(([t,lo,la,k],i)=>{const [x,y]=ne(lo,la);let tx=x,ty=y;g.font=`${k===1?900:700} ${(k===1?17:12.5)*F}px "Zen Kaku Gothic New","Noto Sans JP",sans-serif`;g.textAlign=k===2?"left":"center";
       if(k===2){ty=y+[6,-22,30][i]*F;tx=x+24*F;g.strokeStyle="#1b2130";g.lineWidth=1.3*F;g.beginPath();g.moveTo(x,y);g.lineTo(tx-3*F,ty-4*F);g.stroke();g.fillStyle="#d9412b";g.beginPath();g.arc(x,y,3.6*F,0,7);g.fill();g.stroke();}
       {const w=g.measureText(t).width;if(k!==2)tx=Math.max(w/2+8,Math.min(992-w/2,tx));}g.lineWidth=4*F;g.lineJoin="round";g.strokeStyle=k?"rgba(255,255,255,.92)":"rgba(20,70,130,.55)";g.strokeText(t,tx,ty);g.fillStyle=k?"#1b2130":"#fff";g.fillText(t,tx,ty);});}
-  return {rings,draw,flat,lights,outline,ready:f=>{TX[0]&&SX[0]?f():(px=px?(a=>()=>{a();f();})(px):f);}};
+  return {rings,draw,flat,sheet,lights,outline,ready:f=>{TX[0]&&SX[0]?f():(px=px?(a=>()=>{a();f();})(px):f);}};
 })();

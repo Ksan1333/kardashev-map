@@ -54,7 +54,7 @@
     sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2,1),mat));const cam=new THREE.OrthographicCamera(-1,1,.5,-.5,-1,1);mapR.render(sc,cam);return mapCache[key]=mapR.domElement.toDataURL("image/jpeg",.9);}
   lane("pl","天体の中（断面）","solar","#ffb347");
   [["sun"],["mercury"],["venus"],["earth"],["moon"],["mars"],["jupiter"],["saturn"],["uranus"],["neptune"],["pluto"]].map(([k])=>[k,"pl",k==="moon"||k==="earth"?"em":"solar"]).forEach(([k,ln,par])=>{
-    const B=BODY[k];addBr({id:"in_"+k,lane:ln,parent:par,pobj:k,name:B.name+"の中",short:B.name,unit:"断面図（層の厚さは実際の比率）",desc:B.desc,dist:34,min:12,max:80,th:-2.35,ph:1.05,build(){buildBody(k);this.th=window.SPZ_MAP?0:-2.35;this.ph=window.SPZ_MAP?1.5708:1.05;this.dist=window.SPZ_MAP?32:34;}});});
+    const B=BODY[k];addBr({id:"in_"+k,lane:ln,parent:par,pobj:k,name:B.name+"の中",short:B.name,unit:"断面図（層の厚さは実際の比率）",desc:B.desc,dist:34,min:12,max:80,th:-2.35,ph:1.05,build(){buildBody(k);this.th=window.SPZ_MAP?0:k==="uranus"?3:-2.35;this.ph=window.SPZ_MAP?1.5708:k==="uranus"?2.25:1.05;this.dist=window.SPZ_MAP?32:34;}});});
   BRMAP["em:earth"]="in_earth";BRMAP["em:moon"]="in_moon";
   // ---- 銀河の中 ----
   const GX={
@@ -62,7 +62,7 @@
      desc:"天の川銀河を回る伴銀河。直径約1万4000光年に約300億個の恒星。棒状の構造と、局部銀河群で最大の星形成領域タランチュラ星雲がある。",
      feat:[["tarantula","タランチュラ星雲（かじき座30）",-.38,.18,"局部銀河群で最も活発な星の誕生の場。太陽の300倍近い質量の星R136a1がある。","neb"],["sn1987a","超新星SN 1987A",-.3,.05,"1987年に肉眼で見えた超新星。約400年ぶりの肉眼超新星。","pt"],["lmcbar","中央の棒",0,0,"恒星が棒状に集まった構造。","pt"],["n11","N11（星形成領域）",.45,.35,"2番目に大きい星の誕生の場。","neb"]]},
    andromeda:{name:"アンドロメダ銀河（M31）",lane:"ga",parent:"local",type:"spiral",size:140,arms:2,pitch:.15,bulge:.15,ring:.6,dust:1,c1:"#ffe2b8",c2:"#c8d4ff",c3:"#ff7aa0",tilt:1.35,dist:"約250万光年",
-     desc:"直径約22万光年、約1兆個の恒星。天の川銀河より大きい渦巻銀河。星形成は中心から約3万光年の「リング」に集中している。約45億年後に天の川銀河と衝突・合体する。",
+     desc:"直径約22万光年、約1兆個の恒星。天の川銀河より大きい渦巻銀河。星形成は中心から約3万光年の「リング」に集中している。天の川銀河と100億年以内に合体する確率は、五分五分（2025年の研究）。",
      feat:[["m31core","中心核（二重に見える核）",0,0,"中心の星の集まりが2つあるように見える。太陽の約1億倍のブラックホールがある。","bh"],["ngc206","NGC 206（巨大な星の雲）",-.45,-.32,"若い青い星が数百個集まる、M31で最も明るい星の雲。","neb"],["ring10","星形成リング",.62,0,"中心から約3万光年の輪で、新しい星が生まれている。","pt"],["m32","M32（伴銀河）",.18,.22,"M31に近づきすぎて外側の星をはぎ取られた、小さな楕円銀河。","sat"],["m110","M110（伴銀河）",-.3,.6,"M31を回る矮小楕円銀河。","sat"],["g1","G1（巨大な球状星団）",.9,.55,"局部銀河群で最も明るい球状星団。中心にブラックホールがあるかもしれない。","pt"]]},
    triangulum:{name:"さんかく座銀河（M33）",lane:"ga",parent:"local",type:"flocculent",size:110,arms:2,pitch:.35,bulge:.06,dust:.4,c1:"#ffe8d0",c2:"#bcd0ff",c3:"#ff6a9a",tilt:.95,dist:"約273万光年",
      desc:"局部銀河群で3番目に大きい渦巻銀河。はっきりした腕ではなく、綿のような腕がたくさんある（綿状渦巻銀河）。中心に大きなブラックホールが見つかっていない。",
@@ -81,7 +81,7 @@
      feat:[["cenadust","ちりの帯",0,0,"飲み込まれた渦巻銀河のなごり。","pt"],["cenalobe","電波ローブとジェット",.0,.8,"目に見えない電波で輝く巨大な泡。","pt"]]}};
   function buildGalaxy(key){const G=GX[key];scene.add(new THREE.AmbientLight("#fff",1));const g=new THREE.Group();scene.add(g);g.rotation.x=G.tilt||0;
     const S=G.size;const disk=galFX({...G,size:S,gain:1});g.add(disk);
-    if(G.type==="elliptical"){disk.visible=false;const bb=galFX({...G,size:S*.9,bb:1,gain:key==="cena"?1.8:1.2});g.add(bb);}
+    if(G.type==="elliptical"){disk.visible=false;const bb=galFX({...G,size:S*.9,bb:1,gain:key==="cena"?1.8:1.2});g.add(bb);g.add(glowBB("#ffdca8",S*1.5,0));}
     if(G.type==="sombrero"){g.add(glowBB("#ffe0b0",S*.55,0));}
     g.add(galStars({...G,size:S,n:G.type==="elliptical"?26000:36000,ps:S*.004}));
     if(G.type!=="elliptical"){const pts=[];for(let i=0;i<300;i++){const a=R()*6.283,u=R()*2-1,rr=S*.45*Math.cbrt(R());pts.push(Math.cos(a)*Math.sqrt(1-u*u)*rr,u*rr*.6,Math.sin(a)*Math.sqrt(1-u*u)*rr);}g.add(points(pts,"#ffe8c8",S*.006,.9));}
@@ -97,7 +97,7 @@
       n.position.copy(pos);g.add(n);label(id,nm,n,kd==="bh"?S*.06:S*.25,d,G.name);});
     const h=new THREE.Object3D();h.position.set(0,S*.32,0);scene.add(h);label(key+"_all",G.name+"の全体",h,S*1.25,G.desc,G.dist);}
   lane("ga","近くの銀河の中","galaxy","#cfe0ff");lane("gc","遠くの銀河の中","lania","#ffb48a");
-  Object.entries(GX).forEach(([k,G])=>addBr({id:"gx_"+k,lane:G.lane,parent:G.parent,pobj:k,name:G.name+"の中",short:G.name.replace(/（.*）/,""),unit:"銀河の内部（星の位置は模式的）",desc:G.desc,ph:G.ph,dist:G.size*1.3,min:G.size*.05,max:G.size*3,build(){buildGalaxy(k);}}));
+  Object.entries(GX).forEach(([k,G])=>addBr({id:"gx_"+k,lane:G.lane,parent:G.parent,pobj:k,name:G.name+"の中",short:G.name.replace(/（.*）/,""),unit:"銀河の内部（星の位置は模式的）",desc:G.desc,th:0,ph:G.ph||{lmc:1.25,andromeda:.4,triangulum:.42,m51:.95}[k]||1.2,dist:G.size*({m87:.8,cena:.95,sombrero:1}[k]||1.12),min:G.size*.05,max:G.size*3,build(){buildGalaxy(k);}}));
   // ---- マルチバース（空想）：泡宇宙と、その上の2つの層 ----
   // [id, 名前, 色, 説明, 私たちの宇宙との違い, 見どころ[[id,名前,説明,[x,y,z],印の色]]]
   const UNI=[
@@ -131,7 +131,7 @@
    ["alive","生命に満ちた宇宙","#7fe0b0","どの惑星にも生命があり、多くの銀河がType III文明に包まれた宇宙。銀河の星々はダイソン球に覆われて赤外線で光り、文明どうしの通信が空を満たしている。","生命の誕生がとても起きやすい",
      [["al_dyson","ダイソン球に包まれた銀河","恒星の光を文明が使い尽くし、銀河は赤外線でしか光らない。",[0,0,0],"#ff7a5a"],["al_net","銀河間の通信網","文明どうしの光の通信が空を横切る。",[200,60,-100],"#7fe0b0"],["al_forest","森の惑星","どの惑星にも、それぞれ違う生命の森がある。",[-160,-40,120],"#4faa5a"],["al_fermi","フェルミのパラドックスがない世界","「みんなどこにいる？」という問いがそもそも生まれない。",[0,170,0]]]]];
   lane("mv","マルチバース（空想）","shape","#c99cf2");lane("uv","別の宇宙（空想）","mv","#ff9ad0");
-  const MVFS=`uniform vec3 uCol;uniform float uTime;varying vec3 vN;varying vec3 vW;varying vec2 vUv;${GLN}void main(){vec3 v=normalize(cameraPosition-vW);float f=pow(1.-abs(dot(normalize(vN),v)),2.5);float n=fbm(vUv*8.+uTime*.03);vec3 ir=.5+.5*cos(6.283*(f*1.5+n+vec3(0.,.33,.67)));gl_FragColor=vec4(mix(uCol,ir,.45)*(f*1.4+.05)+uCol*n*.08,f*.9+.06);
+  const MVFS=`uniform vec3 uCol;uniform float uTime;varying vec3 vN;varying vec3 vW;varying vec2 vUv;${GLN}void main(){vec3 v=normalize(cameraPosition-vW);float e=1.-abs(dot(normalize(vN),v));float n=fbm(vUv*6.+uTime*.03);vec3 c=e>.74?mix(uCol,vec3(1.),.35):uCol;gl_FragColor=vec4(c,e>.74?.95:(e>.5?.3:.13)+(n>.58?.08:0.));
       #include <tonemapping_fragment>
       #include <encodings_fragment>
     }`;
@@ -156,8 +156,8 @@
   addBr({id:"omni",lane:"mv",parent:"meta",up:"imposs",downObj:"o_meta",down:"meta",fic:1,name:"オムニバース（すべての可能性・空想）",short:"オムニバース",unit:"考えうるすべての世界（空想）",desc:"想像できる最も外側の層。「数学的に矛盾なく書けるものは、すべてどこかに実在する」という考え（テグマークの数学的宇宙仮説＝レベルIV）を絵にした空想。立体・結び目・フラクタル・セル・オートマトンが、それぞれ別の世界の「設計図」として漂う。科学・哲学で考えられている外側の限界はここ。それぞれの世界を選んでズームインすると中に入れる。さらにズームアウトすると、矛盾まで許す空想の層へ。",dist:1300,min:60,max:2000,
     build(){scene.add(new THREE.AmbientLight("#fff",1));const wire=(geo,col,p,sp)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,wireframe:true,transparent:true,opacity:.6}));m.position.copy(p);scene.add(m);anims.push(t=>{m.rotation.x=t*sp;m.rotation.y=t*sp*.7;});return m;};
       const cvTex=(f)=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");f(x);return new THREE.CanvasTexture(c);};
-      const mand=cvTex(x=>{const im=x.createImageData(256,256);for(let j=0;j<256;j++)for(let i=0;i<256;i++){let cr=-2.2+i/256*3,ci=-1.5+j/256*3,zr=0,zi=0,k=0;while(k<60&&zr*zr+zi*zi<4){const t=zr*zr-zi*zi+cr;zi=2*zr*zi+ci;zr=t;k++;}const v=k===60?0:k/60;const o=(j*256+i)*4;im.data[o]=255*Math.sqrt(v);im.data[o+1]=120*v;im.data[o+2]=255*(1-v)*(k===60?0:1);im.data[o+3]=255;}x.putImageData(im,0,0);});
-      const ca=cvTex(x=>{x.fillStyle="#000";x.fillRect(0,0,256,256);let row=new Array(256).fill(0);row[255]=1;x.fillStyle="#7fe0b0";for(let y=0;y<256;y++){for(let i=0;i<256;i++)if(row[i])x.fillRect(i,y,1,1);const nr=row.map((_,i)=>{const l=row[(i+255)%256],c=row[i],r=row[(i+1)%256];return (110>>(l*4+c*2+r))&1;});row=nr;}});
+      const mand=cvTex(x=>{const im=x.createImageData(256,256);for(let j=0;j<256;j++)for(let i=0;i<256;i++){let cr=-2.2+i/256*3,ci=-1.5+j/256*3,zr=0,zi=0,k=0;while(k<60&&zr*zr+zi*zi<4){const t=zr*zr-zi*zi+cr;zi=2*zr*zi+ci;zr=t;k++;}const o=(j*256+i)*4,c=bandOf(k,60);im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=255;}x.putImageData(im,0,0);});
+      const ca=cvTex(x=>{x.fillStyle="#173f8f";x.fillRect(0,0,256,256);let row=new Array(256).fill(0);row[255]=1;x.fillStyle="#ffc928";for(let y=0;y<256;y++){for(let i=0;i<256;i++)if(row[i])x.fillRect(i,y,1,1);const nr=row.map((_,i)=>{const l=row[(i+255)%256],c=row[i],r=row[(i+1)%256];return (110>>(l*4+c*2+r))&1;});row=nr;}});
       const plane=(tex,p,nm,id,d)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,transparent:true,opacity:.9}));m.position.copy(p);scene.add(m);anims.push(t=>m.lookAt(camera.position));label(id,nm,m,520,d,"空想");};
       const meta=new THREE.Group();scene.add(meta);for(let i=0;i<12;i++){const b=bubble(14+R()*16,"#9fe8ff");b.position.set((R()-.5)*120,(R()-.5)*80,(R()-.5)*120);meta.add(b);}meta.add(glowBB("#9fe8ff",260,0));label("o_meta","法則の海（ここから来た）",meta,600,"一つ下の層。ここにズームインすると戻れる。","空想");
       label("o_math","数学的構造の宇宙（立体）",wire(new THREE.IcosahedronGeometry(110,0),"#ffd27a",V(520,120,-200),.1),560,"正多面体のような「形の決まり」だけで成り立つ世界。数学的宇宙仮説では、これも一つの宇宙。","空想");
@@ -169,6 +169,8 @@
       const edge=sphere(1700,new THREE.MeshBasicMaterial({color:"#ffffff",side:THREE.BackSide,transparent:true,opacity:.04,depthWrite:false}),32);scene.add(edge);const en=new THREE.Object3D();en.position.set(0,0,1650);scene.add(en);label("o_edge","「矛盾なく書けるもの」の果て","—"&&en,1600,"数学的に矛盾なく書けるものは、ここまでですべて。さらにズームアウトすると、矛盾したものまで許す「不可能世界の層」へ（もっと空想）。","空想");
       const pts=[];for(let i=0;i<5000;i++){const q=V(R()-.5,R()-.5,R()-.5).normalize().multiplyScalar(300+R()*1300);pts.push(q.x,q.y,q.z);}scene.add(points(pts,"#ffffff",3,.5));}});
   BRMAP["meta:m_ours"]="mv";BRMAP["omni:o_meta"]="meta";
+  const BAND=["#173f8f","#2456b8","#2f6fdc","#6fb0ee","#a5d8f3","#fffdf6","#ffe08a","#ffc928","#ff8431","#ef4b4b"].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+  const bandOf=(k,m)=>k>=m?[20,26,60]:BAND[Math.min(BAND.length-1,Math.floor(Math.pow(k/m,.55)*BAND.length*1.15))];
   const uniBuild={
     mirror(){const g1=galFX({type:"spiral",size:200,arms:2,pitch:-.3,c1:"#c8f4ff",c2:"#ffd8b0",c3:"#7fffd0",gain:1});scene.add(g1);scene.add(galStars({type:"spiral",size:200,arms:2,pitch:-.3,c1:"#c8f4ff",c2:"#ffd8b0",c3:"#7fffd0",n:20000}));
       for(let i=0;i<14;i++){const gg=galFX({type:R()<.5?"spiral":"elliptical",size:30+R()*30,arms:2,pitch:-.3,c1:"#c8f4ff",c2:"#ffd8b0",gain:.8,bb:R()<.3});gg.position.set((R()-.5)*1400,(R()-.5)*500,(R()-.5)*1400);gg.rotation.x+=R();scene.add(gg);}
@@ -176,17 +178,17 @@
     heavy(){for(let i=0;i<60;i++){const b=blackHoleFX(2+R()*4);b.position.set((R()-.5)*700,(R()-.5)*300,(R()-.5)*700);scene.add(b);}
       for(let i=0;i<30;i++){const g=galFX({type:"elliptical",size:20+R()*20,bb:1,c1:"#bfd0ff",gain:1.4});g.position.set((R()-.5)*700,(R()-.5)*300,(R()-.5)*700);scene.add(g);}
       const sn=[];for(let i=0;i<20;i++){const s=glowBB("#9fc8ff",30,1);s.position.set((R()-.5)*700,(R()-.5)*300,(R()-.5)*700);scene.add(s);sn.push([s,R()*10]);}anims.push(t=>sn.forEach(([s,o])=>{const k=((t+o)*.3)%1;s.scale.setScalar(k<.15?k*8:Math.max(.01,1.2-k));}));return "ブラックホールと青い巨星だらけ";},
-    thin(){const fog=nebFX("fog",1600,"#2a2a44","#7a7a9a");fog.material.uniforms.uGain.value=.5;scene.add(fog);const s=[];for(let i=0;i<120;i++)s.push((R()-.5)*1600,(R()-.5)*800,(R()-.5)*1600);scene.add(points(s,"#ffb070",4,.7));return "星のない水素の霧";},
+    thin(){const f=[],s=[];for(let i=0;i<2600;i++)f.push((R()-.5)*1500,(R()-.5)*760,(R()-.5)*1500);const fg=points(f,"#c9b8f5",26,.16);scene.add(fg);anims.push(t=>fg.rotation.y=t*.01);for(let i=0;i<14;i++)s.push((R()-.5)*1500,(R()-.5)*700,(R()-.5)*1500);scene.add(points(s,"#ffb070",9,1));return "星のない水素の霧";},
     slow(){for(let i=0;i<18;i++){const p=V((R()-.5)*900,(R()-.5)*300,(R()-.5)*900);const st=star(4,["O","B","G","K","M"][i%5],10);st.position.copy(p);scene.add(st);
         const sh=new THREE.Mesh(new THREE.SphereGeometry(1,32,16),new THREE.MeshBasicMaterial({color:["#9fc8ff","#cfe0ff","#fff2c0","#ffd0a0","#ffb070"][i%5],transparent:true,opacity:.12,depthWrite:false,blending:THREE.AdditiveBlending}));sh.position.copy(p);scene.add(sh);const o=R()*10;anims.push(t=>{const k=((t+o)*.08)%1;sh.scale.setScalar(5+k*160);sh.material.opacity=.14*(1-k);});}
       return "光がゆっくり広がる球";},
-    crystal(){const g=[];for(let x=-3;x<=3;x++)for(let y=-1;y<=1;y++)for(let z=-3;z<=3;z++){const gg=galFX({type:"spiral",size:34,arms:2,pitch:.3,c1:"#ffe2b8",c2:"#b8ffd8",gain:.9,seed:3});gg.position.set(x*150,y*150,z*150);scene.add(gg);}
+    crystal(){const g=[];for(let x=-3;x<=3;x++)for(let y=-1;y<=1;y++)for(let z=-3;z<=3;z++){const gg=galFX({type:"spiral",size:62,arms:2,pitch:.3,c1:"#ffe2b8",c2:"#b8ffd8",gain:1.2,seed:3});gg.position.set(x*150,y*150,z*150);scene.add(gg);}
       const lines=[];for(let x=-3;x<=3;x++)for(let y=-1;y<=1;y++){lines.push(V(x*150,y*150,-450),V(x*150,y*150,450));}for(let z=-3;z<=3;z++)for(let y=-1;y<=1;y++){lines.push(V(-450,y*150,z*150),V(450,y*150,z*150));}
-      scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lines),new THREE.LineBasicMaterial({color:"#3f8f6a",transparent:true,opacity:.35})));return "等間隔に並ぶ銀河";},
+      scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lines),new THREE.LineBasicMaterial({color:"#7fe0b0",transparent:true,opacity:.55})));return "等間隔に並ぶ銀河";},
     crunch(){const bg=sphere(2000,new THREE.MeshBasicMaterial({color:"#2a3a8a",side:THREE.BackSide,transparent:true,opacity:.6}),32);scene.add(bg);anims.push(t=>bg.material.color.setHSL(.62-.05*Math.sin(t*.2),.6,.2+.05*Math.sin(t*.3)));
       const gs=[];for(let i=0;i<40;i++){const gg=galFX({type:R()<.5?"spiral":"elliptical",size:30+R()*20,bb:R()<.4,c1:"#ffd0b0",c2:"#c8d0ff",gain:1});const p=V((R()-.5)*900,(R()-.5)*400,(R()-.5)*900);gg.position.copy(p);scene.add(gg);gs.push([gg,p]);}
       anims.push(t=>{const k=1-((t*.02)%1)*.7;gs.forEach(([g,p])=>g.position.copy(p).multiplyScalar(k));});return "縮んでいく銀河たち";},
-    flat(){const gr=new THREE.GridHelper(1400,56,"#5a4a20","#2a2410");scene.add(gr);const pl=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.MeshBasicMaterial({color:"#2a2008",transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));pl.rotation.x=-Math.PI/2;scene.add(pl);
+    flat(){const gr=new THREE.GridHelper(1400,28,"#8fa8f0","#5468bc");gr.position.y=.4;scene.add(gr);const pl=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.MeshBasicMaterial({color:"#2b3a86",side:THREE.DoubleSide}));pl.rotation.x=-Math.PI/2;scene.add(pl);
       for(let i=0;i<10;i++){const g=galFX({type:"spiral",size:80+R()*60,arms:2,pitch:.3,c1:"#ffe2a0",c2:"#ffd27a",gain:1});g.position.set((R()-.5)*1100,.5,(R()-.5)*1100);scene.add(g);}
       const s=new THREE.Mesh(new THREE.CircleGeometry(14,48),new THREE.MeshBasicMaterial({color:"#fff2c0"}));s.rotation.x=-Math.PI/2;s.position.y=1;scene.add(s);const ob=[];for(let k=0;k<3;k++){const p=new THREE.Mesh(new THREE.CircleGeometry(4,24),new THREE.MeshBasicMaterial({color:["#7fe0b0","#c8a070","#7fb2ff"][k]}));p.rotation.x=-Math.PI/2;p.position.y=1.2;scene.add(p);ob.push(p);}
       const ros=[];for(let i=0;i<=600;i++){const a=i/600*6.283*5;const r=60+k2(a);ros.push(V(Math.cos(a)*r,1,Math.sin(a)*r));}function k2(a){return 70+40*Math.cos(a*1.6);}scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ros),new THREE.LineBasicMaterial({color:"#ffd27a",transparent:true,opacity:.5})));
@@ -219,7 +221,7 @@
       const fp=planetGPU(10,"europa",V(0,0,0),40);fp.material.uniforms.uKind.value=PLK.mars;fp.position.set(-160,-40,120);scene.add(fp);const forest=sphere(10.3,new THREE.MeshStandardMaterial({color:"#2f8a3a",transparent:true,opacity:.75}),32);forest.position.copy(fp.position);scene.add(forest);scene.add(new THREE.PointLight("#ffffff",1.2,0,0));
       return "赤外線で光る銀河と、文明の通信網";},
   };
-  UNI.slice(1).forEach(([id,nm,col,d,diff,feats])=>{BRMAP["mv:u_"+id]="uv_"+id;addBr({id:"uv_"+id,lane:"uv",parent:"mv",pobj:"u_"+id,name:nm,short:nm.replace(/（.*）/,""),unit:"別の宇宙（空想）",ph:id==="flat"?.5:.95,desc:d+(diff!=="—"?"　私たちの宇宙との違い："+diff+"。":""),dist:900,min:40,max:2200,fic:1,
+  UNI.slice(1).forEach(([id,nm,col,d,diff,feats])=>{BRMAP["mv:u_"+id]="uv_"+id;addBr({id:"uv_"+id,lane:"uv",parent:"mv",pobj:"u_"+id,name:nm,short:nm.replace(/（.*）/,""),unit:"別の宇宙（空想）",ph:id==="flat"?.5:.95,desc:d+(diff!=="—"?"　私たちの宇宙との違い："+diff+"。":""),dist:900*({mirror:.6,crunch:.55,weakless:.5,fourd:.6,slow:.8,rip:.8,thin:.8,nocarbon:.8,crystal:.75}[id]||1),min:40,max:2200,fic:1,
     build(){scene.add(new THREE.AmbientLight("#fff",1));const what=uniBuild[id]();
       (feats||[]).forEach(([fid,fn,fd,p,mk])=>{let n;if(mk){n=glowBB(mk,26,0);}else n=new THREE.Object3D();n.position.set(...p);scene.add(n);label(fid,fn,n,260,fd,"空想");});
       const h=new THREE.Object3D();h.position.set(0,320,0);scene.add(h);label("uv_"+id+"_all",nm+"（全体）",h,1200,d+(diff!=="—"?"　私たちの宇宙との違い："+diff+"。":"")+"（すべて空想）",what);}});});
@@ -284,7 +286,7 @@
       const d=new THREE.DirectionalLight("#fff",1.5);d.position.set(200,500,500);scene.add(d);scene.add(new THREE.AmbientLight("#506080",.7));
       return "ほどけない結び目の世界";}],
    ["om","omni","o_frac","フラクタルの宇宙（中）","#c99cf2","単純な式のくり返しから無限に細かい形が生まれる世界。マンデルブロ集合の床の上に、3次元のシェルピンスキー四面体が浮かぶ。",()=>{
-      const tex=(cx,cy,sc,jul)=>{const c=document.createElement("canvas");c.width=c.height=384;const x=c.getContext("2d");const im=x.createImageData(384,384);for(let j=0;j<384;j++)for(let i=0;i<384;i++){let zr,zi,cr,ci;const u=cx+(i/384-.5)*sc,v=cy+(j/384-.5)*sc;if(jul){zr=u;zi=v;cr=-.8;ci=.156;}else{zr=0;zi=0;cr=u;ci=v;}let k=0;while(k<80&&zr*zr+zi*zi<4){const t=zr*zr-zi*zi+cr;zi=2*zr*zi+ci;zr=t;k++;}const o=(j*384+i)*4;const w=k===80?0:Math.pow(k/80,.55);im.data[o]=255*Math.min(1,9*(1-w)*w*w*w);im.data[o+1]=255*Math.min(1,15*(1-w)*(1-w)*w*w);im.data[o+2]=255*Math.min(1,8.5*(1-w)*(1-w)*(1-w)*w);im.data[o+3]=255;}x.putImageData(im,0,0);const T=new THREE.CanvasTexture(c);T.encoding=THREE.sRGBEncoding;return T;};
+      const tex=(cx,cy,sc,jul)=>{const c=document.createElement("canvas");c.width=c.height=384;const x=c.getContext("2d");const im=x.createImageData(384,384);for(let j=0;j<384;j++)for(let i=0;i<384;i++){let zr,zi,cr,ci;const u=cx+(i/384-.5)*sc,v=cy+(j/384-.5)*sc;if(jul){zr=u;zi=v;cr=-.8;ci=.156;}else{zr=0;zi=0;cr=u;ci=v;}let k=0;while(k<80&&zr*zr+zi*zi<4){const t=zr*zr-zi*zi+cr;zi=2*zr*zi+ci;zr=t;k++;}const o=(j*384+i)*4;const w=bandOf(k,80);im.data[o]=w[0];im.data[o+1]=w[1];im.data[o+2]=w[2];im.data[o+3]=255;}x.putImageData(im,0,0);const T=new THREE.CanvasTexture(c);T.encoding=THREE.sRGBEncoding;return T;};
       const fl=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.MeshBasicMaterial({map:tex(-.6,0,3,false)}));fl.rotation.x=-Math.PI/2;fl.position.y=-200;scene.add(fl);
       const ju=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshBasicMaterial({map:tex(0,0,3.2,true),side:THREE.DoubleSide}));ju.position.set(420,60,-260);scene.add(ju);anims.push(()=>ju.lookAt(camera.position));
       const zm=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshBasicMaterial({map:tex(-.7435,.1314,.012,false),side:THREE.DoubleSide}));zm.position.set(-440,80,-200);scene.add(zm);anims.push(()=>zm.lookAt(camera.position));
@@ -297,11 +299,11 @@
    ["om","omni","o_logic","論理だけの世界（中）","#7fe0b0","単純な規則だけで動く世界。ライフゲームの盤面が床一面に広がり、グライダーが走る。奥の壁はルール110。どちらも「規則だけで何でも計算できる（チューリング完全）」ことが証明されている。",()=>{
       const N=96;let g=new Uint8Array(N*N);for(let i=0;i<N*N;i++)g[i]=R()<.22?1:0;const gl=(x,y)=>{[[1,0],[2,1],[0,2],[1,2],[2,2]].forEach(([a,b])=>g[(y+b)*N+x+a]=1);};for(let k=0;k<6;k++)gl(4+k*14,4);
       const c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d");const im=x.createImageData(N,N);const T=new THREE.CanvasTexture(c);T.magFilter=THREE.NearestFilter;T.minFilter=THREE.NearestFilter;
-      const draw=()=>{for(let i=0;i<N*N;i++){const o=i*4,v=g[i];im.data[o]=v?127:6;im.data[o+1]=v?224:14;im.data[o+2]=v?176:20;im.data[o+3]=255;}x.putImageData(im,0,0);T.needsUpdate=true;};
+      const draw=()=>{for(let i=0;i<N*N;i++){const o=i*4,v=g[i];im.data[o]=v?239:255;im.data[o+1]=v?75:253;im.data[o+2]=v?75:246;im.data[o+3]=255;}x.putImageData(im,0,0);T.needsUpdate=true;};
       const step=()=>{const n=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x2=0;x2<N;x2++){let s=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)s+=g[((y+dy+N)%N)*N+(x2+dx+N)%N];const a=g[y*N+x2];n[y*N+x2]=(s===3||(a&&s===2))?1:0;}g=n;draw();};draw();
       let last=0;anims.push(t=>{if(t-last>.25){last=t;step();}});
       const fl=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshBasicMaterial({map:T}));fl.rotation.x=-Math.PI/2;fl.position.y=-150;scene.add(fl);
-      const c2=document.createElement("canvas");c2.width=c2.height=256;const x2=c2.getContext("2d");x2.fillStyle="#04080a";x2.fillRect(0,0,256,256);let row=new Array(256).fill(0);row[255]=1;x2.fillStyle="#ffd27a";for(let y=0;y<256;y++){for(let i=0;i<256;i++)if(row[i])x2.fillRect(i,y,1,1);row=row.map((_,i)=>(110>>(row[(i+255)%256]*4+row[i]*2+row[(i+1)%256]))&1);}
+      const c2=document.createElement("canvas");c2.width=c2.height=256;const x2=c2.getContext("2d");x2.fillStyle="#173f8f";x2.fillRect(0,0,256,256);let row=new Array(256).fill(0);row[255]=1;x2.fillStyle="#ffc928";for(let y=0;y<256;y++){for(let i=0;i<256;i++)if(row[i])x2.fillRect(i,y,1,1);row=row.map((_,i)=>(110>>(row[(i+255)%256]*4+row[i]*2+row[(i+1)%256]))&1);}
       const T2=new THREE.CanvasTexture(c2);T2.magFilter=THREE.NearestFilter;const wall=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshBasicMaterial({map:T2}));wall.position.set(0,150,-450);scene.add(wall);
       mark("lg_board","ライフゲームの盤面",V(0,-150,0),520,"規則は2つだけ。①周りに生きたマスが3つあれば誕生 ②2つか3つなら生き残り、それ以外は消える。これだけで模様が動き続ける（0.25秒ごとに1世代）。","#7fe0b0");
       mark("lg_glider","グライダー",V(-360,-150,-360),400,"5マスの形が4世代ごとに斜めに1マス進む「動く物体」。この世界の「粒子」にあたる。","#ffffff");
@@ -328,7 +330,7 @@
   // オムニバースのさらに外：不可能世界の層 → 無 → 一周してミクロの「描けない底」へ（すべて空想）
   const cvSprite=(text,col,h)=>{const c=document.createElement("canvas");const x=c.getContext("2d");x.font="bold 64px sans-serif";const w=Math.ceil(x.measureText(text).width)+40;c.width=w;c.height=96;x.font="bold 64px sans-serif";x.fillStyle=col;x.textBaseline="middle";x.fillText(text,20,50);const T=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:T,transparent:true,depthWrite:false}));s.scale.set(h*w/96,h,1);return s;};
   addBr({id:"imposs",lane:"mv",parent:"omni",up:"void",downObj:"i_omni",down:"omni",fic:1,name:"不可能世界の層（空想）",short:"不可能世界",unit:"矛盾まで許す世界（空想）",th:Math.PI/4,ph:.9553,
-    desc:"オムニバースは「矛盾なく書けるもの」の全部。その外に、矛盾したものまで成り立つ世界を置いた空想の層。哲学には「不可能世界」を本気で考える分野（矛盾を許す論理＝パラコンシステント論理）が実際にある。中央の三角形は、この角度から見ると閉じているが、ドラッグで回すと正体がわかる。",dist:3000,min:60,max:5000,
+    desc:"オムニバースは「矛盾なく書けるもの」の全部。その外に、矛盾したものまで成り立つ世界を置いた空想の層。哲学には「不可能世界」を本気で考える分野（矛盾を許す論理＝パラコンシステント論理）が実際にある。中央の三角形は、この角度から見ると閉じているが、ドラッグで回すと正体がわかる。",dist:1860,min:60,max:5000,
     build(){scene.add(new THREE.AmbientLight("#fff",.35));const d=new THREE.DirectionalLight("#fff",1.2);d.position.set(400,700,200);scene.add(d);
       const L=220,w=40,mat=new THREE.MeshStandardMaterial({color:"#d8c8ff",roughness:.45}),mat2=new THREE.MeshStandardMaterial({color:"#9fe8ff",roughness:.45}),mat3=new THREE.MeshStandardMaterial({color:"#ff9ad0",roughness:.45});
       const tri=new THREE.Group();scene.add(tri);const beam=(a,b,m)=>{const dd=b.clone().sub(a);const bx=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(dd.x)+w,Math.abs(dd.y)+w,Math.abs(dd.z)+w),m);bx.position.copy(a).add(b).multiplyScalar(.5);tri.add(bx);};

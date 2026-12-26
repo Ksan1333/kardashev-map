@@ -401,3 +401,8 @@ footer,.foot{color:var(--muted)}
 #lpanel .lfig{margin:0 0 12px}
 /* ミクロの一覧：元素の札と絵 */
 .mclist.stamps img{width:100%;display:block;aspect-ratio:37/29;margin-bottom:4px;background:#1d2340}.eltile{display:grid;place-content:center;aspect-ratio:37/29;margin-bottom:4px;background:color-mix(in srgb,var(--ec) 55%,#fff);font:900 26px var(--font-num);color:var(--ink);position:relative}.eltile i{position:absolute;left:5px;top:2px;font:600 11px var(--font-num)}
+/* 宇宙の名前：大きめの白い文字に濃いふち */
+.splab{font:700 14px/1.2 var(--font-body);color:#fff;padding:2px 3px;margin:0;gap:5px;transform-origin:0 50%;top:-10px;text-shadow:0 0 2px #0d1230,1px 1px 2px #0d1230,-1px -1px 2px #0d1230,1px -1px 2px #0d1230,-1px 1px 2px #0d1230,0 0 6px #0d1230}.splab i{width:8px;height:8px;border:2px solid #ffc928;background:#0d1230}.splab.body i{display:none}.splab.body{font-size:15px}
+.splab.note{pointer-events:none;font-weight:500;font-size:12.5px;color:#ffd98a;white-space:nowrap}.splab:hover,.splab.on{color:#ffc928}.splab.on i{border-color:#ffc928;background:#ffc928}
+@media (max-width:767px){.splab{font-size:12.5px}.splab.body{font-size:13px}}
+#spscene{background:#1d2350}

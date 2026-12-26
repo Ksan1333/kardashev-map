@@ -139,7 +139,7 @@ src/
 | 見た目 | `ui3.css`・`flat2d.js`（場面を平らな2Dで描く。WebGL 不要）・`toon.js`（3Dの場面を2D調に塗る） |
 | 時代スライダー・時代連動 | `kslider.js` `era.js` `eradata.js` `typeguide.js` |
 | 年表・シアター | `tlstory.js`（読む年表の章と出来事）`branch.js` `branchdata.js` `histbranch.js` `newviews.js` `worldhist*.js` `theater.js` |
-| 宇宙・地図・ミクロ | `space3d.js`（`spacefx.js` 星雲・銀河・恒星のシェーダー、`spaceplanet.js` 惑星と断面、`spacebr.js` 分岐、`planetmap.js` サイドバーに出す惑星の地図）`gitnav.js` `spaceview.js` `worldmap.js` `paleo.js` `micro.js`（ミクロの段階の移動・一覧・説明。絵はすべて図案） `levelinfo.js` |
+| 宇宙・地図・ミクロ | `space3d.js`（遠くの天体は `keep()` で画面上の最小の大きさを決めて拡大し、`near()`・`farther()` で距離ごとに出し入れする。`spacefx.js` 星雲・銀河・恒星のシェーダー、`spaceplanet.js` 惑星と断面、`spacebr.js` 分岐、`planetmap.js` サイドバーに出す惑星の地図）`gitnav.js` `spaceview.js` `worldmap.js` `paleo.js` `micro.js`（ミクロの段階の移動・一覧・説明。絵はすべて図案） `levelinfo.js` |
 | 世界地図の風景 | `land_core.js`（空・日差し・影・水・天気・カメラ）`land_kit.js`（形・模様・木・人・乗り物の部品）`land_a.js` `land_b.js` `land_c.js`（実在の30か所）`land_d.js`（「もしも」の10か所）`land_biome.js`（国ごとの眺め） |
 | 系統樹 | `graph.js`（操作・詳細・横の線の図）`graphtree.js`（木の形の配置と描画） `treedata.js` `treeadd*.js` |
 | 法則・検索 | `laws.js` `microdata.js` `search.js`（地球大全の章と見出しも検索できる） |

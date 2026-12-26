@@ -10,9 +10,7 @@ const SPZ=(()=>{
   function canvasTex(key,w,h,draw){if(texCache[key])return texCache[key];const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;texCache[key]=t;return t;}
   function noise(g,w,h,n,col,rmin,rmax,a=.15){for(let i=0;i<n;i++){g.globalAlpha=a*R();g.fillStyle=col;g.beginPath();g.arc(R()*w,R()*h,rmin+R()*(rmax-rmin),0,7);g.fill();}g.globalAlpha=1;}
   const T={
-    earth:()=>canvasTex("earth",1024,512,(g,w,h)=>{g.fillStyle="#2f86c8";g.fillRect(0,0,w,h);noise(g,w,h,90,"#4b9fd8",10,40,.8);
-      const P=new Path2D(EARTHPATH);g.fillStyle="#5ca454";g.fill(P);g.save();g.clip(P);g.fillStyle="#e2b868";[[520,190,95,26],[620,175,50,28],[720,130,60,20],[880,325,46,26],[215,150,26,22],[320,330,16,40],[560,320,26,18]].forEach(([x,y,a,b])=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill();});g.fillStyle="#7dbb62";[[700,85,150,16],[250,85,80,14],[325,265,36,22],[560,255,34,18]].forEach(([x,y,a,b])=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill();});g.restore();
-      g.fillStyle="#f7fbfd";g.fillRect(0,0,w,22);g.fillRect(0,h-40,w,40);}),
+    earth:()=>{const t=canvasTex("earth",2048,1024,(g,w,h)=>GLOBE.sheet(g.canvas));if(!t.userData_){t.userData_=1;GLOBE.ready(()=>{GLOBE.sheet(t.image);t.needsUpdate=true;});}return t;},
     clouds:()=>canvasTex("clouds",1024,512,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle="#fff";for(let i=0;i<46;i++){const x=R()*w,y=h*.12+R()*h*.72,a=14+R()*34;g.beginPath();g.ellipse(x,y,a,a*.24,0,0,7);g.ellipse(x-a*.3,y-a*.16,a*.45,a*.22,0,0,7);g.fill();}}),
     moon:()=>canvasTex("moon",512,256,(g,w,h)=>{g.fillStyle="#9a9a96";g.fillRect(0,0,w,h);noise(g,w,h,160,"#5f5f5c",6,40,.45);for(let i=0;i<300;i++){const x=R()*w,y=R()*h,r=1+R()*7;g.strokeStyle="#6e6e6a";g.globalAlpha=.6;g.beginPath();g.arc(x,y,r,0,7);g.stroke();}g.globalAlpha=1;}),
     mars:()=>canvasTex("mars",512,256,(g,w,h)=>{g.fillStyle="#b5562d";g.fillRect(0,0,w,h);noise(g,w,h,240,"#6e2e17",6,40,.4);noise(g,w,h,120,"#d98a5a",6,30,.3);g.fillStyle="#f3eee8";g.fillRect(0,0,w,10);g.fillRect(0,h-8,w,8);}),
@@ -20,6 +18,8 @@ const SPZ=(()=>{
       if(k==="jupiter"){g.fillStyle="#b4573a";g.beginPath();g.ellipse(w*.6,h*.62,26,14,0,0,7);g.fill();}}),
     sun:()=>canvasTex("sun",512,256,(g,w,h)=>{g.fillStyle="#ffb13b";g.fillRect(0,0,w,h);noise(g,w,h,900,"#ff7a1a",2,10,.35);noise(g,w,h,400,"#fff1a8",2,8,.3);}),
     glow:(col)=>canvasTex("glow"+col,128,128,(g)=>{g.fillStyle=col;[[60,.16],[42,.3],[26,1]].forEach(([r,a])=>{g.globalAlpha=a;g.beginPath();g.arc(64,64,r,0,7);g.fill();});g.globalAlpha=1;}),
+    // しゃぼん玉（ふちと光）
+    bubble:()=>canvasTex("bubble",256,256,(g)=>{g.fillStyle="#fff";g.globalAlpha=.16;g.beginPath();g.arc(128,128,120,0,7);g.fill();g.globalAlpha=1;g.strokeStyle="#fff";g.lineWidth=7;g.beginPath();g.arc(128,128,119,0,7);g.stroke();g.lineCap="round";g.lineWidth=12;g.globalAlpha=.9;g.beginPath();g.arc(128,128,94,3.5,4.4);g.stroke();g.beginPath();g.arc(128,128,94,4.6,4.72);g.stroke();}),
     dot:()=>canvasTex("dot",64,64,(g)=>{g.fillStyle="#fff";g.beginPath();g.arc(32,32,19,0,7);g.fill();}),
     ring:()=>canvasTex("ring",256,8,(g,w,h)=>{for(let x=0;x<w;x++){g.globalAlpha=x<20?0:(.35+.5*Math.abs(Math.sin(x*.13))*(x>150&&x<170?.1:1));g.fillStyle=x%7<3?"#d8c7a0":"#b8a47c";g.fillRect(x,0,1,h);}}),
     night:()=>canvasTex("night",2048,1024,(g,w,h)=>{g.fillStyle="#000";g.fillRect(0,0,w,h);g.save();g.scale(w/1024,h/512);g.clip(new Path2D(EARTHPATH));g.setTransform(1,0,0,1,0,0);
@@ -55,6 +55,11 @@ const SPZ=(()=>{
       #include <tonemapping_fragment>
       #include <encodings_fragment>
     }`});return sphere(r*1.04,m,64);}
+  // 遠くから見ても点にならないように、画面での半径が px より小さくなる天体は拡大して描く（近づくと本来の大きさに戻る）
+  let BIG=[];const keep=(node,r,px,max)=>{BIG.push({node,r,px,max});return node;};
+  function enlarge(){const k=el.clientHeight/2/Math.tan(camera.fov*Math.PI/360),q=Math.min(1,.55+el.clientHeight/1000),p=new THREE.Vector3(),w=new THREE.Vector3();for(const b of BIG){if(b.max)b.node.visible=cam.dist<b.max;b.node.getWorldPosition(p);const ps=b.node.parent?b.node.parent.getWorldScale(w).x:1,a=b.r*ps/Math.max(1e-9,camera.position.distanceTo(p))*k,s=Math.max(1,b.px*q/a);b.node.scale.setScalar(s);b.scr=a*s;}}
+  const near=(node,d)=>{anims.push(()=>{node.visible=cam.dist<d;});return node;},farther=(node,d)=>{anims.push(()=>{node.visible=cam.dist>d;});return node;};
+  let EARTH0=null;
   function sphere(r,m,seg=48){return new THREE.Mesh(new THREE.SphereGeometry(r,seg,Math.round(seg/2)),m);}
   function sprite(col,size,op=1){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:T.glow(col),color:"#ffffff",transparent:true,opacity:op,depthWrite:false}));s.scale.setScalar(size);return s;}
   function orbit(r,col="#5a6a90",op=.6,incl=0,seg=256,ecc=0,rot=0){const pts=[];for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2;const rr=r*(1-ecc*ecc)/(1+ecc*Math.cos(a));pts.push(V(Math.cos(a+rot)*rr,0,Math.sin(a+rot)*rr));}
@@ -65,6 +70,8 @@ const SPZ=(()=>{
   function sph2(r,col){const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),new THREE.MeshBasicMaterial({color:col}));scene.add(m);return m;}
   // Type I〜III の構造物は「（もしも）」の代わりにどのタイプの想定かを書く
   function obj(id,name,node,view,desc,dist){const tm=/^t([1234])/.exec(id);if(tm){const T="Type "+["I","II","III","IV"][tm[1]-1];name=name.replace(/（もしも）/g,"").replace(/・もしも）/g,"）").replace(/\s+$/,"")+"（"+T+"）";if(desc)desc=desc.replace(/（もしも）/g,"（"+T+"の想定）").replace(/「もしも」/g,T+"の想定");}const o={id,name,node,view,desc,dist};objs.push(o);(window.SPZ_ALL=window.SPZ_ALL||{})[id]=name;return o;}
+  // 押せない小さな説明（目盛りや距離）
+  function note(node,text){objs.push({id:"note"+objs.length,name:text,node,view:0,note:1});}
   function sunLight(pos=V(-1,0,0).multiplyScalar(1000)){const l=new THREE.DirectionalLight("#fff6e8",1.6);l.position.copy(pos);scene.add(l);scene.add(new THREE.AmbientLight("#334466",.35));}
   function planet(r,tex,opts={}){const m=sphere(r,smat({map:tex,...opts}));return m;}
   function iss(){const g=new THREE.Group();const tm=smat({color:"#c9ced6",metalness:.6,roughness:.4});
@@ -197,7 +204,7 @@ __SPACEPLANET__
     const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([dir.clone().multiplyScalar(-30),V(0,0,0),p]),new THREE.LineDashedMaterial({color:"#ffd27a",dashSize:.4,gapSize:.3,transparent:true,opacity:.5}));ln.computeLineDistances();scene.add(ln);
     obj("t1focal","太陽重力レンズ望遠鏡（もしも）",tl,6,"太陽の重力で曲がった遠い星の光は、約550天文単位より先で一点に集まる。そこに望遠鏡を置くと太陽そのものが巨大なレンズになり、近くの系外惑星の表面の模様まで撮れる可能性がある（NASAで研究された構想）。","約550天文単位〜");}
   function radioBubble(){const Y=typeof window.KYEAR==="number"?window.KYEAR:2026;if(Y<1905)return;const ly=Math.min(3000,Y-1900);const r=ly*10;
-    const sp=new THREE.Mesh(new THREE.IcosahedronGeometry(r,2),new THREE.MeshBasicMaterial({color:"#7ee0ff",wireframe:true,transparent:true,opacity:.07,depthWrite:false}));scene.add(sp);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:T.bubble(),color:"#7ee0ff",transparent:true,opacity:.7,depthWrite:false}));sp.scale.setScalar(r*2.13);scene.add(farther(sp,1500));
     const n=new THREE.Object3D();n.position.set(0,r,0);scene.add(n);obj("radiobubble","人類の電波が届いている範囲",n,r*.9,"20世紀の初めから人類が出してきたラジオ・テレビ・レーダーの電波は、光の速さで広がり、今は約"+Math.round(ly)+"光年先まで届いている。この球の中には数万個の恒星がある。ただし遠くでは電波が弱すぎて、同じ程度の技術ではほとんど検出できない。","半径 約"+Math.round(ly)+"光年");}
   function t1Stars(){const [l,b]=eq2gal(14.66*15,-60.8);const ac=gal(l,b).multiplyScalar(43.7);const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),ac]),new THREE.LineDashedMaterial({color:"#ffd27a",dashSize:1.5,gapSize:1,transparent:true,opacity:.8}));ln.computeLineDistances();scene.add(ln);
     const pr=[];for(let i=0;i<4;i++){const s=sprite("#ffd27a",.8,1);scene.add(s);pr.push([s,i/4]);}anims.push(t=>pr.forEach(([s,o])=>s.position.copy(ac).multiplyScalar((t*.03+o)%1)));
@@ -436,11 +443,10 @@ __SPACEPLANET__
   const SUB=[
    {id:"leo",name:"地球周回軌道",unit:"1目盛＝1000km",desc:"国際宇宙ステーション、衛星コンステレーション、GPS、静止衛星。人類が日常的に使っている宇宙。",dist:40,min:7.5,max:120,
     build(){sunLight(V(-60,10,30).multiplyScalar(20));
-      const e=earthMesh(6.371,V(-60,10,30));scene.add(e);anims.push(t=>e.rotation.y=t*.02);scene.add(atmoMesh(6.371,V(-60,10,30)));
-      const cl=cloudMesh(6.43,V(-60,10,30));scene.add(cl);anims.push(t=>cl.rotation.y=t*.026);
-      const at=sprite("#6fb6ff",17,.22);scene.add(at);
-      const kar=sphere(6.471,new THREE.MeshBasicMaterial({color:"#6fb6ff",transparent:true,opacity:.07,depthWrite:false}));scene.add(kar);
-      obj("earth","地球",e,20,"半径6371km。さらにズームインすると世界地図に降りられます。","—");
+      const E0=keep(new THREE.Group(),6.371,30);scene.add(E0);const e=EARTH0=earthMesh(6.371,V(-60,10,30));E0.add(e);e.rotation.y=2.4;anims.push(t=>e.rotation.y=2.4+t*.02);E0.add(atmoMesh(6.371,V(-60,10,30)));
+      const cl=cloudMesh(6.43,V(-60,10,30));E0.add(near(cl,60));anims.push(t=>cl.rotation.y=t*.026);
+      const TOP=scene,LO=near(new THREE.Group(),95),HI=near(new THREE.Group(),300);TOP.add(LO,HI);scene=LO;
+      obj("earth","地球",E0,20,"半径6371km。さらにズームインすると世界地図に降りられます。","—");
       const karn=new THREE.Object3D();karn.position.set(0,6.471,0);scene.add(karn);obj("karman","カーマン線（高度100km）",karn,3,"ここから上が宇宙とされる境界。大気はここでもまだ薄く残る。","高度100km");
       if(ok(1998)){const io=orbit(6.78,"#f4b942",.8,.9);scene.add(io);const ip=new THREE.Object3D();io.add(ip);const im=iss();im.scale.setScalar(.6);ip.add(im);
       anims.push(t=>{const a=t*.25;ip.position.set(Math.cos(a)*6.78,0,Math.sin(a)*6.78);im.rotation.y=-a;});obj("iss","国際宇宙ステーション（ISS）",ip,1.6,"高度約400km、約90分で地球を1周。2000年から人が絶えず滞在している（模型の大きさは誇張）。","高度約400km");}
@@ -455,16 +461,19 @@ __SPACEPLANET__
       if(ok(1990)){const ho=orbit(6.91,"#9fc8ff",.3,.5);scene.add(ho);const hp=new THREE.Object3D();ho.add(hp);const hm=hubbleSat();hm.scale.setScalar(.7);hp.add(hm);anims.push(t=>{const a=t*.23+4;hp.position.set(Math.cos(a)*6.91,0,Math.sin(a)*6.91);});
       obj("hubble","ハッブル宇宙望遠鏡",hp,1.4,"1990年打ち上げ。大気の外から宇宙を観測し、宇宙の年齢の決定などに貢献した。","高度約530km");}
       if(ok(2019)){const sln=new THREE.Object3D();sln.position.set(5,5,0);scene.add(sln);obj("starlink","衛星コンステレーション",sln,9,"数千基の小型衛星で地球全体にインターネットを届ける。稼働中の衛星は約1万6,800機（2026年10月）で、その約3分の2がスターリンク。","高度約550km");}
+      scene=HI;
       if(ok(1978)){for(let k=0;k<3;k++){const o=orbit(26.56,"#7fe0c0",.45,.96,256,0,k*2.09);o.rotation.y=k*2.09;scene.add(o);for(let j=0;j<4;j++){const s=sphere(.18,new THREE.MeshBasicMaterial({color:"#7fe0c0"}),8);o.add(s);const ph=j*1.57+k;anims.push(t=>{const a=ph+t*.04;s.position.set(Math.cos(a)*26.56,0,Math.sin(a)*26.56);});}}
       const gp=new THREE.Object3D();gp.position.set(26.56,0,0);scene.add(gp);obj("gps","GPS衛星（高度約2万km）",gp,22,"約30基の衛星が電波を送り、地球上のどこでも位置がわかる。","高度約20,200km");}
       if(ok(1963)){const go=orbit(42.16,"#c99cf2",.55);scene.add(go);for(let j=0;j<14;j++){const s=sphere(.22,new THREE.MeshBasicMaterial({color:"#c99cf2"}),8);const a=j/14*6.283;s.position.set(Math.cos(a)*42.16,0,Math.sin(a)*42.16);scene.add(s);}
       const gn=new THREE.Object3D();gn.position.set(0,0,42.16);scene.add(gn);obj("geo","静止軌道（高度35,786km）",gn,30,"地球の自転と同じ速さで回るので、地上からは止まって見える。気象衛星ひまわりや放送衛星の定位置。","高度35,786km");}
-      if(T1())t1Leo(e);
+      scene=TOP;if(T1())t1Leo(e);
     }},
    {id:"moon",name:"地球と月",center:[0,0,0],unit:"1目盛＝1000km",desc:"月は約38万km先。2026年4月、アルテミスIIの4人が54年ぶりに月の近くまで行き、人類の最遠記録を更新した。",dist:1100,min:6,max:4000,
     build(){sunLight(V(-1,.1,.4).multiplyScalar(2000));
-      const e=earthMesh(6.371,V(-1,.1,.4));scene.add(e);anims.push(t=>e.rotation.y=t*.02);scene.add(atmoMesh(6.371,V(-1,.1,.4)));scene.add(sprite("#6fb6ff",16,.25));obj("earth","地球",e,25,"","—");
-      const mo=orbit(384.4,"#6a7aa0",.5);scene.add(mo);const m=planetGPU(1.737,"moon",V(-1,.1,.4).multiplyScalar(2000),96);m.rotation.y=Math.PI;m.position.set(384.4,0,0);scene.add(m);obj("moon","月",m,8,"直径3474km。1969〜72年に12人が月面を歩いた。2027年にアルテミスIIIで再着陸の予定。","約384,400km");if(T1()){t1Moon(m);t1Cis(m);}if(T3())t3Em(e,m);if(T4())t4Em();
+      const e=EARTH0;
+      const mo=orbit(384.4,"#8fa6d8",.55);scene.add(mo);const m=keep(planetGPU(1.737,"moon",V(-1,.1,.4).multiplyScalar(2000),96),1.737,14);m.rotation.y=Math.PI;m.position.set(384.4,0,0);scene.add(m);
+      const gl=farther(new THREE.Group(),150);scene.add(gl);const gm=new THREE.LineDashedMaterial({color:"#ffd27a",dashSize:7,gapSize:6}),ge=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(384.4,0,0)]),gm);ge.computeLineDistances();gl.add(ge);const gn=new THREE.Object3D();gn.position.set(196,0,0);gl.add(gn);note(gn,"約38万km（地球が30個並ぶ）");
+      obj("moon","月",m,8,"直径3474km。1969〜72年に12人が月面を歩いた。次の月面着陸は、2028年のアルテミスIVの予定（2027年のアルテミスIIIは、地球を回る軌道でのドッキング試験）。","約384,400km");if(T1()){t1Moon(m);t1Cis(m);}if(T3())t3Em(e,m);if(T4())t4Em();
       if(ok(2026)){const pts=[V(6.8,0,0),V(120,30,-18),V(300,30,-30),V(390,8,-10),V(392,-4,6),V(380,-12,10),V(300,-30,30),V(120,-30,18),V(6.8,0,0)];
       const cu=new THREE.CatmullRomCurve3(pts);const tl=new THREE.Line(new THREE.BufferGeometry().setFromPoints(cu.getPoints(300)),new THREE.LineBasicMaterial({color:"#f4b942",transparent:true,opacity:.85}));scene.add(tl);
       const ori=sphere(1.2,new THREE.MeshBasicMaterial({color:"#ffd27a"}),12);scene.add(ori);anims.push(t=>ori.position.copy(cu.getPoint((t*.02)%1)));}
@@ -476,11 +485,11 @@ __SPACEPLANET__
     }},
    {id:"inner",name:"内太陽系と黄道十二星座",unit:"1目盛＝1億5000万km（1天文単位）",desc:"太陽と、水星・金星・地球・火星。その外側に小惑星帯。遠くには、太陽が1年かけて通る道（黄道）に沿って十二星座が並ぶ（星座の距離は模式的）。惑星の大きさは誇張しています。",dist:900,min:12,max:3600,
     build(){scene.add(new THREE.PointLight("#fff3dc",2.2,0,0));scene.add(new THREE.AmbientLight("#334466",.25));
-      const s=starMesh(14,"#ffb52e",48,.6,96);scene.add(s);s.add(glowBB("#ffb347",120,1));anims.push(t=>s.rotation.y=t*.03);
+      const s=keep(starMesh(14,"#ffb52e",48,.6,96),14,23);scene.add(s);s.add(glowBB("#ffb347",120,1));anims.push(t=>s.rotation.y=t*.03);
       for(let i=0;i<6;i++){const pr=new THREE.Mesh(new THREE.TorusGeometry(3+R()*3,.35,6,24,Math.PI),new THREE.MeshBasicMaterial({color:"#ff7a2a",transparent:true,opacity:.8}));const a=R()*6.28,b=(R()-.5)*2;pr.position.set(Math.cos(a)*Math.cos(b)*13.5,Math.sin(b)*13.5,Math.sin(a)*Math.cos(b)*13.5);pr.lookAt(0,0,0);pr.rotateY(Math.PI/2);s.add(pr);}
       obj("sun","太陽",s,90,"直径139万km、地球の109倍。表面は約6000℃、中心は約1600万℃。核融合で輝き、太陽系の質量の99.8%を占める。プロミネンス（赤い炎のアーチ）が噴き出している。","約1億5000万km（地球から）");if(T2(2500))t2Inner(s);
       const P=[["mercury","水星",39,2,null,T.moon(),"太陽に最も近い。昼は430℃、夜は−180℃。",.24],["venus","金星",72,3.6,null,T.bands("venus",["#e8c98a","#d9b46e","#f0dcae"]),"厚い二酸化炭素の大気で表面は460℃。",.62],["earth","地球",100,3.8,null,T.earth(),"生命が確認されている唯一の星。",1],["mars","火星",152,2.6,null,T.mars(),"探査車が走り回る赤い惑星。将来の有人探査の目標。",1.88]];
-      const PL={};P.forEach(([id,nm,a,r,col,tex,d,per],i)=>{scene.add(orbit(a,"#4a5a80",.55));const p=id==="earth"?planet(r,tex):planetGPU(r,id,V(0,0,0),64);const g=new THREE.Group();g.add(p);const ph=i*1.7;anims.push(t=>{const q=ph+t*.25/per;g.position.set(Math.cos(q)*a,0,Math.sin(q)*a);p.rotation.y=t*.3;});scene.add(g);PL[id]=g;obj(id,nm,g,r*9,d,(a/100).toFixed(2)+"天文単位");});
+      const PL={};P.forEach(([id,nm,a,r,col,tex,d,per],i)=>{scene.add(orbit(a,"#8fa0e0",.6));const p=keep(id==="earth"?planet(r,tex):planetGPU(r,id,V(0,0,0),64),r,[5,7.5,8,6.5][i],[150,190,230,300][i]);const g=new THREE.Group();g.add(p);const ph=[.15,2.75,.62,3.75][i];anims.push(t=>{const q=ph+t*.08/per;g.position.set(Math.cos(q)*a,0,Math.sin(q)*a);p.rotation.y=t*.3;});scene.add(g);PL[id]=g;obj(id,nm,g,r*9,d,(a/100).toFixed(2)+"天文単位");});
       const moon=planetGPU(.9,"moon",V(0,0,0),32);PL.earth.add(moon);anims.push(t=>moon.position.set(Math.cos(t*.8)*7,0,Math.sin(t*.8)*7));
       [[.35,4.5,1.6],[.25,6.5,.9]].forEach(([r,d,sp],i)=>{const m=sphere(r,smat({color:"#8a7a6a"}),8);PL.mars.add(m);anims.push(t=>m.position.set(Math.cos(t*sp+i)*d,0,Math.sin(t*sp+i)*d));});
       const om=new THREE.Object3D();om.position.set(0,1.2,2.3);PL.mars.add(om);obj("olympus","オリンポス山（火星）",om,10,"太陽系最大の火山。高さ約2万1900m、エベレストの約2.5倍。","火星");
@@ -498,9 +507,9 @@ __SPACEPLANET__
        ["capricornus","やぎ座",305,[[0,0],[4,1],[6,-1],[3,-3]],[[0,1],[1,2],[2,3],[3,0]],"上半身がヤギ、下半身が魚の怪物。12/22〜1/19ごろ。"],
        ["aquarius","みずがめ座",335,[[0,0],[2,1],[4,0],[5,-2],[3,-4],[6,-5]],[[0,1],[1,2],[2,3],[3,4],[3,5]],"水がめから水を注ぐ姿。1/20〜2/18ごろ。"],
        ["pisces","うお座",8,[[0,0],[-3,2],[-6,3],[-7,5],[3,3],[4,6],[3.5,7.5]],[[0,1],[1,2],[2,3],[0,4],[4,5],[5,6]],"リボンで結ばれた2匹の魚。現在の春分点はここにある。2/19〜3/20ごろ。"]];
-      const ec=orbit(ZR,"#f4b942",.18);scene.add(ec);Z.forEach(([id,nm,lon,st,ln,info])=>constellation(id,nm,lon,st,ln,ZR,info+"（星の並びは簡略化した模式図。占いの期間と、実際に太陽がその星座の方向にある期間は約1か月ずれている）"));
-      const ophn=new THREE.Object3D();ophn.position.set(Math.cos(262*Math.PI/180)*ZR,ZR*.14,Math.sin(262*Math.PI/180)*ZR);scene.add(ophn);obj("ophiuchus","へびつかい座（13番目）",ophn,ZR*.35,"実際には太陽はへびつかい座も通る（11月末〜12月中旬）。占いの十二星座には含まれない。","黄経 約262°");
-      const ab=[];for(let i=0;i<5000;i++){const a=R()*6.283,r=220+R()*100;ab.push(Math.cos(a)*r,(R()-.5)*8,Math.sin(a)*r);}const belt=points(ab,"#c9b28f",1.6,.7);scene.add(belt);anims.push(t=>belt.rotation.y=t*.02);
+      const S0=scene,ZG=new THREE.Group();S0.add(ZG);anims.push(()=>{ZG.visible=(cam.dist>1100&&cam.dist<9000)||!!(focus&&focus.zod);});scene=ZG;const zn=objs.length;const ec=orbit(ZR,"#f4b942",.18);scene.add(ec);Z.forEach(([id,nm,lon,st,ln,info])=>constellation(id,nm,lon,st,ln,ZR,info+"（星の並びは簡略化した模式図。占いの期間と、実際に太陽がその星座の方向にある期間は約1か月ずれている）"));
+      const ophn=new THREE.Object3D();ophn.position.set(Math.cos(262*Math.PI/180)*ZR,ZR*.14,Math.sin(262*Math.PI/180)*ZR);scene.add(ophn);obj("ophiuchus","へびつかい座（13番目）",ophn,ZR*.35,"実際には太陽はへびつかい座も通る（11月末〜12月中旬）。占いの十二星座には含まれない。","黄経 約262°");for(let i=zn;i<objs.length;i++)objs[i].zod=1;scene=S0;
+      const ab=[];for(let i=0;i<5000;i++){const a=R()*6.283,r=220+R()*100;ab.push(Math.cos(a)*r,(R()-.5)*8,Math.sin(a)*r);}const belt=points(ab,"#e0c79a",2.4,.85);scene.add(belt);anims.push(t=>belt.rotation.y=t*.02);
       const bn=new THREE.Object3D();bn.position.set(0,0,270);scene.add(bn);obj("belt","小惑星帯",bn,160,"火星と木星の間に数百万個の小天体。","2.2〜3.2天文単位");if(T1())t1Inner(PL,ce);if(T2(2400))t2Planets(PL,ce,s);if(T3())t3Inner(PL,s);if(T4())t4Inner();
     }},
    {id:"outer",name:"外太陽系",unit:"1目盛＝15億km（10天文単位）",desc:"木星・土星・天王星・海王星、冥王星とカイパーベルト。ボイジャー1号・2号は太陽系の外へ向かっている。",dist:1500,min:15,max:5000,
@@ -509,38 +518,38 @@ __SPACEPLANET__
       const P=[["jupiter","木星",52,7,T.bands("jupiter",["#d8b48a","#c08a5a","#efe0c8","#a8724a","#e6caa2"]),"太陽系最大の惑星。地球の11倍の直径。大赤斑は地球より大きな嵐。",11.9],
         ["saturn","土星",95,6,T.bands("saturn",["#e8d6a8","#d4bd8a","#f2e6c4"]),"美しい環を持つ。環の多くは氷のかけら。",29.5],
         ["uranus","天王星",192,4,T.bands("uranus",["#9fe0e6","#8cd2dc"]),"横倒しで自転する氷の惑星。",84],["neptune","海王星",301,4,T.bands("neptune",["#3f6fe0","#5a86ee"]),"太陽系で最も強い風が吹く。",165]];
-      P.forEach(([id,nm,a,r,tex,d,per],i)=>{scene.add(orbit(a,"#4a5a80",.5));const p=planetGPU(r,id,V(0,0,0),72);const g=new THREE.Group();g.add(p);
-        if(id==="saturn"||id==="uranus"){const tilt=new THREE.Group();g.add(tilt);g.remove(p);tilt.add(p);tilt.rotation.z=id==="saturn"?26.7*Math.PI/180:97.8*Math.PI/180;const rg=ringsFX(r,id==="uranus"?1:0,V(0,0,0));tilt.add(rg);anims.push(()=>g.getWorldPosition(rg.material.uniforms.uC.value));}
+      P.forEach(([id,nm,a,r,tex,d,per],i)=>{scene.add(orbit(a,"#8fa0e0",.55));const p=planetGPU(r,id,V(0,0,0),72);const g=new THREE.Group();keep(p,r,[17,13,10,10][i],[1300,1500,2400,2600][i]);g.add(p);
+        if(id==="saturn"||id==="uranus"){const tilt=new THREE.Group();g.add(tilt);g.remove(p);tilt.add(p);tilt.rotation.z=id==="saturn"?26.7*Math.PI/180:97.8*Math.PI/180;const rg=ringsFX(r,id==="uranus"?1:0,V(0,0,0));p.add(rg);anims.push(()=>g.getWorldPosition(rg.material.uniforms.uC.value));}
         if(id==="jupiter"){[["イオ",11,2.4],["エウロパ",14,1.9],["ガニメデ",18,1.3],["カリスト",23,.9]].forEach(([mn,d2,sp],k)=>{const m=planetGPU(.7,["io","europa","ganymede","callisto"][k],V(0,0,0),24);g.add(m);anims.push(t=>m.position.set(Math.cos(t*sp+k)*d2,0,Math.sin(t*sp+k)*d2));});
           const rs=new THREE.Object3D();rs.position.set(4,-2.6,5.2);p.add(rs);obj("grs","大赤斑（木星）",rs,22,"地球がすっぽり入る大きさの巨大な嵐。300年以上前から観測されている。","木星");
           const gm=new THREE.Object3D();g.add(gm);anims.push(t=>gm.position.set(Math.cos(t*1.3+2)*18,0,Math.sin(t*1.3+2)*18));obj("europa","木星の衛星（イオ・エウロパなど）",gm,30,"ガリレオが1610年に発見した4つの大きな衛星。エウロパの氷の下には海があり、生命の可能性が探られている。","木星");}
         if(id==="saturn"){const ti=planetGPU(.9,"titan",V(0,0,0),24);g.add(ti);anims.push(t=>ti.position.set(Math.cos(t*.6)*20,0,Math.sin(t*.6)*20));obj("titan","タイタン（土星の衛星）",ti,12,"厚い大気とメタンの湖を持つ。2028年にドローン探査機ドラゴンフライが打ち上げ予定。","土星");}
-        if(T1())t1Outer(g,id);if(T2(2600))t2Outer(g,id);const ph=i*1.3;anims.push(t=>{const q=ph+t*.6/per;g.position.set(Math.cos(q)*a,0,Math.sin(q)*a);p.rotation.y=t*.4;});scene.add(g);obj(id,nm,g,r*8,d,(a/10).toFixed(1)+"天文単位");});
+        if(T1())t1Outer(g,id);if(T2(2600))t2Outer(g,id);const ph=[-2.32,-.93,-1.95,-1.32][i];anims.push(t=>{const q=ph+t*.14/per;g.position.set(Math.cos(q)*a,0,Math.sin(q)*a);p.rotation.y=t*.4;});scene.add(g);obj(id,nm,g,r*8,d,(a/10).toFixed(1)+"天文単位");});
       // ハレー彗星（早回し）
-      const ha=(350+5.9)/2,he=(350-5.9)/(350+5.9);const hor=orbit(ha,"#9fe0ff",.5,.3,512,he,Math.PI);hor.rotation.y=1.0;scene.add(hor);
+      const ha=(350+5.9)/2,he=(350-5.9)/(350+5.9);const hor=orbit(ha,"#9fe0ff",.3,.3,512,he,Math.PI);hor.rotation.y=1.0;scene.add(hor);
       const hc=new THREE.Group();hor.add(hc);const nuc=sphere(1.2,smat({color:"#bfc8d6"}),10);hc.add(nuc);hc.add(sprite("#cfe9ff",8,.9));
       const tail=new THREE.Group();for(let k=0;k<14;k++){const s=sprite(k%2?"#9fd8ff":"#e8f6ff",10+k*3,.25);s.position.x=k*5;tail.add(s);}hc.add(tail);
       anims.push(t=>{let M=(t*.05)%6.283;let E=M;for(let k=0;k<6;k++)E=M+he*Math.sin(E);const nu=2*Math.atan2(Math.sqrt(1+he)*Math.sin(E/2),Math.sqrt(1-he)*Math.cos(E/2));
         const r=ha*(1-he*he)/(1+he*Math.cos(nu));hc.position.set(Math.cos(nu+Math.PI)*r,0,Math.sin(nu+Math.PI)*r);const w=new THREE.Vector3();hc.getWorldPosition(w);
         const k2=Math.max(0,1-r/120);tail.visible=k2>.05;tail.scale.setScalar(.3+k2*1.6);const dir=w.clone().normalize();const q=new THREE.Quaternion().setFromUnitVectors(V(1,0,0),dir);const pq=new THREE.Quaternion();hor.getWorldQuaternion(pq);tail.quaternion.copy(pq.invert().multiply(q));});
       obj("halley","ハレー彗星",hc,40,"約76年周期で太陽に近づく彗星。前回は1986年、次は2061年。太陽に近づくと、太陽と反対側に尾が伸びる（ここでは動きを早回し）。","0.6〜35天文単位");
-      const pl=orbit(395,"#6a6a8a",.5,.3,256,.25);scene.add(pl);const pp=planetGPU(1.6,"pluto",V(0,0,0),32,Math.PI);pl.add(pp);pp.position.set(296,0,0);obj("pluto","冥王星",pp,25,"2006年に準惑星に分類された。2015年にニューホライズンズが接近観測。","約39天文単位");
-      const kb=[];for(let i=0;i<6000;i++){const a=R()*6.283,r=300+R()*200;kb.push(Math.cos(a)*r,(R()-.5)*40,Math.sin(a)*r);}scene.add(points(kb,"#8fa0c8",2.2,.5));
+      const pl=orbit(395,"#8a8ab8",.4,.3,256,.25);scene.add(pl);const pp=keep(planetGPU(1.6,"pluto",V(0,0,0),32,Math.PI),1.6,5,2600);pl.add(pp);pp.position.set(296,0,0);obj("pluto","冥王星",pp,25,"2006年に準惑星に分類された。2015年にニューホライズンズが接近観測。","約39天文単位");
+      const kb=[];for(let i=0;i<6000;i++){const a=R()*6.283,r=300+R()*200;kb.push(Math.cos(a)*r,(R()-.5)*40,Math.sin(a)*r);}scene.add(farther(points(kb,"#8fa0c8",2.2,.5),170));
       if(T2(2700))t2Kuiper();const kbn=new THREE.Object3D();kbn.position.set(-420,0,0);scene.add(kbn);obj("kuiper","カイパーベルト",kbn,250,"海王星の外側に広がる氷の小天体の帯。","30〜50天文単位");
-      const vo=(id,nm,dir,dist,d)=>{const end=dir.clone().normalize().multiplyScalar(dist);const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(52,0,0),end]),new THREE.LineBasicMaterial({color:"#7fb2ff",transparent:true,opacity:.7}));scene.add(l);
+      const vo=(id,nm,dir,dist,d)=>{const end=dir.clone().normalize().multiplyScalar(dist);const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(52,0,0),end]),new THREE.LineBasicMaterial({color:"#7fb2ff",transparent:true,opacity:.7}));scene.add(farther(l,260));
         const m=sphere(4,new THREE.MeshBasicMaterial({color:"#7fb2ff"}),10);m.position.copy(end);scene.add(m);m.add(sprite("#7fb2ff",30,.6));obj(id,nm,m,120,d,(dist/10).toFixed(0)+"天文単位");};
       vo("voyager1","ボイジャー1号",V(.4,.6,.7),1690,"1977年打ち上げ。人工物で最も遠くにある。2026年11月18日に、地球から1光日（光で1日かかる距離）に達した。");
       vo("voyager2","ボイジャー2号",V(.5,-.55,-.65),1420,"天王星と海王星を訪れた唯一の探査機。");if(T2(2250))t1OuterEnd();if(T4())t4Outer();
     }},
    {id:"helio",name:"太陽圏とオールトの雲",unit:"1目盛＝1万5000億km（100天文単位）",desc:"太陽風が届く範囲（太陽圏）の外は恒星間空間。その外側を、彗星のふるさとオールトの雲が数万天文単位にわたって包む（存在は推定）。",dist:2400,min:3,max:5000,
     build(){scene.add(new THREE.AmbientLight("#ffffff",.6));const s=sprite("#ffd27a",6,1);scene.add(s);obj("sun","太陽",s,8,"","—");if(T2(2700))t2Helio();if(T2(2250))t1Helio();if(T3())t3Helio();if(T4())t4Helio();
-      const hm=new THREE.MeshBasicMaterial({color:"#5aa0ff",transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false});const h=sphere(1.2,hm,48);h.scale.set(1,1,2.6);h.position.z=1.6;scene.add(h);
-      const ts=sphere(.9,new THREE.MeshBasicMaterial({color:"#7fd3ff",transparent:true,opacity:.1,wireframe:true}),24);ts.scale.set(1,1,1.8);ts.position.z=.7;scene.add(ts);
+      const hm=new THREE.MeshBasicMaterial({color:"#5aa0ff",transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false});const h=sphere(1.2,hm,48);h.scale.set(1,1,2.6);h.position.z=1.6;scene.add(farther(h,900));
+      const ts=sphere(.9,new THREE.MeshBasicMaterial({color:"#7fd3ff",transparent:true,opacity:.1,wireframe:true}),24);ts.scale.set(1,1,1.8);ts.position.z=.7;scene.add(farther(ts,900));
       const hp=new THREE.Object3D();hp.position.set(0,0,-1.2);scene.add(hp);obj("heliopause","太陽圏の境界（ヘリオポーズ）",hp,5,"太陽風と恒星間の物質がぶつかる境界。ボイジャー1号は2012年、2号は2018年に越えた。","約120天文単位");
       [["voyager1","ボイジャー1号",V(.35,.55,-.76),1.69],["voyager2","ボイジャー2号",V(.45,-.55,-.7),1.42]].forEach(([id,nm,d,r])=>{const m=sprite("#9fc8ff",.35,1);m.position.copy(d.normalize().multiplyScalar(r));scene.add(m);
         scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),m.position]),new THREE.LineBasicMaterial({color:"#7fb2ff",transparent:true,opacity:.6})));obj(id,nm,m,3,"恒星間空間を飛び続けている。","");});
       const oc=[];for(let i=0;i<16000;i++){const u=R()*2-1,a=R()*6.283,r=20+Math.pow(R(),.6)*980;const q=Math.sqrt(1-u*u);oc.push(Math.cos(a)*q*r,u*r*(r<200?.35:1),Math.sin(a)*q*r);}
-      const occ=points(oc,"#9fb4e8",6,.55);scene.add(occ);anims.push(t=>occ.rotation.y=t*.005);
+      const occ=points(oc,"#b8c8f4",7,.8);scene.add(farther(occ,30000));anims.push(t=>occ.rotation.y=t*.005);
       const on=new THREE.Object3D();on.position.set(600,0,0);scene.add(on);obj("oort","オールトの雲",on,1500,"太陽から2000〜10万天文単位に広がる、氷の天体の巨大な殻と考えられている。長周期彗星のふるさと。","約2000〜10万天文単位");
       const ly=orbit(632,"#f4b942",.4,0,256);scene.add(ly);const lyn=new THREE.Object3D();lyn.position.set(0,0,632);scene.add(lyn);obj("lightyear","1光年（約6.3万天文単位）",lyn,400,"光が1年かけて進む距離。約9.5兆km。","約9.5兆km");
     }},
@@ -554,10 +563,10 @@ __SPACEPLANET__
         ["trappist","TRAPPIST-1",23.1,-5.0,40.7,"#ff6a4a",.6,"地球サイズの惑星が7つ見つかった赤色矮星。そのうち3つは液体の水が存在しうる位置にある。"]];
       if(T2(2700))t2Stars();
       S.forEach(([id,nm,ra,dec,d,col,sz,ds])=>{const [gl0,gb0]=eq2gal(ra*15,dec);const p=gal(gl0,gb0).multiplyScalar(d*10);
-        const c=star(sz*.5,col,9);c.position.copy(p);scene.add(c);
-        if(d>0){scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(p.x,0,p.z),p]),new THREE.LineBasicMaterial({color:"#4a5a80",transparent:true,opacity:.6})));}
+        const c=star(sz*.5,col,9);c.position.copy(p);scene.add(c);keep(c,sz*.5,id==="sun"?9:3.4+sz*3,id==="sun"?0:4000);
+        if(d>0){scene.add(near(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(p.x,0,p.z),p]),new THREE.LineBasicMaterial({color:"#7f90c8",transparent:true,opacity:.45})),4000));}
         obj(id,nm,c,14,ds,d?d+"光年":"—");});
-      radioBubble();if(T1())t1Stars();if(T3())t3Stars();[50,100,200,400].forEach(r=>scene.add(orbit(r,"#3a4a70",.6)));const g=new THREE.GridHelper(820,41,"#2a3558","#1a2240");g.material.transparent=true;g.material.opacity=.4;scene.add(g);
+      radioBubble();if(T1())t1Stars();if(T3())t3Stars();[50,100,200,400].forEach(r=>{scene.add(near(orbit(r,"#8fa0e0",.5),4000));const n=near(new THREE.Object3D(),4000);n.position.set(-r*.72,0,r*.69);scene.add(n);note(n,r/10+"光年");});
     }},
    {id:"nebula",iso:1,name:"星雲と近くの天体（〜1万光年）",unit:"1目盛＝100光年",desc:"太陽の周り数千光年。星が生まれる星雲、星が死んだあとの星雲、星団、恒星質量ブラックホールがある。方向はおおよそ（銀河座標）、大きさは誇張しています。",dist:180,min:2,max:420,
     build(){scene.add(new THREE.AmbientLight("#fff",1));const bg=[];for(let i=0;i<9000;i++){const r=Math.sqrt(R())*110,a=R()*6.283;bg.push(Math.cos(a)*r,(R()-.5)*6*(1-r/130),Math.sin(a)*r);}scene.add(points(bg,"#cfd8ff",.35,.55));
@@ -580,7 +589,7 @@ __SPACEPLANET__
           if(id==="pleiades")[[.05,.02,0],[-.42,-.05,.1],[.38,.18,-.1],[.24,.34,.05],[.12,-.26,-.08],[.42,-.06,.12],[-.5,.02,-.05]].forEach(([x,y,z],k)=>{const st=star(VS2*(k?.012:.016),"B",9);st.position.set(x*VS2/2,y*VS2/2,z*VS2/2);o.add(st);});
           if(id==="orion")for(let k=0;k<4;k++){const st=star(VS2*.006,"O",10);st.position.set((-.05+(k%2)*.03)*VS2/2,(.02+(k>>1)*.03)*VS2/2,-.15*VS2/2);o.add(st);}
           if(id==="helix"||id==="ring"||id==="catseye"){const st=star(VS2*.006,"#cfe0ff",10);o.add(st);}if(id==="crab"){const st=star(VS2*.006,"#cfe0ff",14);o.add(st);}const pts=[];for(let k=0;k<160;k++){const a=R()*6.283,u=R()*2-1,rr=sz*.7*Math.cbrt(R());pts.push(Math.cos(a)*Math.sqrt(1-u*u)*rr,u*rr,Math.sin(a)*Math.sqrt(1-u*u)*rr);}o.add(points(pts.slice(0,240),"#e8f0ff",.035*sz,.85));}
-        o.position.copy(p);scene.add(o);obj(id,nm,o,sz*3,info,(d*100).toLocaleString()+"光年");});
+        o.position.copy(p);scene.add(o);keep(o,kind==="star"?sz*(id==="betelgeuse"?.12:.06):sz*.7,kind==="star"?5:15,9e5);obj(id,nm,o,sz*3,info,(d*100).toLocaleString()+"光年");});
       [["gaiabh1","ブラックホール Gaia BH1",22,19,15.6,"知られている中で地球に最も近いブラックホール。太陽の約10倍の質量。"],["cygx1","はくちょう座X-1（ブラックホール）",71,3,72,"1971年に確認された、最初のブラックホール候補。青い超巨星からガスを吸い込んでいる。"]].forEach(([id,nm,l,b,d,info])=>{
         const bh=blackHole(.4);bh.position.copy(gal(l,b).multiplyScalar(d));scene.add(bh);obj(id,nm,bh,4,info+"（模型は誇張）",(d*100).toLocaleString()+"光年");});
       [10,30,60,100].forEach(r=>scene.add(orbit(r,"#2a3558",.6)));
@@ -588,7 +597,7 @@ __SPACEPLANET__
    {id:"galaxy",name:"天の川銀河",unit:"1目盛＝1000光年",desc:"約1000億〜4000億個の恒星が直径約10万光年の円盤に集まる。太陽は中心から約2万6000光年、オリオン腕にある。",dist:150,min:4,max:500,
     build(){scene.add(new THREE.AmbientLight("#fff",1));const MW={type:"barred",size:110,arms:4,minor:1,pitch:.24,bulge:.11,dust:.9,c1:"#ffe0b0",c2:"#c8d6ff",c3:"#ff6a9a",seed:4};
       const SA=(Math.PI/2+.5*Math.PI/2)+Math.log((26/55)/.1)/MW.pitch,SUNP=V(Math.cos(SA)*26,0,-Math.sin(SA)*26),PHI=Math.atan2(-SUNP.z,-SUNP.x),YA=V(0,1,0),gl=(l,b)=>gal(l,b).applyAxisAngle(YA,-PHI),SUNW=SUNP.clone().applyAxisAngle(YA,PHI);
-      const g=new THREE.Group();g.rotation.y=PHI;scene.add(g);g.add(galFX(MW));g.add(galStars({...MW,n:70000,ps:.32*(window.__SPZ_GALPS||1)}));
+      const g=keep(new THREE.Group(),55,30);g.rotation.y=PHI;scene.add(g);g.add(galFX(MW));g.add(galStars({...MW,n:70000,ps:.32*(window.__SPZ_GALPS||1)}));
       const core=glowBB("#ffd9a0",22,0);scene.add(core);
       const armAt=(k,rn)=>{const th=k*Math.PI/2+Math.log(rn/.1)/MW.pitch;return V(Math.cos(th)*rn*55,0,-Math.sin(th)*rn*55);};
       [["perseus","ペルセウス腕",0,.62,"太陽系の外側を通る大きな腕。"],["scutum","たて・ケンタウルス腕",2,.55,"銀河の中心をはさんで反対側を回る、もう1本の大きな腕。"],["sagitt","いて腕",1,.5,"太陽系の内側にある細い腕。"],["norma","じょうぎ腕",3,.4,"中心の棒の先から伸びる腕。"]].forEach(([id,nm,k,rn,d])=>{const n=new THREE.Object3D();n.position.copy(armAt(k,rn));g.add(n);obj(id,nm,n,40,d,"渦巻きの腕");});
@@ -604,8 +613,8 @@ __SPACEPLANET__
     build(){scene.add(new THREE.AmbientLight("#fff",1));const SPEC2={mw:{type:"barred",arms:4,minor:1,pitch:.24,bulge:.11,c1:"#ffe0b0",c2:"#c8d6ff",seed:4},an:{type:"spiral",arms:2,pitch:.22,bulge:.13,ring:.62,c1:"#ffe2b8",c2:"#c8d4ff",c3:"#ff7aa0"},tr:{type:"flocculent",arms:2,pitch:.35,bulge:.06,c1:"#ffe8d0",c2:"#bcd0ff"}};
       const gal=(cx,tilt,r,n,col,rot)=>{const sp=r===5?SPEC2.mw:r===11?SPEC2.an:SPEC2.tr;const g=new THREE.Group();g.add(galFX({...sp,size:r*2,gain:1.7,ring:0}));g.add(galStars({...sp,size:r*2,n:Math.round(n*.5),ps:r*.012}));g.position.copy(cx);g.rotation.set(tilt,0,rot);scene.add(g);return g;};
       const mw=gal(V(0,0,0),.2,5,8000,"#dfe8ff",0);obj("mw","天の川銀河",mw,30,"私たちの銀河。","—");
-      const AP=gdir(121.2,-21.6).multiplyScalar(250);const an=gal(AP,1.1,11,16000,"#ffe7cf",.5);obj("andromeda","アンドロメダ銀河",an,60,"約1兆個の恒星。肉眼で見える最も遠い天体の一つ。秒速約110kmで近づいている。","約250万光年");if(typeof window.KYEAR==="number"&&window.KYEAR>=1000000){const pr=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),AP]),new THREE.LineDashedMaterial({color:"#7ee0ff",dashSize:6,gapSize:4}));pr.computeLineDistances();scene.add(pr);const pd=sprite("#7ee0ff",6,1);scene.add(pd);anims.push(t=>pd.position.copy(AP.multiplyScalar((t*.01)%1)));const pm=new THREE.Object3D();pm.position.copy(AP).multiplyScalar(.5);scene.add(pm);obj("t3andro","アンドロメダへの探査（もしも）",pm,120,"Type III文明が隣の銀河へ送る探査機。約250万光年の旅で、光速に近くても数百万年かかる。","約250万光年");}
-      const tr=gal(gdir(133.6,-31.3).multiplyScalar(273),.6,3,4000,"#cfe2ff",1);obj("triangulum","さんかく座銀河",tr,24,"局部銀河群で3番目に大きい渦巻銀河。","約273万光年");
+      const AP=gdir(121.2,-21.6).multiplyScalar(250);const an=gal(AP,1.1,11,16000,"#ffe7cf",.5);keep(an,11,40);obj("andromeda","アンドロメダ銀河",an,60,"約1兆個の恒星。肉眼で見える最も遠い天体の一つ。秒速約110kmで近づいている。","約250万光年");if(typeof window.KYEAR==="number"&&window.KYEAR>=1000000){const pr=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),AP]),new THREE.LineDashedMaterial({color:"#7ee0ff",dashSize:6,gapSize:4}));pr.computeLineDistances();scene.add(pr);const pd=sprite("#7ee0ff",6,1);scene.add(pd);anims.push(t=>pd.position.copy(AP.multiplyScalar((t*.01)%1)));const pm=new THREE.Object3D();pm.position.copy(AP).multiplyScalar(.5);scene.add(pm);obj("t3andro","アンドロメダへの探査（もしも）",pm,120,"Type III文明が隣の銀河へ送る探査機。約250万光年の旅で、光速に近くても数百万年かかる。","約250万光年");}
+      const tr=gal(gdir(133.6,-31.3).multiplyScalar(273),.6,3,4000,"#cfe2ff",1);keep(tr,3,16);obj("triangulum","さんかく座銀河",tr,24,"局部銀河群で3番目に大きい渦巻銀河。","約273万光年");
       const dw=[];for(let i=0;i<70;i++){const c=R()<.5?V(0,0,0):AP;const a=R()*6.28,u=R()*2-1,r=10+R()*60;dw.push(c.x+Math.cos(a)*r*Math.sqrt(1-u*u),c.y+u*r,c.z+Math.sin(a)*r*Math.sqrt(1-u*u));}scene.add(points(dw,"#c9d6ff",2.4,.8));
       const n=new THREE.Object3D();n.position.set(-80,60,80);scene.add(n);obj("dwarfs","矮小銀河たち",n,200,"数十個の小さな銀河が二大銀河の周りを回る。","");if(T3())t3Local(AP);if(T4())t4Local(AP);
     }},
@@ -613,7 +622,7 @@ __SPACEPLANET__
     build(){const ga=V(0,0,0);const pos=[],col=[];const cA=C("#ffd9a8"),cB=C("#a8c8ff");
       const fil=[];for(let i=0;i<28;i++){const a=R()*6.283,u=R()*2-1,r=180+R()*90;fil.push(V(Math.cos(a)*r*Math.sqrt(1-u*u),u*r*.6,Math.sin(a)*r*Math.sqrt(1-u*u)));}
       fil.forEach(st=>{const mid=st.clone().multiplyScalar(.5).add(V((R()-.5)*80,(R()-.5)*50,(R()-.5)*80));const cu=new THREE.QuadraticBezierCurve3(st,mid,ga);for(let k=0;k<1400;k++){const p=cu.getPoint(R());const j=8+p.length()*.05;pos.push(p.x+(R()-.5)*j,p.y+(R()-.5)*j,p.z+(R()-.5)*j);const cc=R()<.5?cA:cB;col.push(cc.r,cc.g,cc.b);}
-        const fl=new THREE.Line(new THREE.BufferGeometry().setFromPoints(cu.getPoints(40)),new THREE.LineBasicMaterial({color:"#f4b942",transparent:true,opacity:.18}));scene.add(fl);});
+        const fl=new THREE.Line(new THREE.BufferGeometry().setFromPoints(cu.getPoints(40)),new THREE.LineBasicMaterial({color:"#ffd27a",transparent:true,opacity:.5}));scene.add(fl);});
       for(let i=0;i<5000;i++){const r=Math.pow(R(),2)*40;const a=R()*6.283,u=R()*2-1;pos.push(Math.cos(a)*r*Math.sqrt(1-u*u),u*r,Math.sin(a)*r*Math.sqrt(1-u*u));col.push(1,.85,.65);}
       const g=points(pos,null,2.6,.85,true,col);scene.add(g);anims.push(t=>g.rotation.y=t*.005);
       const gac=sprite("#ffd27a",60,.7);scene.add(gac);obj("ga","グレート・アトラクター",gac,120,"ラニアケアの重力の中心。天の川の向こう側に隠れて見えにくい。","約2億5000万光年");
@@ -635,7 +644,7 @@ __SPACEPLANET__
         near.forEach(([d,j])=>{if(j<i)return;const b=nodes[j];const n=Math.round(d*2.2);for(let k=0;k<n;k++){const t=R();const p=a.clone().lerp(b,t);const w=3+Math.sin(t*Math.PI)*6;pos.push(p.x+(R()-.5)*w,p.y+(R()-.5)*w,p.z+(R()-.5)*w);const cc=[c1,c2,c3][k%3];col.push(cc.r,cc.g,cc.b);}});
         for(let k=0;k<70;k++){const r=Math.pow(R(),2)*14;pos.push(a.x+(R()-.5)*r,a.y+(R()-.5)*r,a.z+(R()-.5)*r);col.push(1,.9,.75);}});
       const g=points(pos,null,2.2,.75,true,col);scene.add(g);anims.push(t=>g.rotation.y=t*.004);
-      const cmb=sphere(465,new THREE.MeshBasicMaterial({map:T.cmb(),side:THREE.BackSide,transparent:true,opacity:.22,depthWrite:false}),64);scene.add(cmb);
+      const cmb=sphere(465,new THREE.MeshBasicMaterial({map:T.cmb(),side:THREE.BackSide,transparent:true,opacity:.22,depthWrite:false}),64);scene.add(farther(cmb,30000));
       const ed=new THREE.Object3D();ed.position.set(0,0,465);scene.add(ed);obj("edge","観測可能な宇宙の果て（宇宙背景放射）",ed,700,"138億年前、宇宙が透明になった瞬間の光。宇宙の膨張により、今その場所は約465億光年先にある。","約465億光年");
       const us=sprite("#f4b942",14,1);scene.add(us);obj("home","ラニアケア（私たちはここ）",us,90,"この網目の中の、ほんの一点。","—");
       const vd=new THREE.Object3D();vd.position.set(120,60,-80);scene.add(vd);obj("void","ボイド（空洞）",vd,200,"直径数億光年にわたって銀河がほとんどない領域。","");
@@ -650,45 +659,49 @@ __SPACEPLANET__
       mk("jades","最も遠い銀河（JADES-GS-z14-0）",V(250,-180,-160),"#ff8a8a",16,"ウェッブ望遠鏡が見つけた、ビッグバンから約3億年後の銀河。","光が届くまで約135億年");
     }},
    {id:"shape",name:"宇宙の形（説）",unit:"観測できる宇宙のさらに外側（想像図）",desc:"観測できる宇宙（直径約930億光年）の外側がどうなっているかは分からない。宇宙全体の形には複数の説がある。下のボタンで説を切り替えると、3Dの宇宙の形が変わります。",dist:1400,min:200,max:3000,
-    build(){const sh=window.UNI_SHAPE||"flat";const gp=(n,f,col,size=2.4)=>{const p=[],c=[];const cc=C(col);for(let i=0;i<n;i++){p.push(...f(i));const k=.6+R()*.4;c.push(cc.r*k,cc.g*k,cc.b*k);}const o=points(p,null,size,.85,true,c);scene.add(o);return o;};
-      const line=(pts,col,dash)=>{const g=new THREE.BufferGeometry().setFromPoints(pts);const l=new THREE.Line(g,dash?new THREE.LineDashedMaterial({color:col,dashSize:14,gapSize:8}):new THREE.LineBasicMaterial({color:col}));if(dash)l.computeLineDistances();scene.add(l);return l;};
+    build(){const TAU2=Math.PI*2,sh=window.UNI_SHAPE||"flat";const gp=(n,f,col,size=2.4)=>{const p=[],c=[];const cc=C(col);for(let i=0;i<n;i++){p.push(...f(i));const k=.6+R()*.4;c.push(cc.r*k,cc.g*k,cc.b*k);}const o=points(p,null,size,.85,true,c);scene.add(o);return o;};
+      const line=(pts,col)=>{const c=new THREE.CurvePath();for(let i=1;i<pts.length;i++)if(pts[i].distanceTo(pts[i-1])>.01)c.add(new THREE.LineCurve3(pts[i-1],pts[i]));const l=new THREE.Mesh(new THREE.TubeGeometry(c,Math.min(400,pts.length*4),6,8),new THREE.MeshBasicMaterial({color:col}));scene.add(l);return l;};
+      // 面と、その上のます目
+      const surf=(f,nu,nv,K=4)=>{const g=new THREE.PlaneGeometry(1,1,nu*K,nv*K),p=g.attributes.position;for(let i=0;i<p.count;i++){const q=f(p.getX(i)+.5,p.getY(i)+.5);p.setXYZ(i,q.x,q.y,q.z);}scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:"#2b3a86",side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})));
+        const s=[];for(let i=0;i<=nu;i++)for(let j=0;j<nv*K;j++)s.push(f(i/nu,j/(nv*K)),f(i/nu,(j+1)/(nv*K)));for(let j=0;j<=nv;j++)for(let i=0;i<nu*K;i++)s.push(f(i/(nu*K),j/nv),f((i+1)/(nu*K),j/nv));scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(s),new THREE.LineBasicMaterial({color:"#8fa8f0",transparent:true,opacity:.8})));};
+      const say=(v,t)=>{const n=new THREE.Object3D();n.position.copy(v);scene.add(n);note(n,t);};
       const here=new THREE.Object3D();scene.add(here);const obs=new THREE.Mesh(new THREE.SphereGeometry(90,32,16),new THREE.MeshBasicMaterial({color:"#f4b942",transparent:true,opacity:.12,depthWrite:false}));scene.add(obs);const me=sprite("#f4b942",40,.9);scene.add(me);
       let D="",onSurf=null;
-      if(sh==="flat"){const gh=new THREE.GridHelper(2400,40,"#4a6aa8","#24365a");scene.add(gh);gp(5000,()=>[(R()-.5)*2400,(R()-.5)*160,(R()-.5)*2400],"#cfe0ff");
-        const T=[V(-300,4,-200),V(320,4,-150),V(0,4,330)];line([...T,T[0]],"#f4d06a");D="平坦な宇宙：三角形の内角の和はちょうど180°。平行な光線はどこまでも平行のまま。無限に広がるか、とても大きい。今の観測（プランク衛星など）は、宇宙がほぼ完全に平坦（曲率は±0.2%程度以内）であることを示している。";}
-      if(sh==="sphere"){const R0=520;const s=new THREE.Mesh(new THREE.SphereGeometry(R0,48,24),new THREE.MeshBasicMaterial({color:"#4a6aa8",wireframe:true,transparent:true,opacity:.25}));scene.add(s);
-        gp(5000,()=>{const a=R()*6.283,u=R()*2-1;return [Math.cos(a)*Math.sqrt(1-u*u)*R0,u*R0,Math.sin(a)*Math.sqrt(1-u*u)*R0];},"#cfe0ff");
+      if(sh==="flat"){const gh=new THREE.GridHelper(2400,24,"#8fa8f0","#4d62b0");scene.add(gh);gp(900,()=>[(R()-.5)*2400,(R()-.5)*160,(R()-.5)*2400],"#cfe0ff");
+        const T=[V(-300,4,-200),V(320,4,-150),V(0,4,330)];line([...T,T[0]],"#ffc928");{const tg=new THREE.BufferGeometry().setFromPoints(T);tg.setIndex([0,1,2]);scene.add(new THREE.Mesh(tg,new THREE.MeshBasicMaterial({color:"#ffc928",transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false})));}say(V(10,4,-60),"三角形の内角の和＝180°");D="平坦な宇宙：三角形の内角の和はちょうど180°。平行な光線はどこまでも平行のまま。無限に広がるか、とても大きい。今の観測（プランク衛星など）は、宇宙がほぼ完全に平坦（曲率は±0.2%程度以内）であることを示している。";}
+      if(sh==="sphere"){const R0=520;surf((u,v)=>V(Math.cos(u*TAU2)*Math.sin(v*Math.PI)*R0,Math.cos(v*Math.PI)*R0,Math.sin(u*TAU2)*Math.sin(v*Math.PI)*R0),24,12);say(V(R0*.62,R0*.62,R0*.62),"直角が3つの三角形（270°）");
+        gp(500,()=>{const a=R()*6.283,u=R()*2-1;return [Math.cos(a)*Math.sqrt(1-u*u)*R0,u*R0,Math.sin(a)*Math.sqrt(1-u*u)*R0];},"#cfe0ff");
         const P=[V(0,1,0),V(1,0,0),V(0,0,1)].map(v=>v.multiplyScalar(R0));const arc=(a,b)=>[...Array(41)].map((_,i)=>a.clone().lerp(b,i/40).normalize().multiplyScalar(R0+2));line([...arc(P[0],P[1]),...arc(P[1],P[2]),...arc(P[2],P[0])],"#f4d06a");
         here.position.set(0,R0,0);obs.position.copy(here.position);me.position.copy(here.position);
         const ray=sph2(8,"#7ee0ff");anims.push(t=>{const a=t*.4;ray.position.set(Math.sin(a)*R0,Math.cos(a)*R0,0);});
         D="閉じた宇宙（3次元球面）：三角形の内角の和が180°より大きい（図は3つの直角を持つ270°の三角形）。有限だが果てがなく、まっすぐ進み続けると元の場所に戻ってくる（水色の点）。図は1次元低い「球の表面」で表している。";}
-      if(sh==="saddle"){const g=new THREE.PlaneGeometry(1600,1600,40,40);const a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i);a.setZ(i,(x*x-y*y)/2200);}const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:"#4a6aa8",wireframe:true,transparent:true,opacity:.35}));m.rotation.x=-Math.PI/2;scene.add(m);
-        const zf=(x,y)=>(x*x-y*y)/2200;gp(4500,()=>{const x=(R()-.5)*1600,y=(R()-.5)*1600;return [x,zf(x,y)+(R()-.5)*20,-y];},"#cfe0ff");
+      if(sh==="saddle"){
+        const zf=(x,y)=>(x*x-y*y)/2200;surf((u,v)=>{const x=(u-.5)*1600,y=(v-.5)*1600;return V(x,zf(x,y),-y);},16,16);say(V(20,70,-60),"内角の和は180°より小さい");
         const T=[[-260,-180],[300,-150],[20,300]];const seg=(p,q)=>[...Array(41)].map((_,i)=>{const t=i/40,x=p[0]+(q[0]-p[0])*t,y=p[1]+(q[1]-p[1])*t,bend=Math.sin(t*Math.PI)*60;const cx=x-bend*Math.sign(x||1)*.2,cy=y-bend*Math.sign(y||1)*.2;return V(cx,zf(cx,cy)+4,-cy);});
-        line([...seg(T[0],T[1]),...seg(T[1],T[2]),...seg(T[2],T[0])],"#f4d06a");D="開いた宇宙（双曲空間）：三角形の内角の和が180°より小さい（辺が内側にへこむ）。無限に広がり、平行に出発した光線はだんだん離れていく。図は「鞍（くら）の形の面」で表している。";}
-      if(sh==="torus"){const t=new THREE.Mesh(new THREE.TorusGeometry(480,200,32,96),new THREE.MeshBasicMaterial({color:"#4a6aa8",wireframe:true,transparent:true,opacity:.22}));t.rotation.x=Math.PI/2;scene.add(t);
-        gp(5000,()=>{const u=R()*6.283,v=R()*6.283;return [(480+200*Math.cos(v))*Math.cos(u),200*Math.sin(v),(480+200*Math.cos(v))*Math.sin(u)];},"#cfe0ff");
+        line([...seg(T[0],T[1]),...seg(T[1],T[2]),...seg(T[2],T[0])],"#ffc928");D="開いた宇宙（双曲空間）：三角形の内角の和が180°より小さい（辺が内側にへこむ）。無限に広がり、平行に出発した光線はだんだん離れていく。図は「鞍（くら）の形の面」で表している。";}
+      if(sh==="torus"){surf((u,v)=>{const a=u*TAU2,b=v*TAU2;return V((480+200*Math.cos(b))*Math.cos(a),200*Math.sin(b),(480+200*Math.cos(b))*Math.sin(a));},30,12);
+        gp(500,()=>{const u=R()*6.283,v=R()*6.283;return [(480+200*Math.cos(v))*Math.cos(u),200*Math.sin(v),(480+200*Math.cos(v))*Math.sin(u)];},"#cfe0ff");
         here.position.set(680,0,0);obs.position.copy(here.position);me.position.copy(here.position);const ray=sph2(8,"#7ee0ff");anims.push(t2=>{const u=t2*.3;ray.position.set(680*Math.cos(u),0,680*Math.sin(u));});
         for(let k=1;k<4;k++){const g2=sprite("#ff9ad0",30,.8);g2.position.set(680*Math.cos(k*2.09),0,680*Math.sin(k*2.09));scene.add(g2);}
         D="トーラス（ドーナツ型）の宇宙：平坦でも、端と端がつながっていれば有限になる。まっすぐ進むと一周して戻ってくるので、同じ銀河が空の別の方向に何度も見える（ピンクの点）。宇宙背景放射の模様から探されているが、そうした証拠は見つかっていない。";}
-      if(sh==="multi"){for(let i=0;i<26;i++){const r=60+R()*240;const b=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),new THREE.MeshBasicMaterial({color:i===0?"#f4b942":["#7fb2ff","#c99cf2","#6fd2a0","#ff9ad0"][i%4],transparent:true,opacity:i===0?.25:.1,depthWrite:false}));b.position.set(i?(R()-.5)*2600:0,i?(R()-.5)*1400:0,i?(R()-.5)*2600:0);scene.add(b);
-        const s0=1+R()*.1;anims.push(t=>b.scale.setScalar(s0+Math.sin(t*.3+i)*.05));}
+      if(sh==="multi"){const P=[[0,0,0,230]];for(let i=0;i<4000&&P.length<30;i++){const r=70+R()*210,q=[(R()-.5)*2500,(R()-.5)*1300,(R()-.5)*2300,r];if(P.every(a=>Math.hypot(a[0]-q[0],a[1]-q[1],a[2]-q[2])>a[3]+r+12))P.push(q);}
+        P.forEach(([x,y,z,r],i)=>{const b=new THREE.Sprite(new THREE.SpriteMaterial({map:T.bubble(),color:i?["#7fb2ff","#c99cf2","#6fd2a0","#ff9ad0","#ffb070"][i%5]:"#ffc928",transparent:true,depthWrite:false}));b.position.set(x,y,z);scene.add(b);anims.push(t=>b.scale.setScalar(2*r*(1+Math.sin(t*.5+i)*.05)));});
         D="多元宇宙（永久インフレーション）：インフレーションが場所によっては終わらずに続き、私たちの宇宙（金色）のような「泡宇宙」を次々に生み出しているという仮説。泡ごとに物理定数が違うかもしれない。ほかの泡は原理的に観測できない。";}
-      obj("uni_shape","宇宙の形",here,700,D,"説："+({flat:"平坦",sphere:"閉じた（球）",saddle:"開いた（双曲）",torus:"トーラス",multi:"多元宇宙"})[sh]);if(T4())t4Shape();
+      obj("uni_shape","宇宙の形",here,700,D,"説："+({flat:"平坦",sphere:"閉じた（球）",saddle:"開いた（双曲）",torus:"トーラス",multi:"多元宇宙"})[sh]).label="観測できる宇宙";if(T4())t4Shape();
       (LEVELS.find(l=>l.id==="shape")||{}).desc2=D;}},
   ];
   // ---- 画面遷移を減らすため、近いスケールをまとめた5段階（中身は元の各スケールを拡大縮小して1つの場面に重ねる） ----
   const SUBI=Object.fromEntries(SUB.map(L=>[L.id,L]));
   const MERGE=[
-   {id:"em",name:"地球と月",short:"地球と月",parts:[["leo",1],["moon",1]],unit:"1目盛＝1000km",dist:150,min:7.5,max:4000,desc:"地球のまわりの人工衛星から、約38万km先の月まで。"+SUBI.leo.desc+" "+SUBI.moon.desc},
-   {id:"solar",name:"太陽系",short:"太陽系",env:{__SPZ_ZR:40000},parts:[["inner",.1],["outer",1],["helio",1000]],unit:"1目盛＝1500万km（0.1天文単位）",dist:420,min:1.2,max:5e6,desc:"太陽と惑星、カイパーベルト、太陽圏、オールトの雲まで。"+SUBI.inner.desc+" "+SUBI.outer.desc+" ズームアウトを続けると太陽圏とオールトの雲（約1.6光年）まで広がる。惑星の大きさは誇張しています。"},
-   {id:"galaxy",name:"近くの恒星から天の川銀河まで",short:"恒星と銀河",env:{__SPZ_NEBK:.3,__SPZ_GALPS:.45},shift:{anchor:"sunpos",parts:["galaxy","local"],minDist:1.6e5},nearParts:{stars:1.6e5,nebula:6e5},parts:[["stars",1],["nebula",1000],["galaxy",10000],["local",100000]],unit:"1目盛＝0.1光年",dist:320,min:2,max:1.2e8,iso:1,desc:SUBI.stars.desc+" ズームアウトすると数千光年先の星雲、さらに天の川銀河全体、局部銀河群まで続く。"+SUBI.nebula.desc+" "+SUBI.galaxy.desc+" "+SUBI.local.desc},
-   {id:"lania",name:"超銀河団と大規模構造",short:"大規模構造",hide:["home"],parts:[["lania",1],["web",100]],unit:"1目盛＝100万光年",dist:780,min:10,max:240000,desc:SUBI.lania.desc+" ズームアウトすると宇宙の大規模構造へ。"+SUBI.web.desc},
+   {id:"em",name:"地球と月",short:"地球と月",parts:[["leo",1],["moon",1]],unit:"1目盛＝1000km",center:[190,0,0],th:.12,ph:1.2,dist:560,wide:1.15,min:7.5,max:4000,desc:"地球のまわりの人工衛星から、約38万km先の月まで。"+SUBI.leo.desc+" "+SUBI.moon.desc},
+   {id:"solar",name:"太陽系",short:"太陽系",env:{__SPZ_ZR:40000},nearParts:{inner:1e12,outer:9000},parts:[["inner",.1],["outer",1],["helio",1000]],unit:"1目盛＝1500万km（0.1天文単位）",center:[0,0,-6],th:0,ph:1.16,dist:62,min:1.2,max:5e6,desc:"太陽と惑星、カイパーベルト、太陽圏、オールトの雲まで。"+SUBI.inner.desc+" "+SUBI.outer.desc+" ズームアウトを続けると太陽圏とオールトの雲（約1.6光年）まで広がる。惑星の大きさは誇張しています。"},
+   {id:"galaxy",name:"近くの恒星から天の川銀河まで",short:"恒星と銀河",env:{__SPZ_NEBK:.3,__SPZ_GALPS:.45},shift:{anchor:"sunpos",parts:["galaxy","local"],minDist:1.6e5},nearParts:{stars:1.6e5,nebula:6e5},farParts:{nebula:1200},parts:[["stars",1],["nebula",1000],["galaxy",10000],["local",100000]],unit:"1目盛＝0.1光年",dist:320,min:2,max:1.2e8,iso:1,desc:SUBI.stars.desc+" ズームアウトすると数千光年先の星雲、さらに天の川銀河全体、局部銀河群まで続く。"+SUBI.nebula.desc+" "+SUBI.galaxy.desc+" "+SUBI.local.desc},
+   {id:"lania",name:"超銀河団と大規模構造",short:"大規模構造",hide:["home"],parts:[["lania",1],["web",100]],farParts:{web:2200},nearParts:{web:1e12},center:[0,0,0],ph:1.05,unit:"1目盛＝100万光年",dist:700,min:10,max:240000,desc:SUBI.lania.desc+" ズームアウトすると宇宙の大規模構造へ。"+SUBI.web.desc},
    {id:"shape",name:SUBI.shape.name,short:"宇宙の形",parts:[["shape",1]],unit:SUBI.shape.unit,dist:SUBI.shape.dist,min:SUBI.shape.min,max:SUBI.shape.max,desc:SUBI.shape.desc}];
   const SUBMAP={};MERGE.forEach(M=>M.parts.forEach(([id])=>SUBMAP[id]=M.id));
-  const LEVELS=MERGE.map(M=>({...M,build(){const root=scene;const seen=new Set(M.hide||[]);Object.assign(window,M.env||{});let sbox=null;if(M.shift){sbox=new THREE.Group();root.add(sbox);}M.parts.forEach(([id,k])=>{const g=new THREE.Group();g.scale.setScalar(k);(sbox&&M.shift.parts.includes(id)?sbox:root).add(g);if(M.nearParts&&M.nearParts[id]){const md=M.nearParts[id];anims.push(()=>{g.visible=cam.dist<md;});}const n0=objs.length;scene=g;try{SUBI[id].build();}finally{scene=root;}
+  const LEVELS=MERGE.map(M=>({...M,build(){const root=scene;const seen=new Set(M.hide||[]);Object.assign(window,M.env||{});let sbox=null;if(M.shift){sbox=new THREE.Group();root.add(sbox);}M.parts.forEach(([id,k])=>{const g=new THREE.Group();g.scale.setScalar(k);(sbox&&M.shift.parts.includes(id)?sbox:root).add(g);if(M.nearParts&&M.nearParts[id]){const md=M.nearParts[id];anims.push(()=>{g.visible=cam.dist<md&&!(M.farParts&&cam.dist<(M.farParts[id]||0)&&!(focus&&focus.part===id));});}const n0=objs.length;scene=g;try{SUBI[id].build();}finally{scene=root;}
       g.traverse(o=>{const m=o.material;if(!m)return;if(m.isPointsMaterial&&m.sizeAttenuation!==false)m.size*=k;if(m.uniforms&&m.uniforms.uSize)m.uniforms.uSize.value*=k;});
-      for(let i=n0;i<objs.length;i++){objs[i].view*=k;}});
+      for(let i=n0;i<objs.length;i++){objs[i].view*=k;objs[i].part=id;}});
       if(sbox){root.updateMatrixWorld(true);const an=objs.find(o=>o.id===M.shift.anchor);if(an){const wp=new THREE.Vector3();an.node.getWorldPosition(wp);sbox.position.sub(wp);root.updateMatrixWorld(true);}}if(sbox&&M.shift.minDist){const bx=sbox,md=M.shift.minDist;anims.push(()=>{bx.visible=cam.dist>md;});}
       Object.keys(M.env||{}).forEach(k=>{delete window[k];});objs=objs.filter(o=>{if(seen.has(o.id)){o.node.visible=false;return false;}seen.add(o.id);return true;});}}));
 __SPACEBR__
@@ -711,7 +724,9 @@ __SPACEBR__
   function zoom(f){const L=ALL[LV];const ng=cam.goal*f;
     if(ng>L.max&&f>1){edge+=f-1;if(edge>.6){edge=0;outward();}cam.goal=L.max;return;}
     if(ng<cam.min&&f<1){edge+=1-f;if(edge>.6){edge=0;inward(true);}cam.goal=cam.min;return;}
-    edge=0;cam.goal=ng;}
+    edge=0;cam.goal=ng;if(L.center&&!L.br&&!focus){if(f<1&&!anchor)anchor=pickNear()||objs.find(o=>o.id===GATE[L.id])||null;if(f>1&&ng>D0(L)*.9)anchor=null;}}
+  // 縦に長い画面では、横がはみ出さないように少し離れて見る
+  const D0=L=>L.dist*(camera?Math.max(1,(L.wide||1)/camera.aspect):1);
   const idx=id=>ALL.findIndex(x=>x.id===id);
   function outward(){const L=ALL[LV];if(L.up){const u=idx(L.up);if(u>=0)go(u,null,"out",ALL[u].downObj);return;}if(L.top)return;if(L.loop){window.dispatchEvent(new CustomEvent("spz-loop"));return;}
     if(L.br){const pi=idx(L.parent);if(pi>=0)go(pi,null,"out",L.pobj);return;}if(LV<LEVELS.length-1)go(LV+1,null,"out",GATE[LEVELS[LV+1].id]);else go(idx("mv"),null,"out","u_home");}
@@ -719,7 +734,7 @@ __SPACEBR__
   const GATE={em:"earth",solar:"earth",galaxy:"sun",lania:"lg",shape:"uni_shape"};window.SPZ_SETDIST=d=>{cam.goal=d;cam.dist=d;};window.SPZ_DIRS=ids=>ids.map(id=>{const o=objs.find(x=>x.id===id);if(!o)return id+":-";const p=new THREE.Vector3();o.node.getWorldPosition(p);const l=(Math.atan2(p.z,p.x)*180/Math.PI+360)%360,b=Math.atan2(p.y,Math.hypot(p.x,p.z))*180/Math.PI;return `${id}: l=${l.toFixed(0)} b=${b.toFixed(0)} r=${p.length().toExponential(2)}`;}).join("\n");
   let ptrW=null;const PLMAP=new Set(["mercury","venus","mars","jupiter","saturn","uranus","neptune","pluto","moon"]);
   function pickNear(){const w=el.clientWidth,h=el.clientHeight;const fresh=ptrW&&performance.now()-ptrW.t<1500;const px=fresh?ptrW.x:w/2,py=fresh?ptrW.y:h/2;let best=null,bd=1e9;const p=new THREE.Vector3();
-    objs.forEach(o=>{if(!o.node.visible)return;o.node.getWorldPosition(p);p.project(camera);if(p.z>1||p.z<-1)return;const d=Math.hypot((p.x*.5+.5)*w-px,(-p.y*.5+.5)*h-py);if(d<bd){bd=d;best=o;}});return bd<Math.min(w,h)*.3?best:null;}
+    objs.forEach(o=>{if(!o.node.visible||o.note)return;let vc=o.node;while(vc&&vc.visible)vc=vc.parent;if(vc)return;o.node.getWorldPosition(p);p.project(camera);if(p.z>1||p.z<-1)return;const d=Math.hypot((p.x*.5+.5)*w-px,(-p.y*.5+.5)*h-py);if(d<bd){bd=d;best=o;}});return bd<Math.min(w,h)*.3?best:null;}
   function inward(fromZoom){const L=ALL[LV];const tgt=focus||pickNear();
     if(LV===0){if(!tgt||tgt.id==="earth"){window.dispatchEvent(new CustomEvent("spz-earth"));return;}if(focus===tgt&&BRMAP[L.id+":"+tgt.id]){window.SPZ_MAP=false;go(idx(BRMAP[L.id+":"+tgt.id]),null,"in");return;}focusOn(tgt.id);return;}
     if(tgt){if(!L.br&&GATE[L.id]===tgt.id){go(LV-1,null,"in",GATE[LEVELS[LV-1].id]);return;}const k=BRMAP[L.id+":"+tgt.id];if(k&&focus===tgt){window.SPZ_MAP=false;{const K=ALL[idx(k)];go(idx(k),null,"in",K&&(K.downObj||(!K.br?GATE[K.id]:null)));}return;}if(focus===tgt&&L.br){const dn=idx(L.down||L.parent);if(dn>=0){go(dn,null,"in",L.down?ALL[dn].downObj:L.pobj);return;}}if(!focus||focus!==tgt)focusOn(tgt.id);return;}
@@ -729,21 +744,23 @@ __SPACEBR__
   function stars(){const p=[],c=[];for(let i=0;i<5000;i++){const u=R()*2-1,a=R()*6.283,q=Math.sqrt(1-u*u);p.push(Math.cos(a)*q*9e4,u*9e4,Math.sin(a)*q*9e4);const t=R();const cc=t<.15?C("#ffb38a"):t<.35?C("#bcd2ff"):C("#ffffff");const b=.4+R()*.6;c.push(cc.r*b,cc.g*b,cc.b*b);}
     const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(p),3));g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(c),3));
     return new THREE.Points(g,new THREE.PointsMaterial({size:1.6,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false}));}
+  // 近くを見ているときは名前を出さない、遠くの場所
+  const FAR={radiobubble:1500,heliopause:700,voyager1:260,voyager2:260,oort:9e4,lightyear:9e4,kuiper:170,pluto:120,halley:90,jwst:700,artemis:240,moon:60,starlink:18};
   let starfield,hidN=0;
   let anchor=null;
   go.tok=0;function go(i,oid,dir,fromId){
     if(!renderer||!ALL[i])return; const first=!scene;
     fade.classList.add("on");const tok=go.tok=(go.tok||0)+1;
     setTimeout(()=>{if(tok!==go.tok)return;
-      LV=i;seed=11+i*97;objs=[];anims=[];focus=null;
+      LV=i;seed=11+i*97;objs=[];anims=[];BIG=[];focus=null;
       if(scene)scene.traverse(o=>{o.geometry&&o.geometry.dispose();});
-      scene=new THREE.Scene();scene.background=C(ALL[i].bg||"#2a2270");starfield=stars();scene.add(starfield);starfield.visible=!ALL[i].nostars;
+      scene=new THREE.Scene();scene.background=C(ALL[i].bg||"#1d2350");starfield=stars();scene.add(starfield);starfield.visible=!ALL[i].nostars;
       const L=ALL[i];L.build();hidN=0;
-      if(typeof window.KYEAR==="number"&&window.SPZ_DISC){const Y=window.KYEAR,D=window.SPZ_DISC,A=window.SPZ_ART;objs=objs.filter(o=>{const d=D[o.id]??-1e12;const hide=Y< -300000?A.has(o.id):d>Y;if(hide){o.node.visible=false;hidN++;}return !hide;});}cam.min=L.min;cam.max=L.max;cam.goalT.set(...(L.center||[0,0,0]));cam.target.set(...(L.center||[0,0,0]));cam.goal=L.dist;
-      cam.dist=dir==="in"?L.dist*3:dir==="out"?L.dist*.25:L.dist;cam.auto=true;cam.ph=L.ph!=null?L.ph:1.1;if(L.th!=null){cam.th=L.th;cam.auto=false;}
-      lab.innerHTML=objs.map(o=>`<button class="splab" data-o="${o.id}"><i></i>${o.name}</button>`).join("");objs.forEach(o=>o.el=lab.querySelector(`[data-o="${o.id}"]`));
+      if(typeof window.KYEAR==="number"&&window.SPZ_DISC){const Y=window.KYEAR,D=window.SPZ_DISC,A=window.SPZ_ART;objs=objs.filter(o=>{const d=D[o.id]??-1e12;const hide=Y< -300000?A.has(o.id):d>Y;if(hide){o.node.visible=false;hidN++;}return !hide;});}cam.min=L.min;cam.max=L.max;cam.goalT.set(...(L.center||[0,0,0]));cam.target.set(...(L.center||[0,0,0]));cam.goal=D0(L);
+      cam.dist=dir==="in"?L.dist*3:dir==="out"?L.dist*.25:cam.goal;cam.auto=true;cam.ph=L.ph!=null?L.ph:1.1;if(L.th!=null){cam.th=L.th;cam.auto=false;}
+      lab.innerHTML=objs.map(o=>o.note?`<span class="splab note" data-n="${o.id}">${o.name}</span>`:`<button class="splab" data-o="${o.id}"><i></i>${o.label||o.name}</button>`).join("");objs.forEach(o=>o.el=lab.querySelector(o.note?`[data-n="${o.id}"]`:`[data-o="${o.id}"]`));
       renderInfo(); window.dispatchEvent(new CustomEvent("spz-level",{detail:i}));
-      anchor=null;const DEFA={galaxy:"sun",lania:"lg"};if(!fromId&&!L.br&&DEFA[L.id])fromId=DEFA[L.id];if(fromId){const fo=objs.find(x=>x.id===fromId);if(fo){anchor=fo;const p=new THREE.Vector3();fo.node.getWorldPosition(p);cam.target.copy(p);cam.goalT.copy(p);if(dir==="out")cam.dist=Math.max(fo.view*.6,L.min*1.5);}}
+      anchor=null;const DEFA={galaxy:"sun",lania:"lg"};if(!fromId&&!L.br&&DEFA[L.id])fromId=DEFA[L.id];if(fromId&&!(L.center&&!L.br&&dir!=="out")){const fo=objs.find(x=>x.id===fromId);if(fo){anchor=fo;const p=new THREE.Vector3();fo.node.getWorldPosition(p);cam.target.copy(p);cam.goalT.copy(p);if(dir==="out")cam.dist=Math.max(fo.view*.6,L.min*1.5);}}
       if(oid)setTimeout(()=>focusOn(oid),dir?500:50);
       fade.classList.remove("on");
     },first?0:220);
@@ -754,22 +771,26 @@ __SPACEBR__
     const mb=focus&&PLMAP.has(focus.id)?focus.id:L.id.startsWith("in_")&&PLMAP.has(L.id.slice(3))?L.id.slice(3):null; // 惑星・月・太陽は、地図をこの欄に出す
     info.innerHTML=(focus?`<div class="spobj"><h4>${focus.name}</h4>${focus.dist?`<div class="spdist num">${focus.dist}</div>`:""}<p>${focus.desc||""}</p>${mb?`<div class="pmini" data-body="${mb}"></div>`:""}<button class="chip" data-unfocus="1">全体に戻る</button></div>`:mb?`<div class="pmini" data-body="${mb}"></div>`:"")+(L.br?`<div class="splv">分岐：${ln}</div>`:`<div class="splv">スケール ${LV+1} / ${LEVELS.length}</div>`)+`<h3>${L.name}</h3><div class="spunit">${L.unit}</div><p>${L.desc}</p>`+(window.lvMore?(L.parts?L.parts.map(([id])=>window.lvMore(id,L.parts.length>1&&SUBI[id]?(SUBI[id].short||SUBI[id].name):"")).join(""):window.lvMore(L.id)):"")+SHP+(typeof window.KYEAR==="number"&&window.KYEAR< -300000?`<p class="sphid">この時代にはまだ人類がいません。自然の天体だけを表示しています。</p>`:hidN?`<p class="sphid">${window.KERA?window.KERA.when:""}の時点では、まだ知られていない天体・存在しない人工物 ${hidN}件を隠しています。</p>`:"")+
       (LV===0?`<button class="chip spearth" data-earth="1">🌏 地球に降りる（世界地図へ）</button>`:"")+(L.br?`<button class="chip" data-back="1">◀ ${par?par.name:"戻る"}へ戻る</button>`:"")+((L.fic||L.id==="mv")?`<p class="sphid">ここから先は空想（SF）です。実在する天体ではありません。</p>`:"")+(bk?`<button class="chip spearth" data-map="0" data-br="${bk}">🔍 ${focus.name}の中をのぞく</button>`:"")+(focus?"":`<p class="sphint">名前を押すとそこへ近づきます。ズームアウトを続けると1つ外のスケールへ、ズームインを続けると1つ内側へ移ります。</p>`)+
-      `<div class="spobjs">${objs.map(o=>`<button class="chip" data-o2="${o.id}" aria-pressed="${focus&&focus.id===o.id}">${o.name}</button>`).join("")}</div>`;if(mb&&window.PMINI)PMINI(info.querySelector(".pmini"),mb);}
+      `<div class="spobjs">${objs.filter(o=>!o.note).map(o=>`<button class="chip" data-o2="${o.id}" aria-pressed="${focus&&focus.id===o.id}">${o.name}</button>`).join("")}</div>`;if(mb&&window.PMINI)PMINI(info.querySelector(".pmini"),mb);}
   function frame(now){if(!running)return;requestAnimationFrame(frame);const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000||0);last=now;if(!scene)return;
     anims.forEach(f=>f(t));
     if(focus||anchor){const p=new THREE.Vector3();(focus||anchor).node.getWorldPosition(p);cam.goalT.copy(p);}else cam.goalT.set(...(ALL[LV].center||[0,0,0]));
     if(window.SPZ_SNAP){cam.target.copy(cam.goalT);cam.dist=cam.goal;}cam.target.lerp(cam.goalT,cam.target.distanceTo(cam.goalT)<cam.dist*.5?.35:.08);cam.dist+=(cam.goal-cam.dist)*.08;if(cam.auto&&!cam.drag)cam.th+=dt*.05;
     const d=cam.dist;camera.position.set(cam.target.x+Math.sin(cam.th)*Math.sin(cam.ph)*d,cam.target.y+Math.cos(cam.ph)*d,cam.target.z+Math.cos(cam.th)*Math.sin(cam.ph)*d);camera.lookAt(cam.target);
-    camera.near=Math.max(.001,d*.01);camera.far=d*400+2e5;camera.updateProjectionMatrix();starfield.position.copy(camera.position);
-    renderer.render(scene,camera);
+    camera.near=Math.max(.001,d*.01);camera.far=d*400+2e5;camera.updateProjectionMatrix();camera.updateMatrixWorld();starfield.position.copy(camera.position);
+    enlarge();renderer.render(scene,camera);
     const w=el.clientWidth,h=el.clientHeight,p=new THREE.Vector3();
-    // ラベルの重なりを減らす：大きい（重要な）ものから順に置き、重なるラベルは隠す
-    const cand=[];objs.forEach(o=>{o.node.getWorldPosition(p);p.project(camera);let vc=o.node;while(vc&&vc.visible)vc=vc.parent;const vis=p.z<1&&p.z>-1&&Math.abs(p.x)<1.05&&Math.abs(p.y)<1.05&&!vc;o.el.classList.toggle("on",focus===o);
-      if(!vis){o.el.style.display="none";return;}cand.push([o,(p.x*.5+.5)*w,(-p.y*.5+.5)*h]);});
-    cand.sort((A,B)=>(B[0]===focus)-(A[0]===focus)||(B[0]===anchor)-(A[0]===anchor)||B[0].view-A[0].view);const placed=[];
-    cand.forEach(([o,x,y])=>{if(!o._w||o._w<8)o._w=o.el.offsetWidth||(o.name.length*13+20);const bx=[x-6,y-9,x+o._w,y+9];const hit=o!==focus&&placed.some(q=>bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]);
-      o.el.style.display=hit?"none":"";if(!hit){placed.push(bx);o.el.style.transform=`translate(${x}px,${y}px)`;}});
+    // 名前：大事なものから順に、天体の右（はみ出すなら左）に置く。重なる名前は隠す
+    const cand=[];objs.forEach(o=>{if(!o.el)return;o.node.getWorldPosition(p);p.project(camera);let vc=o.node;while(vc&&vc.visible)vc=vc.parent;const vis=p.z<1&&p.z>-1&&Math.abs(p.x)<1.02&&Math.abs(p.y)<1.02&&!vc;o.el.classList.toggle("on",focus===o);
+      if(!vis||(o!==focus&&cam.dist<(FAR[o.id]||0))){o.el.style.display="none";return;}cand.push([o,(p.x*.5+.5)*w,(-p.y*.5+.5)*h]);});
+    const RK=o=>o===focus?1e9:o===anchor?1e8:o.note?1:(PLMAP.has(o.id)||o.id==="earth"||o.id==="sun"?1e7:0)+Math.min(9e6,o.view);
+    cand.sort((A,B)=>RK(B[0])-RK(A[0]));const placed=[],bodies=[];for(let i=cand.length;i--;){const o=cand[i][0],b=BIG.find(q=>{let n=q.node;for(let k=0;k<4&&n;k++){if(n===o.node)return true;n=n.parent;}return false;});if(b?b.max&&!b.node.visible:o!==focus&&o.view&&o.view<cam.dist*.012){o.el.style.display="none";cand.splice(i,1);}}cand.forEach(([o,x,y])=>{const b=BIG.find(q=>{if(q.max&&!q.node.visible)return false;let n=q.node;for(let k=0;k<4&&n;k++){if(n===o.node)return true;n=n.parent;}return false;});o._r=b?Math.min(90,b.scr||0):0;if(o._r>4)bodies.push([x-o._r*.8,y-o._r*.8,x+o._r*.8,y+o._r*.8,o]);});
+    const hitBox=(a,L2)=>L2.some(q=>a[0]<q[2]&&a[2]>q[0]&&a[1]<q[3]&&a[3]>q[1]);
+    cand.forEach(([o,x,y])=>{if(!o._w||o._w<8)o._w=o.el.offsetWidth||(o.name.length*14+20);const W=o._w,H=11,g=o._r>4?o._r+3:o.note?-W/2:-7;let done=0;
+      for(const [ax,ay] of o.note?[[x-W/2,y+14],[x-W/2,y-14],[x-W/2,y+27],[x-W/2,y-27]]:[[x+g,y],[x-g-W,y],[x-W/2,y+g+15],[x-W/2,y-g-15]]){const X=Math.max(4,Math.min(w-W-4,ax)),Y=Math.max(12,Math.min(h-12,ay)),bx=[X-2,Y-H,X+W+2,Y+H];if(Math.abs(X-ax)>(o._r>4||o===focus?40:14)&&o!==focus)continue;
+        if(o!==focus&&(hitBox(bx,placed)||bodies.some(q=>q[4]!==o&&bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1])))continue;placed.push(bx);o.el.style.display="";o.el.classList.toggle("body",o._r>4);o.el.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;done=1;break;}
+      if(!done)o.el.style.display="none";});
   }
-  return {LEVELS,ALL,LANES,BRMAP,SUBMAP,BODY,planetMapURL,outward,inward,goBr(id){const i=idx(id);if(i>=0)go(i,null,"in",ALL[i].downObj||null);},get levelId(){return ALL[LV]&&ALL[LV].id;},get focusId(){return focus&&focus.id;},get anchorId(){return anchor&&anchor.id;},goFrom(id,from){const i=idx(id);if(i>=0)go(i,null,"out",from);},home(){go(0,null,"in","earth");},goId(id,o,dir){id=SUBMAP[id]||id;const i=ALL.findIndex(L=>L.id===id);if(i>=0){if(i===LV&&o)focusOn(o);else go(i,o,dir||(i<LV?"in":"out"));}},init,go,focusOn,unfocus(){focus=null;isolate(null);cam.goal=ALL[LV].dist;cam.min=ALL[LV].min;renderInfo();},get level(){return LV;},
+  return {LEVELS,ALL,LANES,BRMAP,SUBMAP,BODY,planetMapURL,outward,inward,goBr(id){const i=idx(id);if(i>=0)go(i,null,"in",ALL[i].downObj||null);},get levelId(){return ALL[LV]&&ALL[LV].id;},get focusId(){return focus&&focus.id;},get anchorId(){return anchor&&anchor.id;},goFrom(id,from){const i=idx(id);if(i>=0)go(i,null,"out",from);},home(){go(0,null,"in","earth");},goId(id,o,dir){id=SUBMAP[id]||id;const i=ALL.findIndex(L=>L.id===id);if(i>=0){if(i===LV&&o)focusOn(o);else go(i,o,dir||(i<LV?"in":"out"));}},init,go,focusOn,unfocus(){focus=null;isolate(null);cam.goal=D0(ALL[LV]);cam.min=ALL[LV].min;renderInfo();},get level(){return LV;},
     start(){if(running||!renderer)return;running=true;last=performance.now();requestAnimationFrame(frame);},stop(){running=false;}};
 })();
