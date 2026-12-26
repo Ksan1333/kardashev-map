@@ -168,9 +168,9 @@ section.view>.view-head .vh-more>p{font-size:14.5px;max-width:74em}
 .gap li:nth-child(1){min-height:112px}.gap li:nth-child(2){min-height:142px}.gap li:nth-child(3){min-height:182px}.gap li:nth-child(4){min-height:232px}
 .gap li b{font:900 clamp(20px,2.5vw,36px)/1.15 var(--font-display)}.gap li span{font-size:15px;font-weight:700;margin-top:4px}.gap li small{font-size:13px;margin-top:8px}
 .mm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:none;gap:0 24px}
-.mnode,.mnode.fut,.mnode.past{border:0;border-top:4px solid var(--fc);border-radius:0;background:none;padding:10px 0 22px;align-self:stretch;gap:2px;color:var(--ink);transition:none}
-.mnode:hover{transform:none;background:color-mix(in srgb,var(--fc) 10%,#fff)}
-.mnode .t{font-size:15px;display:block}.mnode .v,.mnode.fut .v,.mnode.past .v{color:var(--ink);font:900 25px/1.25 var(--font-display)}.mnode .l{font-size:14px;line-height:1.6;color:var(--ink-2)}
+.mnode{border:0;border-radius:0;background:none;padding:0 0 28px;align-self:stretch;gap:1px;color:var(--ink);transition:none}.mnode[hidden]{display:none}
+.mnode:hover{transform:none}.mp{width:100%;height:auto;aspect-ratio:8/5;display:block;margin-bottom:9px;background:var(--tint)}.mnode:hover .mp,.tgp button:hover img{outline:3px solid var(--ink)}
+.mnode .t{font-size:15px;display:block;color:var(--fc)}.mnode .v{color:var(--ink);font:900 24px/1.28 var(--font-display);word-break:auto-phrase}.mnode .l{font-size:14px;line-height:1.6;color:var(--ink-2)}
 .tguide{margin:0}.tgbody{padding-top:18px}.tgbody h3{font:900 24px var(--font-display)}.tglead{color:var(--ink);font-size:17px!important}
 .tgbody p,.tgbody li{font-size:15px!important;color:var(--ink-2)}
 .tgd{border-top:1px solid var(--line)}.tgd:last-child{border-bottom:1px solid var(--line)}
@@ -213,7 +213,7 @@ footer,.foot{color:var(--muted)}
   .jr-tour{padding:0 14px;font-size:15px}.jr-zoom label{display:none}
   .gap ol{grid-template-columns:1fr;gap:4px}.gap li{min-height:0!important;padding:12px 16px}.gap li b{font-size:25px}
   .gap li:nth-child(1){width:55%}.gap li:nth-child(2){width:70%}.gap li:nth-child(3){width:85%}.gap li small{margin-top:3px}
-  .mm{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.mnode{padding:8px 0 16px}.mnode .v,.mnode.fut .v,.mnode.past .v{font-size:20px}.mnode .t{font-size:14px}.mnode .l{font-size:13px;line-height:1.5}
+  .mm{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.mnode{padding:0 0 20px}.mnode .v{font-size:19px}.mnode .t{font-size:14px}.mnode .l{font-size:13px;line-height:1.5}
   .tguide .ui-seg{-webkit-mask-image:none;mask-image:none}.tguide .ui-seg>button{flex:1 0 auto;padding:6px 10px;font-size:14.5px}
   .ebbody h4{font-size:20px}.eblead{font-size:17px!important}
 }
@@ -444,3 +444,13 @@ footer,.foot{color:var(--muted)}
 .ebbars{gap:9px;margin:14px 0 12px}.ebbar{font-size:15px}.ebbt{height:16px;border-radius:0;background:none}.ebbt i{border-radius:0;background:var(--pc)!important}.ebbn{color:var(--ink)}.ebbv{font-size:15px;font-weight:700}.ebbv small{font-weight:400;color:var(--ink-2)}
 .ebtl{border:0;border-radius:0;background:var(--tint)}.ebsrc{font-size:13.5px!important;color:var(--ink-2)!important}
 @media (max-width:767px){.ebfig svg{width:calc(100% + 32px);margin:0 -16px}}
+/* 入口：文明タイプの風景 */
+.tgp{list-style:none;margin:18px 0 26px;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 16px}.tgp:empty{min-height:150px}
+.tgp button{display:block;width:100%;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}.tgp img{width:100%;height:auto;aspect-ratio:8/5;display:block;margin-bottom:7px}.tgp b{display:block;font-size:15px;line-height:1.45;word-break:auto-phrase}.tgp small{font-size:13px;color:var(--ink-2)}
+@media (max-width:1099px){.tgp{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:767px){.tgp{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}}
+/* 世界地図：国や場所の説明を開いている間は、地図の下に「いま見ているもの」を重ねて出さない */
+body.dock-on #v-world-map #wminfo,body.ds-on #v-world-map #wminfo{display:none}
+/* 系統樹：分野の説明 */
+.fpic{aspect-ratio:8/5;margin:6px 0 12px;background:var(--tint)}.fpic svg{display:block;width:100%;height:100%}
+.gpanel .stats{gap:14px 18px}.stats div{background:none;border-radius:0;border-top:2px solid var(--ink);padding:7px 0 0}.stats b{color:var(--ink);font:900 20px/1.3 var(--font-display)}.stats span{font-size:14px;color:var(--ink-2)}.fpts{font-size:15px;line-height:1.7;color:var(--ink);gap:6px}
+@media (min-width:768px){.dock-push #v-lineage .ui-bar{flex-wrap:wrap;row-gap:6px}.dock-push #v-lineage .ui-opts{overflow:visible;flex:0 1 auto;-webkit-mask-image:none;mask-image:none}}

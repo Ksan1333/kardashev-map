@@ -6,7 +6,7 @@ const S=`
 1|N;ochre 200 160 1.15
 2|B;africa 124 168 1.08 Y;asia 318 110 .95 T;dash 166 118 1 K 90 -28 9 -14;arr 252 92 1 R 28 -8 9;walk 236 258 1 N N wild spear
 3|L~B@204;sun 60 90;raft 116 220 1.5;hum 100 210 .9 N wild f staff N;hum 138 212 .9 N wild d . N;hill 340 240 1 O 92 44;kangaroo 330 206 .95
-4|C;rock 200 160 2.3 T 80 58;pig 222 196 1.8 A;hand 78 146 .95 R r-10;hand 330 120 .7 R r12;hand 120 96 .5 R
+4|C;rock 200 160 2.3 T 80 58;pig 222 196 1.8 A;hand 78 146 .95 R -10;hand 330 120 .7 R 12;hand 120 96 .5 R
 5|T;horse 112 158 1.08 K;horse 166 194 1.15 N;horse 222 232 1.22 K;torch 354 256 1.2
 6|O-Y/N@246;pit 92 246 1.3;flame 206 256 .9;flame 268 256 .9;pot 238 240 1.45
 7|L/W@232;cliff 34 240 1.4 L 120;cliff 372 240 1.3 L 130;mammoth 254 244 1.05;hum 112 252 1 N hood f spear;hum 72 256 .8 T hood

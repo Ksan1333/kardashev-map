@@ -365,11 +365,13 @@
     openPanel(); requestAnimationFrame(()=>panel.scrollTop=0);
     const li=laneOf[fk+":"+id]; if(center&&li!==undefined) focusLane(li,n.b); else draw();
   }
+  // 分野の説明の絵（地球大全の扉絵と同じ絵）
+  const FPIC={academia:"bk|education",medicine:"bk|medtech",tools:"bk|materials",info:"bk|comms",agri:"bk|agri",food:"bk|food",politics:"bk|politics",nations:"bk|history",economy:"bk|economy",war:"bk|war",transport:"bk|transport",energy:"bk|energy",space:"bk|space",culture:"bk|language",ent:"fl|14|11",work:"bk|work"};
   function fieldInfo(fk){
     const f=byKey[fk], pts=[["先史末",-3500],["古代末",500],["中世末",1450],["近世末",1760],["近代末",1945],["現在",2026]];
     const vals=pts.map(([l,y])=>[l,f.nodes.filter(n=>aliveAt(n,y-.5)).length]), max=Math.max(...vals.map(v=>v[1]),1);
     const dead=f.nodes.filter(n=>typeof n.d==="number");
-    panel.innerHTML=closeBtn+`<div class="meta"><span class="pill" style="color:${f.color};border-color:${f.color}">分野</span></div><h3>${f.name}</h3>
+    panel.innerHTML=closeBtn+`<div class="meta"><span class="pill" style="color:${f.color};border-color:${f.color}">分野</span></div><h3>${f.name}</h3>${FPIC[fk]?`<div class="fpic">${PLATE.pic(FPIC[fk],{lab:13.5,name:f.name})}</div>`:""}
       ${PAGE[fk]?`<p>${PAGE[fk].lead}</p><div class="stats">${PAGE[fk].stats.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div><ul class="fpts">${PAGE[fk].pts.map(p=>`<li>${p}</li>`).join("")}</ul>`:""}
       <p>${LEAF.count(fk)?`葉 ${nf(LEAF.count(fk))}枚${LEAF.count(fk,1)?`と落ち葉 ${nf(LEAF.count(fk,1))}枚`:""}。`:""}節目の要素は${f.nodes.length}。いま現役なのは${f.nodes.filter(n=>typeof n.d!=="number").length}、消えたのは${dead.length}。</p>
       ${ALL()?`<div class="lineage"><button data-only="${fk}">${f.name}の木だけを見る</button></div>`:""}
@@ -378,7 +380,7 @@
       <div><h4>根（最初の要素）</h4><div class="lineage">${f.nodes.filter(n=>!n.p).map(n=>`<button data-f="${fk}" data-id="${n.id}">${esc(n.name)}</button>`).join("")}</div></div>
       ${f.nodes.some(n=>INVD[fk+":"+n.id])?`<div><h4>◆ 暮らしを変えた発明</h4><div class="lineage">${f.nodes.filter(n=>INVD[fk+":"+n.id]).map(n=>`<button data-f="${fk}" data-id="${n.id}">${esc(n.name)}</button>`).join("")}</div></div>`:""}
       ${dead.length?`<div><h4>消えた要素</h4><div class="lineage">${dead.map(n=>`<button data-f="${fk}" data-id="${n.id}" class="linkbtn dead">${esc(n.name)}</button>`).join("")}</div></div>`:""}`;
-    openPanel(); sel=null; draw();
+    openPanel(); PLATE.play(panel); sel=null; draw();
   }
   panel.addEventListener("click",e=>{
     if(e.target.closest("[data-close]")){closePanel();sel=null;if(T()&&GTREE.has())GTREE.leaf(null);draw();return;}

@@ -74,9 +74,15 @@
       <dl class="jr-st"><div><dt>文明全体の消費電力</dt><dd>${pre?"文明はまだない":fmtW(s[3])}${s[8]==="past"?`<small>${ratio(s[3])}</small>`:""}</dd></div><div><dt>${fut?"現在と比べて":"人口"}</dt><dd>${fut?ratio(s[3]).replace("現在の",""):s[4]==="—"?"人類はまだいない":s[4]}</dd></div><div><dt>主な動力</dt><dd>${s[5]}</dd></div><div><dt>活動範囲</dt><dd>${s[6]}</dd></div></dl>`;
     if(o&&o.from)window.dispatchEvent(new CustomEvent("k-picked",{detail:{i:idx,from:o.from}}));
   }
+  // 12分野の絵（plate_field.js）は、近くまで来てから作る
+  let mapNear=false;function mapPics(){if(!mapNear||!window.FIELDPIC)return;document.querySelectorAll("#mm .mnode").forEach((n,i)=>{const id=window.FIELDPIC(idx,i),m=n.querySelector(".mp");if(!n.hidden&&id&&m.dataset.p!==id){m.dataset.p=id;m.src=PLATE.img(id,"0 35 400 250");}});}
+  {const mo=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){mapNear=true;mo.disconnect();mapPics();}},{rootMargin:"700px"});mo.observe($("mm"));}
   function updateMap(){const s=S[idx],data=ERA_FIELDS[idx];const nodes=document.querySelectorAll("#mm .mnode");
-    nodes.forEach((n,i)=>{const [v,l]=data?data[i]:[FIELDS[i].v,FIELDS[i].l];n.querySelector(".v").textContent=v;n.querySelector(".l").textContent=l;n.classList.toggle("fut",s[8]==="future");n.classList.toggle("past",s[8]==="past"||s[8]==="pre");});
-    document.getElementById("mmnote").textContent=s[8]==="now"?"押すと、その分野が枝分かれしてきた歴史（系統樹）へ移ります。":s[8]==="pre"?`${s[1]}：人類の文明はまだありません。各カードは、その時代の宇宙・地球のようすです。`:s[8]==="past"?`${s[1]}の12分野（大まかな概要）。時代を「現在」に戻すと今の地球に戻ります。`:`${s[1]}の12分野（推測・想定の世界）。`;}
+    nodes.forEach((n,i)=>{const [v,l]=data?data[i]:[FIELDS[i].v,FIELDS[i].l];n.querySelector(".v").textContent=v;n.querySelector(".l").textContent=l;
+      // その時代にまだない分野・何もわからない分野は出さない
+      n.hidden=!!data&&(v==="—"||l==="未知"&&/^(未知|想像の外)$/.test(v));});mapPics();
+    const all=![...nodes].some(n=>n.hidden);document.getElementById("mmtitle").textContent=all?"この時代の12分野":"この時代のようす";
+    document.getElementById("mmnote").textContent=s[8]==="now"?"押すと、その分野が枝分かれしてきた歴史（系統樹）へ移ります。":s[8]==="pre"?`${s[1]}。人類の文明はまだありません。`:s[8]==="past"?`${s[1]}の大まかな姿。時代を「現在」に戻すと、いまの地球に戻ります。`:`${s[1]}の姿。ここから先は推測と想像です。`;}
   // ---- 操作：ドラッグ（離したところで決定）・クリック・キーボード ----
   const fromX=x=>{const r=track.getBoundingClientRect();return Math.max(0,Math.min(N-1,(x-r.left)/r.width*(N-1)));};
   let drag=null;

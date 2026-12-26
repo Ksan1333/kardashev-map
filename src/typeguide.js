@@ -46,10 +46,15 @@
     <h4>8. Type I・II・IIIの比較</h4>
     <table class="ltable"><tr><th></th><th>Type I</th><th>Type II</th><th>Type III</th></tr><tr><th>エネルギー</th><td>10¹⁶W</td><td>3.8×10²⁶W</td><td>10³⁶〜10³⁷W</td></tr><tr><th>範囲</th><td>1つの惑星</td><td>1つの恒星系</td><td>1つの銀河</td></tr><tr><th>このマップの時期</th><td>2250年ごろ</td><td>4000年ごろ</td><td>100万年ごろ</td></tr><tr><th>代表的な技術</th><td>核融合・軌道エレベーター</td><td>ダイソン・スウォーム</td><td>自己複製探査機・ブラックホール</td></tr><tr><th>見つけ方</th><td>電波・大気の汚染物質</td><td>恒星の赤外線余剰</td><td>銀河の赤外線余剰</td></tr></table>
     <p>この先には、宇宙全体を使う「Type IV」や、多元宇宙を行き来する「Type V」という想像もあるが、物理学で語れる範囲を大きく超えている。スライダーを「Type III」に合わせると、年表（1万〜100万年）、系統樹、宇宙マップ（天の川銀河に広がる文明圏、アンドロメダへの探査）に反映されます。</p>`}};
+  // その段階の風景（世界史の「もしも」の出来事の絵。押すと年表の説明へ）
+  const PIC={t1:[338,341,349,356,345,342],t2:[387,375,384,385,382,402],t3:[411,434,433,436,439,444]};
+  let near=false;const pics=()=>{const o=body.querySelector(".tgp");if(near&&o&&!o.childElementCount)o.innerHTML=PIC[o.dataset.k].map(i=>`<li><button type="button" data-wh="${i}"><img src="${PLATE.img("h:"+i,"0 35 400 250")}" alt="" width="400" height="250"><b>${WH[i][3]}</b><small>${WH[i][0]}</small></button></li>`).join("");};
+  new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){near=true;o.disconnect();pics();}},{rootMargin:"500px"}).observe(box);
   const tabs=box.querySelector(".ui-seg"),body=box.querySelector(".tgbody");
   // 節（h4）ごとに折りたたむ。最初の節だけ開いておく
   const fold=h=>{const a=h.split(/<h4>/);return a[0]+a.slice(1).map((x,i)=>{const j=x.indexOf("</h4>");return `<details class="tgd"${i?"":" open"}><summary>${x.slice(0,j)}</summary><div>${x.slice(j+5)}</div></details>`;}).join("");};
-  function show(k){tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===k));const t=T[k];body.innerHTML=`<h3>${t.h}</h3><p class="tglead">${t.lead}</p>${fold(t.body)}`;}
+  function show(k){tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===k));const t=T[k];body.innerHTML=`<h3>${t.h}</h3><p class="tglead">${t.lead}</p><ol class="tgp" data-k="${k}"></ol>${fold(t.body)}`;pics();}
+  body.addEventListener("click",e=>{const b=e.target.closest("[data-wh]");if(b)GO_WH(+b.dataset.wh);});
   tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.t);});window.TG_SHOW=show;
   show("t1");
   window.addEventListener("k-year",()=>{const k=window.KERA?KERA.k:.73;if(k>=2.5)show("t3");else if(k>=1.5)show("t2");else show("t1");});

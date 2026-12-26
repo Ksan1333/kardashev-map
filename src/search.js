@@ -44,6 +44,7 @@
     era(i){later(()=>{KSET(i);window.KSHELL&&KSHELL.flashEra();},10);},
     field(f){goHash("lineage");later(()=>openTreeField(FIELD2TREE[f]),120);},
   };
+  window.GO_WH=i=>go.wh(i);
   // ---- 索引 ----
   let IDX=null;
   const fy=y=>typeof y!=="number"?"":y<=-10000?`約${Math.round(-y/1e4).toLocaleString()}万年前`:y<0?`紀元前${-y}年`:`${y}年`;

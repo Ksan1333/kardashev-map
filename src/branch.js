@@ -107,7 +107,7 @@ function BranchGraph(host,D,panel){
     const story=form==="story";document.getElementById("v-timeline").dataset.form=form;st.hidden=!story;Object.entries(panes).forEach(([k,el])=>el.hidden=story||k!==m);
     document.getElementById("hist-branch").hidden=form==="grid";document.getElementById("hist-grid").hidden=form!=="grid";
     if(story)TLSTORY.render(st,m,graph(m));else if(form!=="grid")graph(m).show();
-    bp.hidden=true;}
+    bp.hidden=true;window.dispatchEvent(new Event("tl-mode"));}
   window.TL_SET=m=>setMode(m);window.TL_FORM=f=>setMode(window.TLMODE,f);
   window.TL_FOCUS=(m,lid,ei)=>{setMode(m,"branch");setTimeout(()=>G[m].focus(lid,ei),60);};
   fm.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;try{localStorage.setItem("tlForm",b.dataset.f)}catch(x){}setMode(window.TLMODE,b.dataset.f);});

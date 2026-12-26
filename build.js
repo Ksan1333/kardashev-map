@@ -30,7 +30,7 @@ const r={
   "__GLOBEDATA__":"globedata.json",
   "__PLATES__":"plates.json",
   "__PALEODEM__":"paleodem.json",
-  "__EVPARTS__":"ev_parts.js","__EVPARTS2__":"ev_parts2.js","__EVSCENE__":"ev_scene.js","__EVLANE__":"ev_lane.js","__PLATEBOOK__":"plate_book.js",
+  "__EVPARTS__":"ev_parts.js","__EVPARTS2__":"ev_parts2.js","__EVSCENE__":"ev_scene.js","__EVLANE__":"ev_lane.js","__PLATEBOOK__":"plate_book.js","__PLATEFIELD__":"plate_field.js",
   "__THEATER__":"theater.js",
   "__LAWS__":"laws.js",
   "__LVINFO__":"levelinfo.js",

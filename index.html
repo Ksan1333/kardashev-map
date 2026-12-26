@@ -1374,9 +1374,9 @@ section.view>.view-head .vh-more>p{font-size:14.5px;max-width:74em}
 .gap li:nth-child(1){min-height:112px}.gap li:nth-child(2){min-height:142px}.gap li:nth-child(3){min-height:182px}.gap li:nth-child(4){min-height:232px}
 .gap li b{font:900 clamp(20px,2.5vw,36px)/1.15 var(--font-display)}.gap li span{font-size:15px;font-weight:700;margin-top:4px}.gap li small{font-size:13px;margin-top:8px}
 .mm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:none;gap:0 24px}
-.mnode,.mnode.fut,.mnode.past{border:0;border-top:4px solid var(--fc);border-radius:0;background:none;padding:10px 0 22px;align-self:stretch;gap:2px;color:var(--ink);transition:none}
-.mnode:hover{transform:none;background:color-mix(in srgb,var(--fc) 10%,#fff)}
-.mnode .t{font-size:15px;display:block}.mnode .v,.mnode.fut .v,.mnode.past .v{color:var(--ink);font:900 25px/1.25 var(--font-display)}.mnode .l{font-size:14px;line-height:1.6;color:var(--ink-2)}
+.mnode{border:0;border-radius:0;background:none;padding:0 0 28px;align-self:stretch;gap:1px;color:var(--ink);transition:none}.mnode[hidden]{display:none}
+.mnode:hover{transform:none}.mp{width:100%;height:auto;aspect-ratio:8/5;display:block;margin-bottom:9px;background:var(--tint)}.mnode:hover .mp,.tgp button:hover img{outline:3px solid var(--ink)}
+.mnode .t{font-size:15px;display:block;color:var(--fc)}.mnode .v{color:var(--ink);font:900 24px/1.28 var(--font-display);word-break:auto-phrase}.mnode .l{font-size:14px;line-height:1.6;color:var(--ink-2)}
 .tguide{margin:0}.tgbody{padding-top:18px}.tgbody h3{font:900 24px var(--font-display)}.tglead{color:var(--ink);font-size:17px!important}
 .tgbody p,.tgbody li{font-size:15px!important;color:var(--ink-2)}
 .tgd{border-top:1px solid var(--line)}.tgd:last-child{border-bottom:1px solid var(--line)}
@@ -1419,7 +1419,7 @@ footer,.foot{color:var(--muted)}
   .jr-tour{padding:0 14px;font-size:15px}.jr-zoom label{display:none}
   .gap ol{grid-template-columns:1fr;gap:4px}.gap li{min-height:0!important;padding:12px 16px}.gap li b{font-size:25px}
   .gap li:nth-child(1){width:55%}.gap li:nth-child(2){width:70%}.gap li:nth-child(3){width:85%}.gap li small{margin-top:3px}
-  .mm{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.mnode{padding:8px 0 16px}.mnode .v,.mnode.fut .v,.mnode.past .v{font-size:20px}.mnode .t{font-size:14px}.mnode .l{font-size:13px;line-height:1.5}
+  .mm{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.mnode{padding:0 0 20px}.mnode .v{font-size:19px}.mnode .t{font-size:14px}.mnode .l{font-size:13px;line-height:1.5}
   .tguide .ui-seg{-webkit-mask-image:none;mask-image:none}.tguide .ui-seg>button{flex:1 0 auto;padding:6px 10px;font-size:14.5px}
   .ebbody h4{font-size:20px}.eblead{font-size:17px!important}
 }
@@ -1650,6 +1650,16 @@ footer,.foot{color:var(--muted)}
 .ebbars{gap:9px;margin:14px 0 12px}.ebbar{font-size:15px}.ebbt{height:16px;border-radius:0;background:none}.ebbt i{border-radius:0;background:var(--pc)!important}.ebbn{color:var(--ink)}.ebbv{font-size:15px;font-weight:700}.ebbv small{font-weight:400;color:var(--ink-2)}
 .ebtl{border:0;border-radius:0;background:var(--tint)}.ebsrc{font-size:13.5px!important;color:var(--ink-2)!important}
 @media (max-width:767px){.ebfig svg{width:calc(100% + 32px);margin:0 -16px}}
+/* 入口：文明タイプの風景 */
+.tgp{list-style:none;margin:18px 0 26px;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 16px}.tgp:empty{min-height:150px}
+.tgp button{display:block;width:100%;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}.tgp img{width:100%;height:auto;aspect-ratio:8/5;display:block;margin-bottom:7px}.tgp b{display:block;font-size:15px;line-height:1.45;word-break:auto-phrase}.tgp small{font-size:13px;color:var(--ink-2)}
+@media (max-width:1099px){.tgp{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:767px){.tgp{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}}
+/* 世界地図：国や場所の説明を開いている間は、地図の下に「いま見ているもの」を重ねて出さない */
+body.dock-on #v-world-map #wminfo,body.ds-on #v-world-map #wminfo{display:none}
+/* 系統樹：分野の説明 */
+.fpic{aspect-ratio:8/5;margin:6px 0 12px;background:var(--tint)}.fpic svg{display:block;width:100%;height:100%}
+.gpanel .stats{gap:14px 18px}.stats div{background:none;border-radius:0;border-top:2px solid var(--ink);padding:7px 0 0}.stats b{color:var(--ink);font:900 20px/1.3 var(--font-display)}.stats span{font-size:14px;color:var(--ink-2)}.fpts{font-size:15px;line-height:1.7;color:var(--ink);gap:6px}
+@media (min-width:768px){.dock-push #v-lineage .ui-bar{flex-wrap:wrap;row-gap:6px}.dock-push #v-lineage .ui-opts{overflow:visible;flex:0 1 auto;-webkit-mask-image:none;mask-image:none}}
 
 </style>
 </head>
@@ -1723,7 +1733,7 @@ footer,.foot{color:var(--muted)}
       <p class="note">カルダシェフ・スケールは、文明が使うエネルギーの大きさで段階を分ける物差しです。値は K = (log₁₀P − 6) / 10（P は消費電力W、カール・セーガンの式）で計算しています。</p>
     </div>
     <div class="mmsec">
-      <div class="sech"><h3>この時代の12分野</h3><p id="mmnote"></p></div>
+      <div class="sech"><h3 id="mmtitle">この時代の12分野</h3><p id="mmnote"></p></div>
       <div class="mm" id="mm"></div>
     </div>
     <div class="tguide" id="tguide"><div class="sech"><h3>文明タイプ・ガイド</h3><p>もし実現したら、という想定の世界。選んだ時代に合わせて切り替わります。</p></div>
@@ -1925,7 +1935,7 @@ footer,.foot{color:var(--muted)}
     <details>
     <summary>数値の扱いと出典</summary>
     <p>数値は概数。K値は2025年の世界の総エネルギー供給「600 EJ超」を秒あたりに換算（約1.9×10¹³ W）してセーガンの式に当てはめたもの。Type I＝10¹⁶ W、Type II＝10²⁶ W、Type III＝10³⁶ W。</p>
-    <p>主な出典：Energy Institute「Statistical Review of World Energy 2026」／SIPRI（2026年4月、軍事費）／UCDP・ウプサラ大学（2026年6月、紛争）／FAOほか「SOFI 2026」（飢餓・食料）／ITU「Facts and Figures 2025」（インターネット）／UN Tourism（2026年1月、観光）／UNESCO世界遺産委員会（2026年7月）／日本動画協会「アニメ産業レポート2025」／NASA（アルテミスII、ボイジャー1号）／国連「World Population Prospects 2024」。スケール解説など（地球大全の出典は、地球大全の各章の終わり）：WMO（2025年の気温、2026年1月）／NOAA マウナロア観測所（CO₂）／SIPRI Yearbook 2026（核弾頭）／IUCNレッドリスト（2025年10月）／NASA Exoplanet Archive（系外惑星）／Ethnologue 2025（言語）／Pew Research Center（2020年の宗教人口）／KeepTrack・CelesTrak（衛星数、2026年10月）。上記以外の一般的な数値（言語数、識字率、穀物生産など）は国際機関の公表値をもとにした概数です。</p>
+    <p>主な出典：Energy Institute「Statistical Review of World Energy 2026」／SIPRI（2026年4月、軍事費）／UCDP・ウプサラ大学（2026年6月、紛争）／FAOほか「SOFI 2026」（飢餓・食料）／FAO「Cereal Supply and Demand Brief」（2026年12月、穀物）／Jonathan's Space Report（2026年1月、2025年の打ち上げ）／ITU「Facts and Figures 2025」（インターネット）／UN Tourism（2026年1月、観光）／UNESCO世界遺産委員会（2026年7月）／日本動画協会「アニメ産業レポート2026」／NASA（アルテミスII、ボイジャー1号）／国連「World Population Prospects 2024」。スケール解説など（地球大全の出典は、地球大全の各章の終わり）：WMO（2025年の気温、2026年1月）／NOAA マウナロア観測所（CO₂）／SIPRI Yearbook 2026（核弾頭）／IUCNレッドリスト（2025年10月）／NASA Exoplanet Archive（系外惑星）／Ethnologue 2025（言語）／Pew Research Center（2020年の宗教人口）／KeepTrack・CelesTrak（衛星数、2026年10月）。上記以外の一般的な数値（言語数、識字率、穀物生産など）は国際機関の公表値をもとにした概数です。</p>
     <p>入口の地球と昔の世界地図：海岸線は Natural Earth、陸の色は NASA「Blue Marble」を図鑑の色に塗り直したもの、街の灯りは GeoNames（CC BY 4.0）の人口の多い街です。昔の大陸の形は PALEOMAP（Scotese 2016、CC BY 4.0）をなめらかにしたもので、気候の色は緯度からの推定です。</p>
     </details>
   </footer>
@@ -6499,9 +6509,9 @@ const FIELDS = [
   stats:[["600 EJ超","総エネルギー供給（2025年）"],["86%","化石燃料の比率"],["358億t","エネルギー由来のCO₂排出（2025年）"]],
   pts:["電化（電気自動車、ヒートポンプ）が進む","一次エネルギーに占める割合は太陽光1.7%、風力1.6%","気温は産業革命前より約1.3〜1.5℃上昇","核融合発電は実験段階"],
   sym:["送電網","太陽光パネル","リチウムイオン電池","原子力発電所"]},
- {id:"space",area:"f",t:"宇宙",v:"約320回",l:"軌道への打ち上げ（2025年、過去最多）",
+ {id:"space",area:"f",t:"宇宙",v:"329回",l:"軌道への打ち上げ（2025年、過去最多）",
   lead:"人類は地球低軌道に常駐し、2026年4月には54年ぶりに人を月の近くまで送った。無人の探査機は太陽系の外を進んでいる。",
-  stats:[["約320回","軌道打ち上げ（2025年）"],["40万6771km","人が到達した最遠点（アルテミスII、2026年）"],["1光日","ボイジャー1号の距離（2026年11月18日に到達。人工物で初めて）"]],
+  stats:[["329回","軌道打ち上げ（2025年）"],["40万6771km","人が到達した最遠点（アルテミスII、2026年）"],["1光日","ボイジャー1号の距離（2026年11月18日に到達。人工物で初めて）"]],
   pts:["SpaceX1社で世界の打ち上げの約半分","再使用ロケットで打ち上げ費用が下がった","常時有人の宇宙ステーションは2つ（ISS・天宮）","アルテミスIIIは2027年に地球を回る試験飛行、月面着陸の再開は2028年の予定（アルテミスIV）"],
   sym:["ISS","再使用ロケット","宇宙望遠鏡","衛星コンステレーション"]},
  {id:"medicine",area:"g",t:"医療",v:"約73歳",l:"世界の平均寿命。1900年の約32歳から倍以上に",
@@ -6514,9 +6524,9 @@ const FIELDS = [
   stats:[["約87%","成人の識字率"],["約900万人","世界の研究者"],["約95%","正体不明の宇宙の中身（暗黒物質・暗黒エネルギー）"]],
   pts:["大学進学が世界的に広がった","論文やデータを無料で公開する流れが進む","AIが研究そのもの（タンパク質の構造予測など）に使われ始めた","意識、量子重力、生命の起源などは未解明"],
   sym:["大学","査読論文","ノーベル賞","大型実験施設"]},
- {id:"agriculture",area:"i",t:"農業",v:"約28億t",l:"年間の穀物生産量",
+ {id:"agriculture",area:"i",t:"農業",v:"約30億t",l:"年間の穀物生産量（2025年、過去最多）",
   lead:"化学肥料と品種改良（緑の革命）で、80億人を養える生産量に達した。その代わり、土地と水を大量に使っている。",
-  stats:[["約28億t","年間の穀物生産"],["約半分","居住可能な土地のうち農地の割合"],["約7割","淡水の利用のうち農業が占める割合"]],
+  stats:[["約30億t","年間の穀物生産（2025年）"],["約半分","居住可能な土地のうち農地の割合"],["約7割","淡水の利用のうち農業が占める割合"]],
   pts:["ハーバー・ボッシュ法の窒素肥料が、人類の約半分の食料を支えているとされる","遺伝子組み換えやゲノム編集の作物","ドローンや衛星を使った精密農業","気候変動による干ばつや不作のリスク"],
   sym:["トラクター","化学肥料","灌漑","種子銀行"]},
  {id:"food",area:"j",t:"食料",v:"6億4500万人",l:"飢餓に直面する人（2025年、7.8%）",
@@ -6524,14 +6534,14 @@ const FIELDS = [
   stats:[["6億4500万人","飢餓に直面する人（2025年）"],["26.9億人","健康的な食事を買えない人"],["1億5000万人","発育阻害の5歳未満児"]],
   pts:["米・小麦・トウモロコシで、植物由来のカロリーの約半分","冷蔵・冷凍の流通網で、世界中の食材が届く","食料の約3分の1が失われるか、捨てられている","アフリカの飢餓人口（3億900万人）が初めてアジアを上回った"],
   sym:["冷蔵庫","スーパーマーケット","即席めん","代替肉"]},
- {id:"culture",area:"k",t:"文化",v:"約7000",l:"世界で話されている言語の数",
-  lead:"約7000の言語と多くの宗教・芸術が並び立つ。グローバル化とネットで混ざり合う一方、少数言語は消えつつある。",
-  stats:[["約7000","世界の言語"],["1,273件","世界遺産（173か国、2026年）"],["15.2億人","国際観光客（2025年、過去最多）"]],
+ {id:"culture",area:"k",t:"文化",v:"約7,100",l:"世界で話されている言語の数",
+  lead:"約7,100の言語と多くの宗教・芸術が並び立つ。グローバル化とネットで混ざり合う一方、少数言語は消えつつある。",
+  stats:[["約7,100","世界の言語"],["1,273件","世界遺産（173か国、2026年）"],["15.2億人","国際観光客（2025年、過去最多）"]],
   pts:["英語が事実上の国際共通語","映画・音楽・料理が国境を越える（K-POP、寿司、ハリウッド映画）","言語の約4割が消滅の危機にある","オリンピックやワールドカップに世界中が同時に熱中する"],
   sym:["オリンピック","ワールドカップ","世界遺産","万博"]},
- {id:"subculture",area:"l",t:"サブカル",v:"3兆8407億円",l:"日本のアニメ産業市場（2024年、過去最高）",
+ {id:"subculture",area:"l",t:"サブカル",v:"4兆4491億円",l:"日本のアニメ産業市場（2025年、過去最高）",
   lead:"マンガ・アニメ・ゲーム・配信が、ネットを通じて世界規模の文化になった。見る人がそのまま作る人になる時代。",
-  stats:[["3兆8407億円","日本のアニメ産業市場（2024年）"],["56%","そのうち海外の売上"],["約970億円超","劇場版『鬼滅の刃 無限城編』の世界興行収入"]],
+  stats:[["4兆4491億円","日本のアニメ産業市場（2025年）"],["57%","そのうち海外の売上"],["約1,179億円","劇場版『鬼滅の刃 無限城編 第一章』の世界興行収入（日本映画で最高）"]],
   pts:["動画・配信サイトで個人がクリエイターになれる","推し活、同人誌即売会、コスプレなどファン文化が経済を動かす","VTuber、ミーム、短い動画が流行の中心","生成AIでイラストや音楽を作る人が増え、著作権の議論が続く"],
   sym:["同人誌即売会","eスポーツ","VTuber","ミーム"]},
 ];
@@ -6598,7 +6608,7 @@ FIELDS.forEach((f,i)=>{
   const b=document.createElement("button");
   b.className="mnode"; b.type="button";
   b.style.setProperty("--fc",(TREE.find(t=>t.key===FIELD2TREE[f.id])||{}).color||"var(--hall)");
-  b.innerHTML=`<span class="t">${f.t}</span><span class="v">${f.v}</span><span class="l">${f.l}</span>`;
+  b.innerHTML=`<img class="mp" alt="" width="400" height="250"><span class="t">${f.t}</span><span class="v">${f.v}</span><span class="l">${f.l}</span>`;
   b.addEventListener("click",()=>{ location.hash="lineage"; setTimeout(()=>window.openTreeField&&window.openTreeField(FIELD2TREE[f.id]),80); });
   mm.appendChild(b);
 });
@@ -6788,9 +6798,15 @@ ERA_FIELDS.unshift(...ERA_PRE);
       <dl class="jr-st"><div><dt>文明全体の消費電力</dt><dd>${pre?"文明はまだない":fmtW(s[3])}${s[8]==="past"?`<small>${ratio(s[3])}</small>`:""}</dd></div><div><dt>${fut?"現在と比べて":"人口"}</dt><dd>${fut?ratio(s[3]).replace("現在の",""):s[4]==="—"?"人類はまだいない":s[4]}</dd></div><div><dt>主な動力</dt><dd>${s[5]}</dd></div><div><dt>活動範囲</dt><dd>${s[6]}</dd></div></dl>`;
     if(o&&o.from)window.dispatchEvent(new CustomEvent("k-picked",{detail:{i:idx,from:o.from}}));
   }
+  // 12分野の絵（plate_field.js）は、近くまで来てから作る
+  let mapNear=false;function mapPics(){if(!mapNear||!window.FIELDPIC)return;document.querySelectorAll("#mm .mnode").forEach((n,i)=>{const id=window.FIELDPIC(idx,i),m=n.querySelector(".mp");if(!n.hidden&&id&&m.dataset.p!==id){m.dataset.p=id;m.src=PLATE.img(id,"0 35 400 250");}});}
+  {const mo=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){mapNear=true;mo.disconnect();mapPics();}},{rootMargin:"700px"});mo.observe($("mm"));}
   function updateMap(){const s=S[idx],data=ERA_FIELDS[idx];const nodes=document.querySelectorAll("#mm .mnode");
-    nodes.forEach((n,i)=>{const [v,l]=data?data[i]:[FIELDS[i].v,FIELDS[i].l];n.querySelector(".v").textContent=v;n.querySelector(".l").textContent=l;n.classList.toggle("fut",s[8]==="future");n.classList.toggle("past",s[8]==="past"||s[8]==="pre");});
-    document.getElementById("mmnote").textContent=s[8]==="now"?"押すと、その分野が枝分かれしてきた歴史（系統樹）へ移ります。":s[8]==="pre"?`${s[1]}：人類の文明はまだありません。各カードは、その時代の宇宙・地球のようすです。`:s[8]==="past"?`${s[1]}の12分野（大まかな概要）。時代を「現在」に戻すと今の地球に戻ります。`:`${s[1]}の12分野（推測・想定の世界）。`;}
+    nodes.forEach((n,i)=>{const [v,l]=data?data[i]:[FIELDS[i].v,FIELDS[i].l];n.querySelector(".v").textContent=v;n.querySelector(".l").textContent=l;
+      // その時代にまだない分野・何もわからない分野は出さない
+      n.hidden=!!data&&(v==="—"||l==="未知"&&/^(未知|想像の外)$/.test(v));});mapPics();
+    const all=![...nodes].some(n=>n.hidden);document.getElementById("mmtitle").textContent=all?"この時代の12分野":"この時代のようす";
+    document.getElementById("mmnote").textContent=s[8]==="now"?"押すと、その分野が枝分かれしてきた歴史（系統樹）へ移ります。":s[8]==="pre"?`${s[1]}。人類の文明はまだありません。`:s[8]==="past"?`${s[1]}の大まかな姿。時代を「現在」に戻すと、いまの地球に戻ります。`:`${s[1]}の姿。ここから先は推測と想像です。`;}
   // ---- 操作：ドラッグ（離したところで決定）・クリック・キーボード ----
   const fromX=x=>{const r=track.getBoundingClientRect();return Math.max(0,Math.min(N-1,(x-r.left)/r.width*(N-1)));};
   let drag=null;
@@ -6997,10 +7013,15 @@ ERA_FIELDS.unshift(...ERA_PRE);
     <h4>8. Type I・II・IIIの比較</h4>
     <table class="ltable"><tr><th></th><th>Type I</th><th>Type II</th><th>Type III</th></tr><tr><th>エネルギー</th><td>10¹⁶W</td><td>3.8×10²⁶W</td><td>10³⁶〜10³⁷W</td></tr><tr><th>範囲</th><td>1つの惑星</td><td>1つの恒星系</td><td>1つの銀河</td></tr><tr><th>このマップの時期</th><td>2250年ごろ</td><td>4000年ごろ</td><td>100万年ごろ</td></tr><tr><th>代表的な技術</th><td>核融合・軌道エレベーター</td><td>ダイソン・スウォーム</td><td>自己複製探査機・ブラックホール</td></tr><tr><th>見つけ方</th><td>電波・大気の汚染物質</td><td>恒星の赤外線余剰</td><td>銀河の赤外線余剰</td></tr></table>
     <p>この先には、宇宙全体を使う「Type IV」や、多元宇宙を行き来する「Type V」という想像もあるが、物理学で語れる範囲を大きく超えている。スライダーを「Type III」に合わせると、年表（1万〜100万年）、系統樹、宇宙マップ（天の川銀河に広がる文明圏、アンドロメダへの探査）に反映されます。</p>`}};
+  // その段階の風景（世界史の「もしも」の出来事の絵。押すと年表の説明へ）
+  const PIC={t1:[338,341,349,356,345,342],t2:[387,375,384,385,382,402],t3:[411,434,433,436,439,444]};
+  let near=false;const pics=()=>{const o=body.querySelector(".tgp");if(near&&o&&!o.childElementCount)o.innerHTML=PIC[o.dataset.k].map(i=>`<li><button type="button" data-wh="${i}"><img src="${PLATE.img("h:"+i,"0 35 400 250")}" alt="" width="400" height="250"><b>${WH[i][3]}</b><small>${WH[i][0]}</small></button></li>`).join("");};
+  new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){near=true;o.disconnect();pics();}},{rootMargin:"500px"}).observe(box);
   const tabs=box.querySelector(".ui-seg"),body=box.querySelector(".tgbody");
   // 節（h4）ごとに折りたたむ。最初の節だけ開いておく
   const fold=h=>{const a=h.split(/<h4>/);return a[0]+a.slice(1).map((x,i)=>{const j=x.indexOf("</h4>");return `<details class="tgd"${i?"":" open"}><summary>${x.slice(0,j)}</summary><div>${x.slice(j+5)}</div></details>`;}).join("");};
-  function show(k){tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===k));const t=T[k];body.innerHTML=`<h3>${t.h}</h3><p class="tglead">${t.lead}</p>${fold(t.body)}`;}
+  function show(k){tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===k));const t=T[k];body.innerHTML=`<h3>${t.h}</h3><p class="tglead">${t.lead}</p><ol class="tgp" data-k="${k}"></ol>${fold(t.body)}`;pics();}
+  body.addEventListener("click",e=>{const b=e.target.closest("[data-wh]");if(b)GO_WH(+b.dataset.wh);});
   tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.t);});window.TG_SHOW=show;
   show("t1");
   window.addEventListener("k-year",()=>{const k=window.KERA?KERA.k:.73;if(k>=2.5)show("t3");else if(k>=1.5)show("t2");else show("t1");});
@@ -8468,7 +8489,7 @@ const S=`
 1|N;ochre 200 160 1.15
 2|B;africa 124 168 1.08 Y;asia 318 110 .95 T;dash 166 118 1 K 90 -28 9 -14;arr 252 92 1 R 28 -8 9;walk 236 258 1 N N wild spear
 3|L~B@204;sun 60 90;raft 116 220 1.5;hum 100 210 .9 N wild f staff N;hum 138 212 .9 N wild d . N;hill 340 240 1 O 92 44;kangaroo 330 206 .95
-4|C;rock 200 160 2.3 T 80 58;pig 222 196 1.8 A;hand 78 146 .95 R r-10;hand 330 120 .7 R r12;hand 120 96 .5 R
+4|C;rock 200 160 2.3 T 80 58;pig 222 196 1.8 A;hand 78 146 .95 R -10;hand 330 120 .7 R 12;hand 120 96 .5 R
 5|T;horse 112 158 1.08 K;horse 166 194 1.15 N;horse 222 232 1.22 K;torch 354 256 1.2
 6|O-Y/N@246;pit 92 246 1.3;flame 206 256 .9;flame 268 256 .9;pot 238 240 1.45
 7|L/W@232;cliff 34 240 1.4 L 120;cliff 372 240 1.3 L 130;mammoth 254 244 1.05;hum 112 252 1 N hood f spear;hum 72 256 .8 T hood
@@ -9178,7 +9199,7 @@ function BranchGraph(host,D,panel){
     const story=form==="story";document.getElementById("v-timeline").dataset.form=form;st.hidden=!story;Object.entries(panes).forEach(([k,el])=>el.hidden=story||k!==m);
     document.getElementById("hist-branch").hidden=form==="grid";document.getElementById("hist-grid").hidden=form!=="grid";
     if(story)TLSTORY.render(st,m,graph(m));else if(form!=="grid")graph(m).show();
-    bp.hidden=true;}
+    bp.hidden=true;window.dispatchEvent(new Event("tl-mode"));}
   window.TL_SET=m=>setMode(m);window.TL_FORM=f=>setMode(window.TLMODE,f);
   window.TL_FOCUS=(m,lid,ei)=>{setMode(m,"branch");setTimeout(()=>G[m].focus(lid,ei),60);};
   fm.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;try{localStorage.setItem("tlForm",b.dataset.f)}catch(x){}setMode(window.TLMODE,b.dataset.f);});
@@ -10247,11 +10268,13 @@ window.GTREE=(()=>{
     openPanel(); requestAnimationFrame(()=>panel.scrollTop=0);
     const li=laneOf[fk+":"+id]; if(center&&li!==undefined) focusLane(li,n.b); else draw();
   }
+  // 分野の説明の絵（地球大全の扉絵と同じ絵）
+  const FPIC={academia:"bk|education",medicine:"bk|medtech",tools:"bk|materials",info:"bk|comms",agri:"bk|agri",food:"bk|food",politics:"bk|politics",nations:"bk|history",economy:"bk|economy",war:"bk|war",transport:"bk|transport",energy:"bk|energy",space:"bk|space",culture:"bk|language",ent:"fl|14|11",work:"bk|work"};
   function fieldInfo(fk){
     const f=byKey[fk], pts=[["先史末",-3500],["古代末",500],["中世末",1450],["近世末",1760],["近代末",1945],["現在",2026]];
     const vals=pts.map(([l,y])=>[l,f.nodes.filter(n=>aliveAt(n,y-.5)).length]), max=Math.max(...vals.map(v=>v[1]),1);
     const dead=f.nodes.filter(n=>typeof n.d==="number");
-    panel.innerHTML=closeBtn+`<div class="meta"><span class="pill" style="color:${f.color};border-color:${f.color}">分野</span></div><h3>${f.name}</h3>
+    panel.innerHTML=closeBtn+`<div class="meta"><span class="pill" style="color:${f.color};border-color:${f.color}">分野</span></div><h3>${f.name}</h3>${FPIC[fk]?`<div class="fpic">${PLATE.pic(FPIC[fk],{lab:13.5,name:f.name})}</div>`:""}
       ${PAGE[fk]?`<p>${PAGE[fk].lead}</p><div class="stats">${PAGE[fk].stats.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div><ul class="fpts">${PAGE[fk].pts.map(p=>`<li>${p}</li>`).join("")}</ul>`:""}
       <p>${LEAF.count(fk)?`葉 ${nf(LEAF.count(fk))}枚${LEAF.count(fk,1)?`と落ち葉 ${nf(LEAF.count(fk,1))}枚`:""}。`:""}節目の要素は${f.nodes.length}。いま現役なのは${f.nodes.filter(n=>typeof n.d!=="number").length}、消えたのは${dead.length}。</p>
       ${ALL()?`<div class="lineage"><button data-only="${fk}">${f.name}の木だけを見る</button></div>`:""}
@@ -10260,7 +10283,7 @@ window.GTREE=(()=>{
       <div><h4>根（最初の要素）</h4><div class="lineage">${f.nodes.filter(n=>!n.p).map(n=>`<button data-f="${fk}" data-id="${n.id}">${esc(n.name)}</button>`).join("")}</div></div>
       ${f.nodes.some(n=>INVD[fk+":"+n.id])?`<div><h4>◆ 暮らしを変えた発明</h4><div class="lineage">${f.nodes.filter(n=>INVD[fk+":"+n.id]).map(n=>`<button data-f="${fk}" data-id="${n.id}">${esc(n.name)}</button>`).join("")}</div></div>`:""}
       ${dead.length?`<div><h4>消えた要素</h4><div class="lineage">${dead.map(n=>`<button data-f="${fk}" data-id="${n.id}" class="linkbtn dead">${esc(n.name)}</button>`).join("")}</div></div>`:""}`;
-    openPanel(); sel=null; draw();
+    openPanel(); PLATE.play(panel); sel=null; draw();
   }
   panel.addEventListener("click",e=>{
     if(e.target.closest("[data-close]")){closePanel();sel=null;if(T()&&GTREE.has())GTREE.leaf(null);draw();return;}
@@ -10904,6 +10927,7 @@ window.toMapFromMicro=()=>{const v=document.getElementById("veil");v.textContent
     era(i){later(()=>{KSET(i);window.KSHELL&&KSHELL.flashEra();},10);},
     field(f){goHash("lineage");later(()=>openTreeField(FIELD2TREE[f]),120);},
   };
+  window.GO_WH=i=>go.wh(i);
   // ---- 索引 ----
   let IDX=null;
   const fy=y=>typeof y!=="number"?"":y<=-10000?`約${Math.round(-y/1e4).toLocaleString()}万年前`:y<0?`紀元前${-y}年`:`${y}年`;
@@ -11046,6 +11070,7 @@ window.toMapFromMicro=()=>{const v=document.getElementById("veil");v.textContent
   window.addEventListener("keydown",e=>{if(e.key==="Escape"&&!hp.hidden){e.stopImmediatePropagation();const b=hpB;closeHp();b&&b.focus();}},true);
   let curView=null;
   function syncSub(){side.querySelectorAll("[data-sub]").forEach(a=>{const k=a.dataset.sub;const on=k.startsWith("tl:")?curView==="timeline"&&window.TLMODE===k.slice(3):curView===k;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}
+  window.addEventListener("tl-mode",syncSub);
   function onView(id){const prev=curView;curView=id;const g=groupOf(id);body.dataset.hall=g?g.id:"overview";
     closeHp();document.querySelectorAll(".sn,.tb").forEach(a=>{const on=g&&a.dataset.v===g.id;a.classList.toggle("on",on);if(a.classList.contains("sn"))a.parentNode.classList.toggle("on",on&&!!document.querySelector("#v-"+id+" .vh-more"));if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
     syncSub();document.title=`${TITLE[id]||"カルダシェフ文明マップ"}｜カルダシェフ文明マップ`;
@@ -11294,6 +11319,336 @@ add("f_wave","C",A=>{const X=[[30,"電波"],[88,"マイクロ波"],[146,"赤外�
   +A.poly("K",W,{open:1,w:3})+X.map(([x,t],i)=>A.tx(t,x,70,t.length>4?10.5:12.5)).join("")
   +P("radio 30 226 .5 N")+A.box("S",64,190,48,36,{r:3})+A.box("L",69,195,28,26,{r:2})+A.pt("K",105,200,2.4)+A.pt("K",105,210,2.4)+A.zoom(P("flame 146 228 .5"),146,226,[1,1.1,1],1.2)+A.f("W","178,206 188,194 200,190 212,194 222,206 212,218 200,222 188,218",{s:0})+A.ball("B",200,206,9)+A.pt("K",200,206,4)+P("sun 254 206 .46")+["305,226 303,204 300,190","310,226 310,200 309,184","315,226 317,200 318,186","320,228 324,206 328,194"].map(p=>A.l("K",p,6)+A.l("W",p,3.4)).join("")+P("tref 370 206 .5")
   +[["ラジオ",30],["電子レンジ",88],["熱",146],["目に見える",200],["日焼け",254],["骨の写真",312],["放射性物質",370]].map(([t,x])=>A.tx(t,x,248,t.length>4?10:11.5,"K",{b:700})).join("")+A.arr("K",120,268,20,268,3)+A.arr("K",280,268,380,268,3)+A.tx("波が長い・エネルギー小",70,282,10.5,"K",{b:700})+A.tx("波が短い・エネルギー大",330,282,10.5,"K",{b:700});});
+})();
+
+/* ---------- 図案：入口の「この時代の12分野」の絵（時代×分野） ----------
+   1行＝1マス。「=h:0」はほかの絵をそのまま使う。そのほかは ev_scene.js と同じ書き方。空の行は、その時代にその分野がないマス（出さない）。
+   並びは eradata.js の ERA_FIELDS と同じ：歴史 政治 戦争 技術 エネルギー 宇宙 医療 学問 農業 食料 文化 サブカル。 */
+(()=>{
+const{P,h:{g,o,bx,T,an,star}}=EVP,A=PLATE.A,{f,e,l,tb,pt,fl,eye,rep,col}=A;
+// ---- この並びのための部品
+P.board=(n=8,m=8,a="C",b="N",s=22)=>bx("N",-n*s/2-6,-m*s-6,n*s+12,m*s+12,4)+rep(+n,i=>rep(+m,j=>`<rect x="${-n*s/2+i*s}" y="${-m*s+j*s}" width="${s}" height="${s}" fill="${col((i+j)%2?b:a)}"/>`));
+P.pawn=(c="W",k=0)=>f(c,"-11,0* -9,-8 -4,-14 -4,-24 4,-24 4,-14 9,-8 11,0*",{s:4})+(+k?g(c,"-8,-24* -8,-38* -3,-32* 0,-40* 3,-32* 8,-38* 8,-24*")+l("K","-8,-24 -8,-38 -3,-32 0,-40 3,-32 8,-38 8,-24 -8,-24",1.8):o(c,0,-29,7));
+P.mill=(c="W")=>f(c,"-30,0* -20,-96* 20,-96* 30,0*",{s:9})+g("R","-24,-94* 0,-124* 24,-94*")+l("K","-24,-94 0,-124 24,-94",2.2)+bx("N",-8,-26,16,26)+an("sp20",[0,90,180,270].map(r=>`<g transform="translate(0,-98) rotate(${r})">${tb("N","0,0 0,-70",4)+f("C","4,-16* 22,-18* 22,-68* 4,-68*",{s:0})+l("N","4,-34 22,-34",1.6)+l("N","4,-51 22,-51",1.6)}</g>`).join(""),0,-98)+o("K",0,-98,5);
+P.can=(c="S",t="")=>bx(c,-28,-74,56,70,7)+e("W",0,-74,28,8,0,{s:0})+e(c,0,-5,28,7,0,{s:0})+bx("R",-28,-56,56,34,0)+T(t,0,-33,15,"W");
+P.gramo=()=>bx("N",-44,-34,88,34,7)+e("K",-8,-36,32,8,0,{s:0})+tb("Y","26,-34 40,-56 30,-78",6)+f("Y","22,-70* -26,-128 -12,-150 26,-150 70,-122 66,-100 34,-76*",{s:9})+e("O",20,-128,40,13,24,{s:0});
+P.proj=()=>bx("H",-26,-70,58,40,6)+o("K",-14,-92,22)+o("S",-14,-92,7)+o("K",24,-84,16)+o("S",24,-84,5)+bx("K",32,-60,16,20,0)+l("K","-14,-30 -30,0",5)+l("K","18,-30 34,0",5);
+P.mainf=()=>[0,1,2].map(i=>bx(["S","W","S"][i],-108+i*74,-132,66,132,8)+[0,1].map(k=>an("sp60",o("K",-90+i*74+k*30,-104,12)+pt("W",-90+i*74+k*30,-112,3)+pt("W",-90+i*74+k*30,-96,3),-90+i*74+k*30,-104)).join("")+rep(6,k=>pt(["R","Y","G"][(k+i)%3],-96+i*74+k%3*20,-66+Math.floor(k/3)*14,4))+bx("H",-98+i*74,-34,46,20)).join("");
+P.tv=(h="",c="N")=>bx(c,-64,-100,128,88,8)+f("L","-52,-90* 26,-90* 26,-24* -52,-24*",{s:0})+h+o("Y",45,-78,6)+o("Y",45,-58,6)+l("K","36,-38 54,-38",2)+l("K","36,-32 54,-32",2)+l("K","-10,-100 -34,-134",3)+l("K","-10,-100 20,-136",3)+l("K","-44,-12 -52,0",4)+l("K","44,-12 52,0",4);
+P.pill=(a="R",b="W")=>f(a,"0,-13* -24,-13 -34,0 -24,13 0,13*",{s:0})+f(b,"0,-13* 24,-13 34,0 24,13 0,13*",{s:5});
+P.petri=()=>e("W",0,0,74,60,0,{s:0})+e("C",0,0,66,52,0,{s:0})+rep(9,i=>o("O",-46+i*12,(i%2?14:-20)+i%3*8,6+i%2*2,5))+o("B",16,-6,17)+`<circle cx="16" cy="-6" r="28" fill="none" stroke="#1d2340" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+P.shop=(t="24")=>bx("W",-100,-74,200,74,6)+bx("G",-106,-98,212,14)+bx("O",-106,-84,212,8,0)+bx("R",-106,-76,212,6,0)+bx("L",-88,-60,68,46)+bx("L",26,-60,62,46)+bx("B",-12,-62,30,62)+l("K","3,-62 3,0",2)+T(t,0,-112,24,"Y");
+P.pad=(c="W")=>f(c,"-70,-10 -66,-46 -34,-54 34,-54 66,-46 70,-10 60,10 40,4 26,-14 -26,-14 -40,4 -60,10",{s:9})+bx("K",-50,-41,8,24,0)+bx("K",-58,-33,24,8,0)+o("R",50,-38,6)+o("Y",38,-30,6)+o("G",50,-24,6)+o("B",-14,-28,8)+o("B",14,-28,8);
+P.vr=()=>P.face("T","N")+f("K","-40,-52* 40,-52* 42,-22 28,-18 10,-24 -10,-24 -28,-18 -42,-22",{s:0})+bx("L",-28,-46,56,14,0)+l("K","-36,-44 -40,-60",4)+l("K","36,-44 40,-60",4);
+P.page=()=>bx("W",-64,-150,128,150,0)+bx("",-56,-142,66,52)+bx("Y",-56,-142,66,52)+star(-24,-114,20,"R",9,.5)+bx("L",16,-142,40,52)+P.fmini(36,-104,.36)+bx("P",-56,-84,40,74)+P.fmini(-36,-34,.42)+bx("W",-10,-84,66,74)+rep(9,i=>l("K",`${23+Math.cos(i*.7)*16},${-47+Math.sin(i*.7)*16} ${23+Math.cos(i*.7)*34},${-47+Math.sin(i*.7)*36}`,2.2))+T("ドン",23,-40,19,"R");
+P.fmini=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})">${f("C","-30,0 -34,-40 -24,-74 0,-84 26,-74 34,-40 30,0 0,14",{s:0})+g("B","-38,-34* -44,-80* -22,-74* -14,-104* 2,-82* 22,-106* 24,-76* 46,-80* 36,-34* 20,-58 -20,-58")+o("K",-13,-34,6,9)+o("K",13,-34,6,9)+pt("W",-11,-38,2.4)+pt("W",15,-38,2.4)+l("K","-8,-12 0,-6 8,-12",3)}</g>`;
+P.cryo=()=>f("S","-34,0* -40,-20 -40,-120 -24,-146 24,-146 40,-120 40,-20 34,0*",{s:9})+f("L","-26,-14* -28,-110 -16,-130 16,-130 28,-110 26,-14*",{s:0})+`<g transform="translate(0,-18) scale(.92)">${P.hum("W","hair","c")}</g>`+rep(5,i=>star(-18+i*9,-24-(i%2)*70,4,"W",6,.3));
+P.icebox=()=>bx("N",-44,-116,88,116,8)+bx("T",-37,-109,74,34)+bx("T",-37,-69,74,60)+o("Y",26,-92,4)+o("Y",26,-40,4)+bx("L",-26,-104,26,22);
+P.vfarm=(n=4)=>rep(+n,i=>bx("W",-60,-34-i*38,120,34,0)+rep(5,k=>g("G",`${-50+k*22},${-6-i*38}* ${-54+k*22},${-20-i*38} ${-46+k*22},${-26-i*38} ${-38+k*22},${-20-i*38} ${-42+k*22},${-6-i*38}*`))+bx("P",-56,-33-i*38,112,4,0));
+P.plough=()=>tb("N","-60,-52 -20,-22 30,-20 66,-30",6)+g("S","-6,-24* 24,-22* 10,6* -10,0*")+l("K","-6,-24 24,-22 10,6 -10,0 -6,-24",2);
+P.bread=(c="O")=>f(c,"-36,0* -40,-18 -24,-30 24,-30 40,-18 36,0*",{s:8})+[-16,0,16].map(x=>l("N",`${x-4},-26 ${x+4},-14`,3)).join("");
+P.scope=()=>bx("K",-36,-10,72,10,3)+tb("H","20,-10 30,-60 4,-96",9)+tb("S","-22,-54 6,-106",14)+tb("K","4,-104 12,-120",10)+bx("H",-34,-40,46,7)+o("Y",22,-46,6);
+P.tractor=(c="R")=>bx(c,-46,-54,74,36,5)+bx("L",-46,-90,40,36,3)+bx(c,-50,-96,48,8,0)+l("K","14,-54 14,-78",5)+o("K",-32,-24,25)+o("S",-32,-24,12)+o("K",32,-15,16)+o("S",32,-15,7)+rep(3,i=>an("up",o("H",14-i*4,-86-i*10,4+i)));
+P.sack=(t="",c="T")=>f(c,"-32,0* -38,-30 -30,-66 -20,-74* 20,-74* 30,-66 38,-30 32,0*",{s:9})+tb("N","-20,-72 20,-72",4)+T(t,0,-28,17);
+P.kart=()=>l("K","-56,-84 -40,-84 -28,-24 36,-24",5)+f("S","-38,-74* 50,-74* 38,-32* -28,-32*",{s:0})+rep(4,i=>l("K",`${-24+i*18},-74 ${-18+i*15},-32`,1.6))+l("K","-34,-54 44,-54",1.6)+o("K",-18,-10,7)+o("K",28,-10,7);
+P.drone=(c="H")=>f(c,"-20,-6 -14,-18 14,-18 20,-6 12,2 -12,2",{s:4})+l("K","-14,-14 -46,-26",4)+l("K","14,-14 46,-26",4)+[-46,46].map(x=>an("bz",e("S",x,-30,22,3,0,{s:0}),x,-30)).join("")+o("R",0,-6,4);
+P.kabuki=()=>f("W","-34,0 -38,-44 -26,-80 0,-90 28,-80 38,-44 34,0 0,22",{s:0})+g("K","-42,-40* -46,-92 -20,-116 22,-116 46,-92 42,-40* 30,-72 0,-80 -30,-72")+l("R","-30,-60 -14,-50 -6,-56",5)+l("R","30,-60 14,-50 6,-56",5)+l("R","-30,-20 -18,-28 -12,-8",5)+l("R","30,-20 18,-28 12,-8",5)+eye(-14,-40)+eye(14,-40)+l("K","-10,2 0,-3 10,2",4)+l("R","0,-34 0,-18",4);
+P.monk=()=>P.hum("N","hood","p","book","C");
+P.geo=()=>[92,72,52].map(r=>`<circle cy="-92" r="${r}" fill="none" stroke="${col("Y")}" stroke-width="2.4"/>`).join("")+`<g transform="translate(0,-92)">${P.earth(24)}</g>`+an("sp60",o("Y",92,-92,11)+o("S",-52,-92,6)+o("R",0,-164,7),0,-92);
+P.ptable=()=>bx("E",-104,-112,208,112,5)+T("万物の理論",0,-78,18,"Y")+T("S = ∫ d⁴x …",0,-42,22,"W")+l("W","-60,-20 60,-20",3);
+const S=[
+// 0 宇宙の誕生
+`=c:main|2
+
+
+
+=c:m_q
+=c:main|1
+
+=c:f_ew
+
+
+
+`,
+// 1 最初の星と銀河
+`=c:main|4
+
+
+
+=c:m_nuc
+=c:main|5
+
+=c:m_star
+
+
+
+`,
+// 2 太陽系の誕生
+`=c:main|8
+
+=e:planet|1
+
+=x:sun
+=bk|solar
+
+
+
+
+
+`,
+// 3 生命の誕生
+`=e:luca
+
+
+
+=e:ventsh
+
+
+
+
+
+
+`,
+// 4 恐竜の時代
+`=e:dino
+
+
+
+=e:plant|1
+
+
+
+
+
+
+`,
+// 5 人類の誕生
+`=e:homin|0
+G/T@240;acacia 206 240 1.6;hum 96 256 1 N wild k no N;hum 134 262 .62 N wild u no N;hum 250 258 1.08 N wild d no N;hum 294 262 .7 N wild d no N;hum 336 256 .95 N wild k no N
+
+=e:homin|1
+=x:erect
+D/K@246;stars 0 0 1 40;full 310 96 1.1;hum 130 258 1.15 N wild u no N;hum 196 262 .75 N wild u no N
+
+
+Y/T@238;tree 300 238 1.45 G 100;grass 214 252 1.2 G 9;hum 120 250 1.15 N wild f basket N
+C;steak 128 196 1.6;potato 276 236 1.25
+
+`,
+// 6 狩猟採集
+`=h:0
+Y/T@240;hut 76 240 1.15 N;hut 334 240 1.05 N;hum 168 254 1 N wild d no N;hum 214 258 1.05 A wild d no T;hum 258 254 .8 N wild d no N;hum 130 260 .6 A wild d no T
+O/T@244;hum 100 252 1.15 N wild f spear N;hum 52 258 .95 N wild f spear N;hum -306 252 1.15 A wild f bow T;hum -354 258 .95 A wild f bow T;arrows 214 128 .8 4 N
+=x:fire
+N;torch 330 250 1.5;hand 110 190 .9 T -14;flame 210 220 1.6;dust 210 246 1 N 6
+D/N@250;stars 0 0 1 34;moon 86 92 1 C;full 200 84 .9;moon -314 92 1 C;hum 200 264 1.05 N wild u no N
+M/N@244;hut 326 244 1.35 N;sit 100 252 1.4 N wild N;sit 226 254 1.3 A hood T;pot 162 252 .55;flower 40 258 .8 V 6;flower 274 264 .7 Y 6
+K/N@246;stars 0 0 1 20;flame 206 252 1;sit 96 256 1.45 S bun T;sit 288 258 1.05 N wild N;sit 338 260 .95 A wild T;bub 140 156 1.25 W 昔むかし 92 -1
+=h:7
+=h:6
+=h:5
+V/N@246;flame 200 250 1.7;hum 86 256 1.15 R wild u no N;hum 314 256 1.15 Y wild u no N;hum 142 262 .9 G wild k no T;hum 260 262 .9 P wild k no T;text 60 96 1 ♪ 34 Y;text 340 104 1 ♪ 34 Y`,
+// 7 最初の文明
+`=h:15
+=h:14
+O-Y/T@240;wall 236 240 1.35 T 230 66 1;tow 96 242 1.3 T 40 84;hum 60 260 1.2 R greek f spear;hum 340 260 1.2 R greek p spear
+L/T@240;sun 344 82 .9;oxcart 190 250 1.35
+Y/N@236;bull 240 232 1.2 N;plough 118 250 .9;hum 66 254 1.15 W turban f no T
+=h:17
+T/N@244;hum 116 254 1.35 W phar f jar;table 272 250 1.05 N 140;jarr 226 204 .62 O;jarr 268 204 .62 B;jarr 310 204 .62 G;lotus 46 262 .8
+C/T@244;sit 122 254 1.8 W phar T;tablet 292 246 1.35
+=h:8
+O/N@196;jarr 84 222 1.35 T;jarr 146 228 1.1 T;bread 240 222 1.2 O;bread 316 226 1.1 N;bread 280 252 1.2 O;wheat 372 248 .8
+=h:20
+N;board 200 246 1 10 3 C T 26;pawn 102 190 1.2 W 0;pawn 180 216 1.2 K 0;pawn 232 190 1.2 W 0;pawn 308 238 1.2 K 0;text 200 110 1 セネト 28 Y`,
+// 8 古代の帝国
+`=h:58
+=h:54
+=h:51
+L/G@236;aquad 200 238 1.75 4;sun 60 80 .8
+O/N@240;hum 90 252 1.2 B hair f box;bull -250 240 1.15 K;flame 350 246 .9;crate 350 256 .8
+D;geo 200 252 1.12
+C/T@244;hum 100 254 1.35 W laurel f cup;drops 214 120 1.7 R 1;drops 262 120 1.7 Y 1;drops 310 120 1.7 K 1;drops 358 120 1.7 W 1;text 286 214 1 四体液説 24 K
+=h:47
+Y/N@238;bull 230 236 1.25 S;plough 112 250 1;hum 60 256 1.15 G cone f no T;wheat 352 254 1
+=h:55
+=h:43
+T/Y@166;crowd 200 132 1.15 17 RBGYO;box 200 166 1 N 400 14;hum 126 258 1.3 S rome r sword;hum -274 258 1.3 N greek f round`,
+// 9 大航海時代
+`=h:134
+=h:123
+=h:129
+=h:128
+L/G@236;hill 320 240 1 G 110 40;mill 120 244 1.35 W;mill 270 230 .85 T;cloud 330 96 .8
+=h:146
+=h:122
+=h:137
+G/N@236;corn 86 250 1.25;corn 140 254 1;potato 240 256 1.35;tree 340 238 1 E 90
+=h:136
+=h:139
+E;board 200 262 1 8 8 C N 23;pawn 119 251 1 W 1;pawn 165 228 1 W 0;pawn 235 160 1 K 1;pawn 281 182 1 K 0;pawn 212 251 1 W 0;pawn 142 136 1 K 0`,
+// 10 産業革命
+`=h:175
+=h:173
+=h:181
+=h:171
+H/K@240;cave 96 240 1.7;rail 240 262 1.2;crate 250 244 1.2 . H;rocks 250 200 .55 9 K;hum 336 256 1.25 B hard f pick
+K/H@248;stars 0 0 1 30;tel 120 250 1.7;planet 300 110 1 ura 30;ring 300 110 1 W 46 3 14;hum 60 262 1.1 A tri d
+M/G@238;cow 266 240 1.15;hum 100 254 1.3 K hair f no T;arr 206 150 1 R -56 0 9
+=h:168
+L/N@132;box 98 200 1 Y 178 58;box 302 200 1 E 178 58;box 98 276 1 G 178 58;box 302 276 1 T 178 58;wheat 50 200 .62;wheat 98 202 .62;wheat 146 200 .62;potato 250 190 .7;potato 302 192 .7;potato 354 190 .7;grass 98 272 1.1 E 9;cow 306 270 .72
+Y/N@226;can 110 244 1.5 S 肉;can 212 244 1.5 S 豆;can 312 244 1.5 S 魚
+T/N@232;books 90 240 1.35 6;doc 220 236 1.15 0 新聞;quill 330 236 1.3
+#浮世絵`,
+// 11 電気と石油の時代
+`=h:207
+=h:204
+=h:216
+=h:205
+O-Y/N@240;derr 100 244 1.25 K;derr 200 242 .95 K;derr 280 240 .75 K;derr 344 240 .55 K
+K/H@250;stars 0 0 1 26;tel 96 252 1.6;rocket 320 246 .9 W R;box 214 150 1 R 14 60;box 228 150 1 O 14 60;box 242 150 1 Y 14 60;box 256 150 1 G 14 60;box 270 150 1 B 14 60
+G/W@226;scope 110 244 1.45;petri 290 180 1
+=h:217
+Y/N@236;wheat 56 250 1.1;wheat 350 250 1.1;tractor 206 256 1.5
+L/N@240;icebox 130 248 1.35;fish 270 236 1.1 B;crate 316 252 1.1 . L
+V/N@244;box 206 176 1 W 124 92;hum 206 174 .72 K top k;proj 70 246 1.2;gramo 326 248 1.05
+R/T@244;hum 120 256 1.35 W hair u no T;ln 40 200 1 W 330 0 5;hum 214 260 1.1 B hair k no C;hum 292 260 1.1 G hair k no N;text 120 84 1 1 26 W;fl2 352 256 1.2 W 130 60`,
+// 12 戦後
+`=h:242
+=h:258
+=h:260
+D/H@240;mainf 200 244 1.45;hum 340 262 1.1 W hair r
+O/H@240;pump 90 250 1.5 R;car 250 256 1.5 B;derr 356 238 .7 K
+=h:254
+M;petri 130 164 1.4;pill 286 120 1.2 R W;pill 320 184 1.2 B W;pill 270 232 1.2 Y W
+K;dna 110 246 1.35 150;atom 280 164 1.6 B
+L/N@238;sack 110 250 1.35 肥料;wheat 220 252 1.25;wheat 300 250 1.45;wheat 360 252 1.2
+Y/W@240;kart 170 252 1.55;can 160 172 .55 S 豆;can 200 174 .55 S 魚;icebox 324 250 1.2
+P/N@240;tv 190 246 1.6;hum 190 210 .5 R long u;sit 60 266 1.1 B;sit 340 266 1.1 G
+C;page 200 280 1.5`,
+// 13 情報化の時代
+`=h:275
+=h:281
+=h:290
+=h:279
+S/N@240;fact 120 244 1.25 3;derr 300 242 1.1;smoke 330 100 .7 K 3;car 220 268 1 R
+K;stars 0 0 1 34;earth 200 380 1 170;sat 140 120 1.35;sat -262 120 1.35;hab 200 120 .8
+V;lap 118 246 1.55;dna 300 262 1.5 150;text 118 192 1 ATGC 26 K
+=h:297
+Y/N@238;corn 90 256 1.5;dna 210 246 1.05 130;arr 128 180 1 R 40 0 8;corn 316 256 1.7
+D/H@246;stars 0 0 1 18;shop 200 250 1.5 24;car 60 274 .8 Y
+U;lap 200 250 1.75;text 160 166 1 ♪ 40 R;text 236 160 1 ★ 34 O;bub 80 112 1 Y ＼(^o^)／ 104;bub 324 112 1 M www 70 -1
+P/N@236;tv 130 244 1.5 . K;hum 108 206 .5 G cap u;pad 300 250 1.25 W`,
+// 14 現在
+`=bk|history
+=bk|politics
+=bk|war
+=bk|comms
+=bk|energy
+=bk|space
+=bk|medtech
+=bk|education
+=bk|agri
+T/N@226;bowlE 200 236 1.8
+=bk|language
+V/N@240;tv 200 248 1.75 . K;fmini2 176 226 .9;star2 90 90 1;star2 324 100 1`,
+// 15 近未来
+`=h:319
+=h:324
+R;drone 110 130 1.3 H;drone 210 90 1 K;drone 292 140 1.2 H;robot 200 262 1.05 S;no 200 176 2
+=h:323
+=h:321
+=h:322
+=h:329
+B;brain 118 190 1.5 P;arr 182 160 1 Y 40 0 9;robot 300 262 1.4 S
+L/G@246;vfarm 200 250 1.3 4;hum 330 262 1 G hair f basket;sun 60 80 .8
+=h:333
+O;bub 110 140 1.6 W こんにちは 100;smart 200 268 1.3 K;bub 296 140 1.6 Y Hello 92 -1
+D;stars 0 0 1 20 P;vr 200 236 1.7;fish 70 130 1.1 O;planet 330 100 1 . 26;rocket 330 262 .7 W R`,
+// 16 Type I
+`=h:360
+=h:352
+=h:358
+=h:338
+=h:341
+=h:349
+Y/G@244;cake 130 250 1.5 120;hum 262 256 1.35 V bun u;hum 334 258 1.2 G bun u
+O/N@254;ptable 170 236 1.45;hum 344 264 1.25 W bun p
+=h:359
+W/S@222;robot 90 244 1.05 S;table 250 250 1.25 N 170;bread 200 196 1 O;steak 280 200 .8
+D;stars 0 0 1 30;globe 200 164 1 B G 60;ring 200 164 1 P 104 6 30;ring 200 164 1 Y 128 4 44;text 70 90 1 ♪ 30 W;text 330 240 1 ♪ 30 W
+O-R/R@236;dune 300 240 1 N;astn 110 262 1.35;disc 236 104 1 O 22;ln 330 250 1 W 0 -120 7;ring 312 140 1 W 24 4 8`,
+// 17 太陽系文明
+`=h:367
+=h:377
+K;stars 0 0 1 30;rock 268 140 1 H 76 56;beam 70 214 1 M 148 -62 10;probe 62 222 1.2;earth 60 90 1 26;arr 330 110 1 Y 40 -30 8
+=h:368
+=h:378
+=h:353
+K;stars 0 0 1 26;bed 160 196 1.9 W;hum 296 226 1.2 W nurse f no T;sat 330 80 .7
+=h:357
+=h:371
+D;stars 0 0 1 26;fish 90 110 1 O;bread 190 160 .9 O;hum 290 214 1 O space f cup;steak 96 210 .8;drops 250 110 1.3 B 4
+=h:351
+=h:346`,
+// 18 恒星文明
+`=h:396
+=h:386
+=h:403
+=h:399
+=h:387
+=h:365
+V;brain 104 184 1.4 P;dash 160 150 1 W 70 0 5;dash 160 176 1 W 70 0 5;net 306 176 1.2
+=h:366
+=h:384
+M;atom 100 150 1.2 B;arr 160 150 1 K 48 0 8;steak 290 190 1.5
+=h:388
+K;stars 0 0 1 20 P;port 200 164 1 108 V L;hill 200 216 .7 G 100 30;tree 160 200 .8 G 90;castle 232 204 .62`,
+// 19 恒星間文明
+`=h:423
+=h:414
+=h:425
+=h:397
+=h:420
+=h:412
+D;stars 0 0 1 24;cryo 100 250 1.2;cryo 200 250 1.2;cryo 300 250 1.2
+=h:426
+=h:392
+K;stars 0 0 1 24;planet 90 110 1 . 34;jarr 90 230 1 G;planet 200 110 1 venus 30;fish 200 224 1.1 P;planet 310 110 1 ice 32;corn 310 250 1
+=h:416
+=h:385`,
+// 20 銀河文明
+`=h:435
+=h:439
+=h:427
+=h:444
+=h:433
+=h:436
+G;dna 200 270 1.7 200;hand 90 190 1 T 20;hand -310 190 1 S 20
+=h:442
+=h:440
+
+=h:438
+`,
+// 21 超銀河団文明
+`=h:480
+=h:473
+
+=h:461
+=h:469
+=h:472
+=h:422
+=h:478
+=h:463
+
+=h:465
+`];
+P.bowlE=()=>f("R","-62,-40* 62,-40* 48,-8 26,4 -26,4 -48,-8",{s:9})+e("C",0,-40,62,14,0,{s:0})+l("N","30,-46 74,-86",5)+l("N","38,-42 84,-78",5);
+P.fmini2=()=>P.fmini(0,-30,1);P.star2=()=>star(0,0,18,"Y",5,.45);
+const add=(id,l)=>PLATE.add(id,(l.match(/^([A-Z])/)||[0,"L"])[1],()=>EVP.draw(l),[],{mk:0}),ID=S.map(()=>[]);
+S.forEach((s,k)=>s.split("\n").forEach((l,i)=>{l=l.trim();if(!l)return;const id=`fl|${k}|${i}`;ID[k][i]=id;if(l[0]==="=")PLATE.alias(id,l.slice(1));else if(l==="#浮世絵")PLATE.add(id,"T",()=>bx("C",96,48,208,234,0)+`<g transform="translate(200,206) scale(1.25)">${P.kabuki()}</g>`+f("B","120,276* 136,226 170,214 230,214 264,226 280,276*",{s:9})+bx("R",266,60,24,60,0)+T("役",278,84,15,"W")+T("者",278,106,15,"W"),[],{mk:0});
+  else add(id,l);if(!PLATE.has(id))console.warn("12分野の絵がない",id,l);}));
+window.FIELDPIC=(k,i)=>ID[k]&&ID[k][i]||"";
 })();
 
 /* ---------- 地球大全：章の部品（表・棒グラフ・図・リンク）と、部・章の登録 ----------
@@ -12274,9 +12629,9 @@ window.EB=(function(){
     <h4>収穫を増やした発明</h4>
     ${tbl([["灌漑","川の水を畑へ引く。メソポタミアやエジプトの文明を支えた"],["すき（犂）と家畜","ウシやウマに土を耕させる"],["輪作","作物を順に替えて、土の栄養を保つ"],["化学肥料（1913年〜）","空気中の窒素からアンモニアを作るハーバー・ボッシュ法。いま世界の人の約半分の食べ物は、この肥料のおかげで作られているとされる"],["緑の革命（1960〜70年代）","収穫の多い品種・肥料・灌漑で、アジアや中南米の穀物の収穫が大きく増えた"],["品種改良・遺伝子組換え","病気や乾燥に強い作物。遺伝子組換え作物の栽培は1996年から"]],["","内容"])}
     <h4>いまの食料生産</h4>
-    ${tbl([["作物全体","約99億トン（2023年）。最も重いのはサトウキビ（20億トン以上）、次がトウモロコシ"],["穀物","約30億トン（2025年、過去最多の見込み）。トウモロコシ・小麦・米で9割"],["肥料","約1億9,000万トン（2023年）"],["魚介類","養殖が1億300万トン、漁獲が9,200万トン（2024年）。養殖が漁獲を上回り、全体の53%に。海藻を含めると2億3,500万トン"],["農地","陸地の約3分の1。氷河や砂漠を除いた土地では約半分が農業に使われる"],["捨てられる食べ物","店や家庭で約10億5,000万トン（2022年、売られる食べ物の約19%）。それとは別に、収穫から店に届くまでに約13%が失われる"]],["","数字"])}
+    ${tbl([["作物全体","約99億トン（2023年）。最も重いのはサトウキビ（20億トン以上）、次がトウモロコシ"],["穀物","約30億トン（2025年、過去最多）。トウモロコシ・小麦・米で9割"],["肥料","約1億9,000万トン（2023年）"],["魚介類","養殖が1億300万トン、漁獲が9,200万トン（2024年）。養殖が漁獲を上回り、全体の53%に。海藻を含めると2億3,500万トン"],["農地","陸地の約3分の1。氷河や砂漠を除いた土地では約半分が農業に使われる"],["捨てられる食べ物","店や家庭で約10億5,000万トン（2022年、売られる食べ物の約19%）。それとは別に、収穫から店に届くまでに約13%が失われる"]],["","数字"])}
     <p>世界全体では全員が食べられるだけの食料が作られているのに、2025年に約6億4,500万人が飢餓に苦しんでいる。足りないのは食料の量より、届け方とお金と平和だと言える。</p>
-    ${src("作物：FAO「Agricultural production statistics」（2023年）。穀物：FAO「Food Outlook」（2025年11月）。肥料：FAO「Statistical Yearbook 2025」。魚介類：FAO「SOFIA 2026」。食品ロス：UNEP「Food Waste Index 2024」、FAO。飢餓：FAO ほか「SOFI 2026」。")}
+    ${src("作物：FAO「Agricultural production statistics」（2023年）。穀物：FAO「Cereal Supply and Demand Brief」（2026年12月）。肥料：FAO「Statistical Yearbook 2025」。魚介類：FAO「SOFIA 2026」。食品ロス：UNEP「Food Waste Index 2024」、FAO。飢餓：FAO ほか「SOFI 2026」。")}
     ${links(see("food","食べ物と栄養の章へ"),see("living","衣・食・住の章へ"))}`});
 
   EB.add({id:"space",t:"宇宙開発",k:"宇宙開発 ロケット 人工衛星 スプートニク ガガーリン アポロ 月面着陸 国際宇宙ステーション ISS 天宮 アルテミス はやぶさ SLIM スターリンク 宇宙ごみ デブリ 宇宙飛行士 ボイジャー",h:`

@@ -137,7 +137,7 @@ src/
 |---|---|
 | 画面の枠 | `shell.js`（左のメニュー・下のタブ・時代のシート・詳細パネル（PCは右・スマホは下）・図の操作バーの全画面と −／＋・ピンチ操作）`layout.js` |
 | 入口のズームの旅 | `journey.js`（K の値から視野の大きさを決め、天体を実際の距離の比で描く。大きさは誇張） |
-| 図案 | `plate.js`（切手の枠・網点・部位名の置き方）`plate_life.js`（生き物）`plate_body.js`（体・細胞・分子・微生物）`plate_time.js`（宇宙・地球史の挿絵）`plate_sci.js`（分子）`plate_sci_b.js`（物質・原子・原子核・クオーク・量子）`plate_sci_c.js`（ひも・次元・プランク長・情報）`plate_sci_d.js`（素粒子・4つの力・公式）`plate_sci_e.js`（未解決問題）`ev_parts.js` `ev_parts2.js`（出来事の絵の部品 約450種）`ev_scene.js`（世界史481件の絵。1行＝1件）`ev_lane.js`（年表の枝と歴史シアターの絵） |
+| 図案 | `plate.js`（切手の枠・網点・部位名の置き方）`plate_life.js`（生き物）`plate_body.js`（体・細胞・分子・微生物）`plate_time.js`（宇宙・地球史の挿絵）`plate_sci.js`（分子）`plate_sci_b.js`（物質・原子・原子核・クオーク・量子）`plate_sci_c.js`（ひも・次元・プランク長・情報）`plate_sci_d.js`（素粒子・4つの力・公式）`plate_sci_e.js`（未解決問題）`plate_field.js`（入口の12分野。時代×分野で1枚）`ev_parts.js` `ev_parts2.js`（出来事の絵の部品 約450種）`ev_scene.js`（世界史481件の絵。1行＝1件）`ev_lane.js`（年表の枝と歴史シアターの絵） |
 | 見た目 | `ui3.css`・`flat2d.js`（場面を平らな2Dで描く。WebGL 不要）・`toon.js`（3Dの場面を2D調に塗る） |
 | 時代スライダー・時代連動 | `kslider.js` `era.js` `eradata.js` `typeguide.js` |
 | 年表・シアター | `tlstory.js`（読む年表の章と出来事）`branch.js` `branchdata.js` `histbranch.js` `newviews.js` `worldhist*.js` `theater.js` |

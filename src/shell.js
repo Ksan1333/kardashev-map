@@ -45,6 +45,7 @@
   window.addEventListener("keydown",e=>{if(e.key==="Escape"&&!hp.hidden){e.stopImmediatePropagation();const b=hpB;closeHp();b&&b.focus();}},true);
   let curView=null;
   function syncSub(){side.querySelectorAll("[data-sub]").forEach(a=>{const k=a.dataset.sub;const on=k.startsWith("tl:")?curView==="timeline"&&window.TLMODE===k.slice(3):curView===k;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}
+  window.addEventListener("tl-mode",syncSub);
   function onView(id){const prev=curView;curView=id;const g=groupOf(id);body.dataset.hall=g?g.id:"overview";
     closeHp();document.querySelectorAll(".sn,.tb").forEach(a=>{const on=g&&a.dataset.v===g.id;a.classList.toggle("on",on);if(a.classList.contains("sn"))a.parentNode.classList.toggle("on",on&&!!document.querySelector("#v-"+id+" .vh-more"));if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
     syncSub();document.title=`${TITLE[id]||"カルダシェフ文明マップ"}｜カルダシェフ文明マップ`;
